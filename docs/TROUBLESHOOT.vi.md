@@ -58,7 +58,7 @@
 ## 6. App bị treo / request timeout
 
 - Một script trả `$done({})` ở pha response → body rỗng. Bản này đã tránh; nếu bạn sửa engine, đừng làm vậy.
-- Body quá lớn: `LG_Api_Response` giới hạn `max-size=2097152`. Ảnh/video upload không bị đọc.
+- Body quá lớn: engine chỉ đọc JSON API (không đọc body upload ảnh/video), và trả nguyên body gốc nếu không parse được.
 - Gzip: engine trả `bodyBytes` nguyên vẹn; nếu bản Shadowrocket không hỗ trợ, tắt `Accept-Encoding` (đã làm ở request).
 
 ## 7. 304 Not Modified

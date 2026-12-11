@@ -181,6 +181,16 @@ test('api.locketcamera.com: 402/403 được hạ về 200', () => {
   assert.equal(out.result.unlocked, true);
 });
 
+test('api.locketcamera.com: request thường bỏ Accept-Encoding + ETag', () => {
+  const payload = run({
+    url: 'https://api.locketcamera.com/getMoments',
+    headers: { 'Accept-Encoding': 'gzip', 'If-None-Match': 'W/"abc"', 'X-Client': 'locket' }
+  });
+  assert.equal(payload.headers['Accept-Encoding'], undefined);
+  assert.equal(payload.headers['If-None-Match'], undefined);
+  assert.equal(payload.headers['X-Client'], 'locket');
+});
+
 test('Request không có headers: không xoá sạch header', () => {
   const payload = run({ url: 'https://firebaseremoteconfig.googleapis.com/x', headers: null });
   assert.equal(payload.headers, undefined);

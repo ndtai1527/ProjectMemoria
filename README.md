@@ -15,7 +15,7 @@ Module mở khoá **Locket Gold** trên iOS qua Shadowrocket: video dài, Photob
 | Video 60 giây có tiếng | ✅ | Đổi bằng `--duration` khi build |
 | Camera roll video dài | ✅ | Flag RC |
 | Photobooth (4 ô + khung đơn) | ✅ | Mock `generateFilteredImage`, không cần AI |
-| Khung viền / sticker overlay | ✅ | 20 khung, ghép ở client |
+| Khung viền / sticker overlay | ✅ | 19 khung, ghép ở client |
 | Caption tiếng Việt | ✅ | 217 caption, 9 nhóm |
 | Widget frame | ✅ | 4 frame + 7 frame theo thứ |
 | Filter camera màu | ✅ | Mở khoá bằng flag RC |
@@ -105,7 +105,7 @@ Kết quả trong `dist/`:
 Sau khi build, chạy:
 
 ```bash
-npm test        # 10 test engine trong vm
+npm test        # 14 test engine trong vm
 npm run check   # validate .conf, regex, MITM, asset
 ```
 
@@ -148,7 +148,7 @@ Tên file nên theo tiền tố: `khung_`, `frame_`, `pb_`, `photobooth_`, `cmt_
 - `[Host]` — chặn `firebaseremoteconfigrealtime`.
 - `[Rule]` — REJECT QUIC/UDP (để MITM bắt TCP), chặn Sentry, `FINAL,DIRECT`.
 - `[Header Rewrite]` — xoá ETag/If-None-Match để tránh 304.
-- `[Script]` — 7 hook: RC request/response, RevenueCat request/response, API response, profile request, photobooth request.
+- `[Script]` — 7 hook: RC request/response, RevenueCat request/response, API request/response, photobooth request.
 - `[MITM]` — 5 host.
 
 ---

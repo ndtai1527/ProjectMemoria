@@ -205,7 +205,8 @@ const RC_PATTERN = String.raw`^https?:\/\/firebaseremoteconfig\.googleapis\.com\
 const REV_PATTERN = String.raw`^https?:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$|product_entitlement_mapping$)`;
 const REV_REQ_PATTERN = String.raw`^https?:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers|product_entitlement_mapping)`;
 const API_PATTERN = String.raw`^https?:\/\/api\.locketcamera\.com\/.+`;
-const PROFILE_PATTERN = String.raw`^https?:\/\/api\.locketcamera\.com\/.*changeProfileInfo.*`;
+/* Bỏ generateFilteredImage vì script riêng của Photobooth cần đọc body. */
+const API_REQ_PATTERN = String.raw`^https?:\/\/api\.locketcamera\.com\/(?!generateFilteredImage).+`;
 
 const scriptLines = [
   '# --- Firebase Remote Config: Gold, video, filter, caption, widget, chặn QC ---',
@@ -225,8 +226,8 @@ if (revenueCat) {
 scriptLines.push(
   '',
   '# --- api.locketcamera.com: huy hiệu Gold, bỏ blur/khoá, mock changeProfileInfo ---',
-  `LG_Api_Response = type=http-response, pattern=${API_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=2097152, timeout=60`,
-  `LG_Profile_Request = type=http-request, pattern=${PROFILE_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
+  `LG_Api_Response = type=http-response, pattern=${API_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
+  `LG_Api_Request = type=http-request, pattern=${API_REQ_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
   '',
   '# --- generateFilteredImage: Photobooth/khung không cần AI — trả ảnh gốc ---',
   `LG_PB_Request = type=http-request, pattern=${PB_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`

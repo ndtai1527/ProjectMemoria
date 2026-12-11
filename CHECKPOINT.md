@@ -17,7 +17,7 @@ src/data/          filters.json (40 filter), flags.json (288 key),
                    catalog-upstream.json (117 filter tham chiếu),
                    xwuan-entries.json (dictionary gốc)
 tools/             build.mjs, gen-catalog.mjs, merge-xwuan-flags.mjs, check.mjs
-test/              engine.test.mjs (11 test, pass 100%)
+test/              engine.test.mjs (14 test, pass 100%)
 dist/              LocketGold.js (~110KB), LocketGold.conf,
                    LocketGold.sgmodule, manifest.json
 docs/              INSTALL.vi.md, TROUBLESHOOT.vi.md, AI.vi.md
@@ -105,4 +105,4 @@ https://raw.githubusercontent.com/ductai/locketGold/main/assets/frames/khung_anh
 - Không `TextDecoder`/`TextEncoder`; `$persistentStore.write(value, key)`.
 - `?v=` chỉ cache-buster; raw GitHub phân biệt hoa/thường.
 - Cần HTTPS Decrypt + CA tin cậy + Global Routing Config/Proxy.
-- `max-size` chặn body lớn; `LG_Api_Response` giới hạn 2MB.
+- `max-size` chặn body lớn; API response dùng `-1` để không cắt JSON.

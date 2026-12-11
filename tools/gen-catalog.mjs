@@ -58,7 +58,7 @@ const META = {
   hom_nay_an_gi: { name: 'Hôm Nay Ăn Gì?', emoji: '🍚', color: '#FFCC80' },
 };
 
-const isPhotobooth = (id) => /^(pb_|photobooth)/.test(id) && !/^pb_single_/.test(id);
+const isPhotobooth = (id) => /^(pb_|photoboot)/.test(id) && !/^pb_single_/.test(id);
 const isFrame = (id) => /^(khung_|frame_|sinh_nh_|sticker_|cmt_)/.test(id);
 const isFun = (id) => /^hom_nay/.test(id);
 
