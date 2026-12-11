@@ -1,5 +1,5 @@
 /*!
- * ProjectMemoria for Shadowrocket — build mxitiqi9
+ * ProjectMemoria for Shadowrocket — build mxiu0ww3
  * Video 60s · 40 khung · widget royal_gold · RevenueCat on · Worker on
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */
@@ -271,7 +271,7 @@ function lgDeepGet(obj, path) {
  * ========================================================================= */
 
 var LG_OPTIONS = {
-    "version": "mxitiqi9",
+    "version": "mxiu0ww3",
     "assetBase": "https://cdn.jsdelivr.net/gh/ndtai1527/ProjectMemoria@main/assets",
     "duration": 60,
     "widgetFrame": "royal_gold",
@@ -1212,6 +1212,12 @@ function lgIsGenerateFilter(url) {
 
 function lgHandleRemoteConfig(url, body) {
     var host = lgHostOf(url);
+    var bodyLen = body && body.text ? String(body.text).length : 0;
+
+    /* Beacon NGAY khi handler response chạy: phân biệt "DNS chặn, không có
+     * response" với "có response nhưng patch lỗi". */
+    lgDiagBeacon('rc_response', { kind: body && body.kind, len: bodyLen, host: host });
+
     if (body.kind !== 'string' && body.kind !== 'bytes') {
         lgWriteDiag({ phase: 'rc', reason: body.kind });
         lgDiagBeacon('rc_skip', { kind: body.kind, host: host });
@@ -1222,12 +1228,24 @@ function lgHandleRemoteConfig(url, body) {
     var obj = lgJson(body.text);
     if (!obj) {
         lgWriteDiag({ phase: 'rc', reason: 'parse_fail' });
-        lgDiagBeacon('rc_skip', { kind: body.kind, len: body.text ? body.text.length : 0, host: host });
+        lgDiagBeacon('rc_skip', { kind: body.kind, len: bodyLen, host: host });
         lgNotifyThrottled('rc_skip', 'ProjectMemoria', 'Bỏ qua Remote Config: JSON không đọc được');
         return lgPassBody(body);
     }
 
-    var patched = lgPatchRemoteConfig(obj);
+    var patched;
+    try {
+        patched = lgPatchRemoteConfig(obj);
+    } catch (e) {
+        lgDiagBeacon('rc_error', {
+            step: 'patch',
+            msg: String((e && e.message) || e || 'unknown'),
+            host: host
+        });
+        lgNotifyThrottled('rc_error', 'ProjectMemoria', 'Lỗi vá Remote Config: ' + ((e && e.message) || e));
+        return lgPassBody(body);
+    }
+
     if (!patched) {
         lgWriteDiag({ phase: 'rc', reason: 'no_entries' });
         lgDiagBeacon('rc_skip', { kind: body.kind, reason: 'no_entries', host: host, state: obj.state || '' });
@@ -1255,6 +1273,18 @@ function lgHandleRemoteConfig(url, body) {
         stats.camFiltersJson = cam2 ? 1 : 0;
     } catch (e) {}
 
+    var outBody;
+    try {
+        outBody = JSON.stringify(patched);
+    } catch (e) {
+        lgDiagBeacon('rc_error', {
+            step: 'stringify',
+            msg: String((e && e.message) || e || 'unknown'),
+            host: host
+        });
+        return lgPassBody(body);
+    }
+
     lgWriteDiag({
         phase: 'rc',
         reason: 'patched',
@@ -1270,7 +1300,7 @@ function lgHandleRemoteConfig(url, body) {
         camKeys: stats.camKeys,
         camFiltersJson: stats.camFiltersJson,
         createLook: stats.createLook,
-        len: JSON.stringify(patched).length,
+        len: outBody.length,
         host: host,
         state: obj.state || ''
     });
@@ -1280,7 +1310,7 @@ function lgHandleRemoteConfig(url, body) {
         'Đã vá Remote Config: ' + stats.groups + ' nhóm · ' + stats.picker +
         ' filter · ' + stats.remote + ' khung riêng'
     );
-    return lgDone({ status: lgStatus(), headers: lgPatchedHeaders(), body: JSON.stringify(patched) });
+    return lgDone({ status: lgStatus(), headers: lgPatchedHeaders(), body: outBody });
 }
 
 function lgHandleRevenueCat(url, body) {
