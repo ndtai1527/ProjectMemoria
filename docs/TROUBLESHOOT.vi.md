@@ -43,38 +43,39 @@
 
 ## 4. Bảng filter trống / không có cửa sổ chọn khung
 
-Bản hiện tại **bám đúng dạng HexDen** — bản đã kiểm chứng mở được bảng chọn trên
-app hiện tại:
+Bản hiện tại **copy nguyên `camera_filter_config` của HexDen** — bản đã kiểm chứng
+mở được bảng chọn trên app hiện tại (đối chiếu từng byte):
 
 - snake_case: `show_filter_button`, `allows_custom_filters`, `sheet_enabled`,
   `open_sheet_immediately`;
 - bộ key "đã mua": `is_subscriber`, `all_filters_free`, `can_use_all_filters`,
   `unlocked`, `allow_saving_all`, `free_filters: ["all"]`, `holiday_filters_*`;
-- `sheet_filters`: mảng nhóm `{title {en, vi, vn}, filter_ids}`;
-- `picker_filters`: mảng id phẳng (hợp các nhóm).
+- `sheet_filters`: **8 nhóm y nguyên HexDen**, `{title {en, vn}, filter_ids}`;
+- `picker_filters`: **47 id y nguyên HexDen** (photobooth, AI, Locket thật).
 
-**Tuyệt đối không gửi kèm** `remoteFilters` / `camelCase` / `celebrity_filter_config`.
-Trên app hiện tại, gửi kèm `remoteFilters` làm **cả config bị bỏ qua** → chỉ còn
-3 filter mặc định (đã thử nhiều lần: `15a734c`, `4afbcd8`, `mxiph6mu`). B1sTeam /
-Xwuan vẫn chạy được với `remoteFilters`, nhưng đó là app bản khác.
+`celebrity_filter_config` = `{celebrityUid:"locket_admin_custom", cameraFilterConfig:<cùng object>}`
+là entry riêng, giữ lại (build `mxiqhci0` bỏ nó đi thì app **mất luôn nút chọn khung**).
 
-- Nhóm **đầu tiên** dùng đúng danh sách id thật của HexDen: `photobooth`,
-  `photo_booth_4cut`, `korean_photobooth`, `photobooth_bw`, `photobooth_retro`,
-  `vintage_photobooth`, `life4cuts`. App chắc chắn render các id này; module ánh xạ
-  chúng sang PNG của mình và Worker vẽ khung. Bảng ánh xạ nằm ở
-  `filters.json → locketAliases`, dùng chung cho engine (`LG_FILTER_ALIASES`) và
-  `tools/gen-worker-frames.mjs`.
-- Các nhóm sau là id tự chế (`khung_*`, `pb_*`, `cmt_*`, `frame_*`). Nếu app bản
-  mới bỏ qua id tự chế thì vẫn còn nhóm id thật ở đầu.
-- Id khung phải có mặt trong `filters.json.picker` và `groups[].filterIds`
-  (build báo lỗi nếu lệch).
+**Không** gửi `remoteFilters` / camelCase. Chúng làm app bỏ qua config (chỉ còn 3
+filter mặc định — đã thử: `15a734c`, `4afbcd8`, `mxiph6mu`, `e2a2578`).
+
+**Không dùng id tự chế trong picker** (`khung_*`, `pb_*`, `cmt_*`): app hiện tại
+chỉ vẽ id nó biết; đưa id lạ vào thì nút chọn khung biến mất (build `mxiqhci0`).
+Danh sách id nằm ở `filters.json → locketPicker` (copy từ HexDen).
+
+- 7 id photobooth của HexDen (`photobooth`, `photo_booth_4cut`, `korean_photobooth`,
+  `photobooth_bw`, `photobooth_retro`, `vintage_photobooth`, `life4cuts`) được
+  Worker ánh xạ sang PNG của mình — bảng `filters.json → locketAliases`, dùng chung
+  cho engine (`LG_FILTER_ALIASES`) và `tools/gen-worker-frames.mjs`.
+- Các id còn lại do Locket xử lý thật (Gold đã mở khoá).
 - Kiểm tra `unlocked_filters`, `camera_filter_sheet_selection_enabled`,
   `camera_filters_enabled`, `camera_filter_sheet_enabled`,
   `camera_filter_picker_enabled` = `true` trong `flags.json`.
 - Ảnh khung phải tải được từ `assetBase` (mặc định jsDelivr). Icon vỡ / 404 →
   xem mục 4b bên dưới về asset.
 - Muốn thêm khung: bỏ PNG vào `assets/frames/` → `npm run catalog` →
-  `npm run worker:frames` → `npm run build -- --worker <url>` → deploy Worker.
+  `npm run worker:frames` → `npm run build -- --worker <url>` → deploy Worker →
+  thêm id Locket vào `locketAliases`.
 
 ## 4b. Chụp xong không có viền / caption là tên khung
 
@@ -122,13 +123,13 @@ Xwuan vẫn chạy được với `remoteFilters`, nhưng đó là app bản kh�
 ## 8. Danh sách filter trống hoặc thiếu nhóm
 
 - `camera_filter_config` do engine sinh; nếu JSON lỗi, app bỏ qua.
-- Bản này ghi `sheet_filters` + `picker_filters` (dạng HexDen) + bộ key
-  "đã mua" (`is_subscriber`, `all_filters_free`, …).
-  Không ghi `remoteFilters` / `celebrity_filter_config` — gửi kèm là app bỏ cả
-  config. Chi tiết: mục 4.
+- Bản này copy nguyên `sheet_filters` + `picker_filters` + bộ key "đã mua" của
+  HexDen (`is_subscriber`, `all_filters_free`, …), kèm `celebrity_filter_config`
+  bọc cùng config. Không ghi `remoteFilters`. Chi tiết: mục 4.
 - Chạy `npm run check` để validate.
-- Kiểm tra `src/data/filters.json`: `picker` phải bằng hợp các `filterIds` của
-  `groups` (build sẽ báo lỗi nếu lệch) và mỗi id phải có trong `filters`.
+- Kiểm tra `src/data/filters.json`: `locketPicker.picker` phải bằng hợp các
+  `filter_ids` của `locketPicker.groups`; `locketAliases` phải trỏ tới id có trong
+  `filters`. (Build/check báo lỗi nếu lệch.)
 - Nếu chỉ thấy vài mục: app đang giữ cache cũ — xoá app khỏi đa nhiệm rồi mở lại;
   hoặc icon ảnh không tải được (xem mục 4c).
 - Nếu bạn tự sửa dữ liệu, chạy lại build (không sửa tay `dist/`).

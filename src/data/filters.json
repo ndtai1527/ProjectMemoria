@@ -441,5 +441,172 @@
     "sinh_nh_t_hello_kitty_ho_i_c",
     "sticker_b_nh_lu_n_minh_tu",
     "hom_nay_an_gi"
-  ]
+  ],
+  "locketPicker": {
+    "groups": [
+      {
+        "title": {
+          "en": "Photobooth 📸 (4-Cut Hàn Quốc)",
+          "vn": "Photobooth 📸 (4-Cut Hàn Quốc)"
+        },
+        "filter_ids": [
+          "photobooth",
+          "photo_booth_4cut",
+          "korean_photobooth",
+          "photobooth_bw",
+          "photobooth_retro",
+          "vintage_photobooth",
+          "life4cuts"
+        ]
+      },
+      {
+        "title": {
+          "en": "AI Hot Trend 🔥 (TikTok)",
+          "vn": "AI Hot Trend 🔥 (TikTok)"
+        },
+        "filter_ids": [
+          "ai_anime",
+          "ai_ghibli",
+          "ai_vintage",
+          "ai_cyberpunk",
+          "ai_cartoon",
+          "ai_tiktok_trend",
+          "ai_glamour",
+          "ai_sketch",
+          "ai_y2k",
+          "ai_polaroid",
+          "ai_claymation",
+          "vintage_film",
+          "anime_art",
+          "cyber_hexden"
+        ]
+      },
+      {
+        "title": {
+          "en": "HexDen VIP ✨",
+          "vn": "HexDen VIP ✨"
+        },
+        "filter_ids": [
+          "vintage_film",
+          "anime_art",
+          "cyber_hexden",
+          "flower_crown",
+          "princess",
+          "disco_lights",
+          "cutesy",
+          "looks_maxxing"
+        ]
+      },
+      {
+        "title": {
+          "en": "Cute ✨"
+        },
+        "filter_ids": [
+          "cutesy",
+          "sticker_face",
+          "flower_crown",
+          "love_bug"
+        ]
+      },
+      {
+        "title": {
+          "en": "Celebrate 🎉"
+        },
+        "filter_ids": [
+          "slimed",
+          "princess",
+          "disco_lights",
+          "cash_money",
+          "happy_birthday"
+        ]
+      },
+      {
+        "title": {
+          "en": "Costumes 🎭"
+        },
+        "filter_ids": [
+          "wedding",
+          "cowboy_cowgirl",
+          "giraffe",
+          "clown"
+        ]
+      },
+      {
+        "title": {
+          "en": "Looks 💇"
+        },
+        "filter_ids": [
+          "bowling_ball",
+          "blonde_bleached",
+          "beard",
+          "bob_cut",
+          "buns",
+          "tatted",
+          "mohawk",
+          "braces"
+        ]
+      },
+      {
+        "title": {
+          "en": "Goofy 😂"
+        },
+        "filter_ids": [
+          "okay_wig",
+          "influencer",
+          "looks_maxxing",
+          "toothless",
+          "bye_brows"
+        ]
+      }
+    ],
+    "picker": [
+      "photobooth",
+      "photo_booth_4cut",
+      "korean_photobooth",
+      "photobooth_bw",
+      "photobooth_retro",
+      "vintage_photobooth",
+      "life4cuts",
+      "ai_anime",
+      "ai_ghibli",
+      "ai_vintage",
+      "ai_cyberpunk",
+      "ai_cartoon",
+      "ai_tiktok_trend",
+      "ai_glamour",
+      "ai_sketch",
+      "ai_y2k",
+      "ai_polaroid",
+      "ai_claymation",
+      "vintage_film",
+      "anime_art",
+      "cyber_hexden",
+      "flower_crown",
+      "princess",
+      "disco_lights",
+      "cutesy",
+      "looks_maxxing",
+      "sticker_face",
+      "love_bug",
+      "slimed",
+      "cash_money",
+      "happy_birthday",
+      "wedding",
+      "cowboy_cowgirl",
+      "giraffe",
+      "clown",
+      "bowling_ball",
+      "blonde_bleached",
+      "beard",
+      "bob_cut",
+      "buns",
+      "tatted",
+      "mohawk",
+      "braces",
+      "okay_wig",
+      "influencer",
+      "toothless",
+      "bye_brows"
+    ]
+  }
 }

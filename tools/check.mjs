@@ -107,9 +107,9 @@ if (!/picker_filters/.test(jsCode)) errors.push('Engine thiếu picker_filters.'
 if (!/sheet_filters/.test(jsCode)) errors.push('Engine thiếu sheet_filters.');
 if (!/is_subscriber/.test(jsCode)) errors.push('Engine thiếu is_subscriber (key kiểu HexDen để mở khoá bảng chọn).');
 if (!/all_filters_free/.test(jsCode)) errors.push('Engine thiếu all_filters_free trong camera_filter_config.');
-if (/entries\.celebrity_filter_config/.test(jsCode)) errors.push('Engine không được ghi celebrity_filter_config (app bỏ qua config).');
+if (!/entries\.celebrity_filter_config/.test(jsCode)) errors.push('Engine thiếu celebrity_filter_config (mất nút chọn khung trên app hiện tại).');
 if (/remoteFilters\s*:/.test(jsCode)) errors.push('Engine không được gửi remoteFilters (app bỏ qua cả config).');
-for (const k of ['celebrity_filter_config', 'camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
+for (const k of ['camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
   if (new RegExp('entries\\.' + k).test(jsCode)) errors.push('Engine ghi key không dùng: ' + k);
 }
 if (filtersData.filters.length !== manifest.catalog) errors.push('manifest.catalog lệch filters.json');
@@ -117,13 +117,34 @@ if (filtersData.groups.length !== manifest.groups) errors.push('manifest.groups 
 for (const g of filtersData.groups) {
   if (!g.title || !g.title.en || !g.title.vi) errors.push('Nhóm ' + g.id + ' thiếu title {en, vi}.');
 }
-/* locketAliases: id thật của Locket -> id khung của mình (nhóm đầu bảng chọn). */
+/* locketAliases: id thật của Locket -> id khung của mình (nhóm photobooth). */
 const aliases = filtersData.locketAliases || {};
 if (!Object.keys(aliases).length) errors.push('filters.json thiếu locketAliases (nhóm id thật của Locket).');
 for (const [alias, target] of Object.entries(aliases)) {
   if (!filtersData.filters.some((f) => f.id === target)) {
     errors.push('locketAliases: ' + alias + ' trỏ tới khung không có: ' + target);
   }
+}
+
+/* locketPicker: bảng chọn copy nguyên HexDen (chỉ id app biết). */
+const picker = filtersData.locketPicker || {};
+const pickerGroups = picker.groups || [];
+const pickerIds = picker.picker || [];
+if (!pickerGroups.length || !pickerIds.length) errors.push('filters.json thiếu locketPicker (groups/picker kiểu HexDen).');
+if (!/locketPicker/.test(jsCode)) errors.push('Engine không đọc filters.json → locketPicker.');
+const union = new Set(pickerGroups.flatMap((g) => g.filter_ids || []));
+for (const id of pickerIds) {
+  if (!union.has(id)) errors.push('locketPicker.picker có id không nằm trong nhóm: ' + id);
+}
+for (const id of union) {
+  if (!pickerIds.includes(id)) errors.push('locketPicker.picker thiếu id của nhóm: ' + id);
+}
+for (const g of pickerGroups) {
+  if (!g.title || !g.title.en) errors.push('locketPicker: nhóm thiếu title.en.');
+  if (!Array.isArray(g.filter_ids) || !g.filter_ids.length) errors.push('locketPicker: nhóm rỗng.');
+}
+for (const alias of Object.keys(aliases)) {
+  if (!pickerIds.includes(alias)) errors.push('locketAliases: ' + alias + ' không có trong locketPicker.');
 }
 if (manifest.worker && !/^https:\/\//.test(manifest.worker)) errors.push('manifest.worker không phải https.');
 

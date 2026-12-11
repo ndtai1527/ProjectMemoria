@@ -1,6 +1,6 @@
 # CHECKPOINT — ProjectMemoria (Shadowrocket)
 
-> Cập nhật: 2026-12-11 · Trạng thái: **Remote Config dùng đúng dạng HexDen (snake_case, không `remoteFilters`/`celebrity`) — bản đã kiểm chứng mở được bảng chọn; nhóm đầu dùng id thật của Locket, Worker vẽ PNG của mình. Build `mxiqhci0`.**
+> Cập nhật: 2026-12-11 · Trạng thái: **`camera_filter_config` COPY NGUYÊN HexDen (8 nhóm / 47 id / 14 key snake_case, đối chiếu từng byte) + `celebrity_filter_config`; 7 id photobooth của Locket được Worker vẽ PNG của mình. Build `mxir204p`. Chờ xác nhận nút chọn khung đã trở lại.**
 > Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main` (repo: https://github.com/ndtai1527/ProjectMemoria).
 
 ---
@@ -29,7 +29,9 @@ _legacy/           đồ cũ, đã .gitignore
 
 ### 1.2 Engine
 - Remote Config: `camera_filter_config` **đúng dạng HexDen** (bản đã kiểm chứng mở được bảng chọn): snake_case, `sheet_filters` + `picker_filters`, bộ key "đã mua" (`is_subscriber`, `all_filters_free`, `can_use_all_filters`, `unlocked`, `allow_saving_all`, `free_filters:["all"]`, `holiday_filters_*`). **Không** gửi `remoteFilters` / camelCase / `celebrity_filter_config` — gửi kèm làm app bỏ qua cả config (chỉ còn 3 filter mặc định).
-- Nhóm đầu dùng đúng 7 id thật của HexDen (`photobooth`, `photo_booth_4cut`, `korean_photobooth`, `photobooth_bw`, `photobooth_retro`, `vintage_photobooth`, `life4cuts`); bảng `filters.json → locketAliases` là nguồn duy nhất cho engine + `worker/src/frames.ts`. Các nhóm sau là id tự chế (`khung_*`, `pb_*`, `cmt_*`, `frame_*`).
+- `camera_filter_config` copy nguyên HexDen: `filters.json → locketPicker` (8 nhóm, 47 id), engine gửi đúng 14 key snake_case. **Không dùng id tự chế trong picker** — app hiện tại chỉ vẽ id nó biết, id lạ làm mất nút chọn khung.
+- 7 id photobooth thật (`photobooth`, `photo_booth_4cut`, `korean_photobooth`, `photobooth_bw`, `photobooth_retro`, `vintage_photobooth`, `life4cuts`) → `filters.json → locketAliases` → engine + `worker/src/frames.ts` (Worker vẽ PNG của mình).
+- `celebrity_filter_config` bọc cùng config (giữ lại — bỏ đi thì mất nút chọn khung).
 - Id asset không trùng id Locket: `pb_photobooth_4cut`, `pb_photobooth_cute`, `pb_photobooth_classic`.
 - RevenueCat: chèn Gold, map product → Gold, tạo `subscriber` nếu thiếu.
 - `api.locketcamera.com`: badge Gold, unblur, unlock, mock `changeProfileInfo`.

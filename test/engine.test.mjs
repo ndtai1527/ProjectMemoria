@@ -107,33 +107,42 @@ test('camera_filter_config: đúng dạng HexDen (snake_case, không remoteFilte
   assert.equal(camera.show_filter_button, true);
   assert.deepEqual(camera.free_filters, ['all']);
 
-  /* Nhóm id THẬT của Locket đứng đầu — đúng danh sách HexDen đang chạy được. */
-  assert.deepEqual(camera.sheet_filters[0].filter_ids, Object.keys(FILTERS.locketAliases));
-  assert.equal(camera.sheet_filters.length, FILTERS.groups.length + 1);
-  for (const [alias, target] of Object.entries(FILTERS.locketAliases)) {
-    assert.ok(FILTERS.filters.some((f) => f.id === target), 'alias trỏ tới khung không có: ' + alias + ' -> ' + target);
-  }
-
-  /* picker = hợp các nhóm, có đủ khung của mình + id thật của Locket. */
-  assert.equal(camera.picker_filters.length, FILTERS.picker.length + Object.keys(FILTERS.locketAliases).length);
+  /* Bảng chọn COPY NGUYÊN HexDen — bản đã kiểm chứng mở được. */
+  assert.deepEqual(camera.picker_filters, FILTERS.locketPicker.picker);
+  assert.deepEqual(
+    camera.sheet_filters,
+    FILTERS.locketPicker.groups.map((g) => {
+      const title = { en: g.title.en };
+      if (g.title.vn) title.vn = g.title.vn;
+      return { title, filter_ids: g.filter_ids };
+    })
+  );
+  assert.equal(camera.sheet_filters.length, FILTERS.locketPicker.groups.length);
   const groupIds = new Set(camera.sheet_filters.flatMap((g) => g.filter_ids));
   for (const id of camera.picker_filters) {
     assert.ok(groupIds.has(id), 'picker id thiếu trong nhóm: ' + id);
   }
-  for (const id of FILTERS.picker) {
-    assert.ok(camera.picker_filters.includes(id), 'picker thiếu khung: ' + id);
+
+  /* 7 id photobooth của HexDen phải có trong picker + alias trỏ tới khung thật. */
+  for (const [alias, target] of Object.entries(FILTERS.locketAliases)) {
+    assert.ok(camera.picker_filters.includes(alias), 'picker thiếu id photobooth: ' + alias);
+    assert.ok(FILTERS.filters.some((f) => f.id === target), 'alias trỏ tới khung không có: ' + alias + ' -> ' + target);
   }
   for (const g of camera.sheet_filters) {
-    assert.ok(g.title.en && g.title.vi && g.title.vn, 'nhóm thiếu title {en, vi, vn}');
+    assert.ok(g.title.en, 'nhóm thiếu title.en');
     assert.ok(Array.isArray(g.filter_ids) && g.filter_ids.length);
   }
-  assert.ok(!camera.picker_filters.some((id) => /^(stk_|ai_)/.test(id)), 'không bật filter AI');
 
-  /* Key từng làm app bỏ qua cả config -> không được ghi nữa. */
-  for (const k of ['celebrity_filter_config', 'camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
+  /* celebrity_filter_config: bọc CÙNG config (B1sTeam + Xwuan đều ghi). */
+  const celebrity = JSON.parse(out.entries.celebrity_filter_config);
+  assert.equal(celebrity.celebrityUid, 'locket_admin_custom');
+  assert.deepEqual(celebrity.cameraFilterConfig, camera);
+
+  /* Không gửi remoteFilters, không ghi camera_frame_*. */
+  assert.ok(!/remoteFilters|cameraFilterConfig/.test(out.entries.camera_filter_config));
+  for (const k of ['camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
     assert.equal(out.entries[k], undefined, k + ' không được xuất hiện');
   }
-  assert.ok(!/remoteFilters|cameraFilterConfig/.test(out.entries.camera_filter_config));
 });
 
 test('overlay_items: caption đủ, id không trùng, có quote', () => {

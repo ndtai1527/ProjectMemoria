@@ -11,61 +11,44 @@
  * ========================================================================= */
 
 /**
- * camera_filter_config — bám ĐÚNG dạng HexDen (đã kiểm chứng mở được bảng chọn):
+ * camera_filter_config — COPY NGUYÊN cấu hình của HexDen (bản đã kiểm chứng mở
+ * được bảng chọn trên app hiện tại):
  *
  *   - snake_case, KHÔNG có `remoteFilters` / `celebrity_filter_config`;
- *   - `sheet_filters`: mảng nhóm {title {en,vi,vn}, filter_ids};
- *   - `picker_filters`: mảng id phẳng (hợp các nhóm);
+ *   - `sheet_filters`: 8 nhóm {title {en, vn}, filter_ids} — y nguyên HexDen;
+ *   - `picker_filters`: 47 id y nguyên HexDen;
  *   - bộ key "đã mua": is_subscriber / all_filters_free / can_use_all_filters /
  *     free_filters ["all"] / allow_saving_all / holiday_filters_* + unlocked.
  *
- * B1sTeam/Xwuan gửi thêm camelCase + `remoteFilters` (định nghĩa từng khung) và
- * app của họ vẫn chạy — nhưng trên app hiện tại, gửi kèm `remoteFilters` làm cả
- * config bị bỏ qua (chỉ còn 3 filter mặc định). Vì vậy bản này chỉ gửi đúng
- * các key HexDen dùng; ảnh/thumbnail khung do Worker lo.
+ * Vì sao không dùng id tự chế (khung_*, pb_*, cmt_*): app hiện tại chỉ vẽ những
+ * id nó biết; đưa id lạ vào thì nút/bảng chọn biến mất (đã thử build mxiqhci0).
+ * Danh sách id nằm ở filters.json → locketPicker (copy từ HexDen).
  *
- * Nhóm đầu tiên dùng id THẬT của Locket (photobooth / photo_booth_4cut /
- * korean_photobooth / …) — đúng danh sách HexDen đang chạy được. Worker ánh xạ
- * các id đó sang PNG của mình (xem `locketAliases` trong filters.json). Các nhóm
- * sau là id tự chế (khung_*, pb_*, cmt_*); nếu app bản mới bỏ qua id tự chế thì
- * vẫn còn nhóm id thật ở đầu.
+ * Ảnh khung: 7 id photobooth thật được Worker ánh xạ sang PNG của mình
+ * (filters.json → locketAliases). Các id còn lại do Locket xử lý thật.
  */
-/* Id thật của Locket cho photobooth — app chắc chắn biết các id này. */
-var LG_REAL_PHOTOBOOTH_IDS = (function () {
-    var map = (LG_DATA.filters && LG_DATA.filters.locketAliases) || {};
-    var ids = [];
-    for (var k in map) {
-        if (Object.prototype.hasOwnProperty.call(map, k)) ids.push(k);
-    }
-    return ids;
-})();
+var LG_PICKER = (LG_DATA.filters && LG_DATA.filters.locketPicker) || {};
 
 function lgBuildFilterGroups() {
-    var src = (LG_DATA.filters && LG_DATA.filters.groups) || [];
+    var src = LG_PICKER.groups || [];
     var out = [];
-
-    /* Nhóm id thật đặt ĐẦU: nếu app bỏ qua id tự chế thì vẫn có bảng chọn dùng được. */
-    out.push({
-        title: { en: 'Photobooth', vi: 'Photobooth', vn: 'Photobooth' },
-        filter_ids: LG_REAL_PHOTOBOOTH_IDS.slice()
-    });
-
     for (var i = 0; i < src.length; i++) {
         var g = src[i];
         var t = g.title || {};
-        /* HexDen dùng `vn`, B1sTeam dùng `vi` -> gửi cả hai. */
-        out.push({
-            title: { en: t.en || g.id, vi: t.vi || t.en || g.id, vn: t.vi || t.en || g.id },
-            filter_ids: g.filterIds.slice()
-        });
+        var title = { en: t.en || '' };
+        if (t.vn) title.vn = t.vn;
+        out.push({ title: title, filter_ids: g.filter_ids.slice() });
     }
     return out;
 }
 
 function lgBuildCameraConfig() {
     var groups = lgBuildFilterGroups();
-    var picker = [];
-    for (var i = 0; i < groups.length; i++) picker = picker.concat(groups[i].filter_ids);
+    /* Dùng đúng danh sách picker của HexDen (không tự ghép lại — sẽ bị trùng id). */
+    var picker = LG_PICKER.picker ? LG_PICKER.picker.slice() : [];
+    if (!picker.length) {
+        for (var i = 0; i < groups.length; i++) picker = picker.concat(groups[i].filter_ids);
+    }
 
     /* Đúng bộ key HexDen đang chạy được — không remoteFilters, không camelCase. */
     return {
@@ -180,15 +163,24 @@ function lgPatchRemoteConfig(obj) {
     }
 
     /*
-     * Chỉ ghi camera_filter_config, đúng dạng HexDen (đã kiểm chứng trên máy thật).
-     * KHÔNG ghi celebrity_filter_config / remoteFilters: gửi kèm chúng làm app
-     * hiện tại bỏ qua cả config (chỉ còn 3 filter mặc định).
+     * camera_filter_config = COPY NGUYÊN của HexDen (bản đã kiểm chứng mở được
+     * bảng chọn trên app hiện tại). Không thêm remoteFilters / camelCase.
+     *
+     * celebrity_filter_config: B1sTeam + Xwuan đều ghi key này (bọc cùng config).
+     * Build mxiqhci0 bỏ nó đi thì app mất luôn nút chọn khung, nên giữ lại — nó
+     * là entry riêng, không làm thay đổi camera_filter_config.
+     *
      * KHÔNG ghi camera_frame_config / camera_frame_event / photo_frame_event:
      *   - bản cấu hình đang chạy được không có các key này;
      *   - photo_frame_event/camera_frame_event là sự kiện khung ảnh của Locket
      *     (ngữ nghĩa khác), thêm sai schema dễ bị app biến thành caption chữ.
      */
-    entries.camera_filter_config = JSON.stringify(lgBuildCameraConfig());
+    var cameraConfig = lgBuildCameraConfig();
+    entries.camera_filter_config = JSON.stringify(cameraConfig);
+    entries.celebrity_filter_config = JSON.stringify({
+        celebrityUid: 'locket_admin_custom',
+        cameraFilterConfig: cameraConfig
+    });
 
     var widget = lgBuildWidgetEntry();
     if (widget) entries.widget_frame_event = widget;
