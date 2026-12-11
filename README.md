@@ -55,13 +55,14 @@ dist/         LocketGold.js, LocketGold.conf, LocketGold.sgmodule
 
 ## Cài đặt nhanh
 
-1. Push repo này lên GitHub **public**, giữ đúng đường dẫn `dist/` và `assets/`.
-2. Mở thử 2 URL sau bằng trình duyệt (phải trả nội dung, không 404):
+Repo đã host public tại **https://github.com/ndtai1527/locketGold** (nhánh `main`).
+
+1. Mở thử 2 URL sau bằng trình duyệt (phải trả nội dung, không 404):
    - `https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.conf`
    - `https://raw.githubusercontent.com/ndtai1527/locketGold/main/assets/frames/khung_anh_o_kitty_v_sao.png`
-3. Shadowrocket → **Config** → `+` → dán URL `.conf` → **Download** → chọn config → **Connect**.
-4. Bật **HTTPS Decrypt**, cài & tin cậy chứng chỉ CA của Shadowrocket.
-5. Đặt **Global Routing = Config** (hoặc Proxy nếu bạn muốn toàn bộ traffic qua node).
+2. Shadowrocket → **Config** → `+` → dán URL `.conf` → **Download** → chọn config → **Connect**.
+3. Bật **HTTPS Decrypt**, cài & tin cậy chứng chỉ CA của Shadowrocket.
+4. Đặt **Global Routing = Config** (hoặc Proxy nếu bạn muốn toàn bộ traffic qua node).
 
 Chi tiết từng bước + ảnh minh hoạ: [docs/INSTALL.vi.md](docs/INSTALL.vi.md).
 Lỗi thường gặp: [docs/TROUBLESHOOT.vi.md](docs/TROUBLESHOOT.vi.md).

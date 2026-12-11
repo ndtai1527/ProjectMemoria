@@ -1,7 +1,7 @@
 # CHECKPOINT — LocketGold (Shadowrocket)
 
-> Cập nhật: 2026-12-11 · Trạng thái: **repo hoàn chỉnh, build + test + docs xong; còn kiểm chứng trên máy thật và push GitHub.**
-> Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/locketGold/main`.
+> Cập nhật: 2026-12-11 · Trạng thái: **đã push GitHub public và kiểm tra URL raw; còn kiểm chứng trên máy thật.**
+> Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/locketGold/main` (repo: https://github.com/ndtai1527/locketGold).
 
 ---
 
@@ -48,7 +48,7 @@ _legacy/           đồ cũ, đã .gitignore
 
 ## 2. Chưa làm
 
-- [x] **Push GitHub public** `ndtai1527/locketGold` nhánh `main` (đang thực hiện).
+- [x] **Push GitHub public** `ndtai1527/locketGold` nhánh `main` — đã kiểm tra 4 URL raw trả 200, JS remote khớp hash local.
 - [ ] **Test trên iPhone thật**: video 60s, photobooth, khung, caption, badge, widget.
 - [ ] Nếu Locket đổi API: cập nhật `05`/`06`/`07` và chạy lại test.
 - [ ] (Tuỳ chọn) Bật AI filter theo `docs/AI.vi.md`.
@@ -63,14 +63,17 @@ cd C:\Users\ductai\Documents\locketGold
 npm test
 npm run check
 
-# Base đã mặc định đúng repo public:
+# Base mặc định đúng repo public:
 #   https://raw.githubusercontent.com/ndtai1527/locketGold/main
 npm run build
 
-# Repo local đã có git + commit; chỉ cần remote + push
-git remote set-url origin https://github.com/ndtai1527/locketGold.git
-git push -u origin main
+# Cập nhật code lên GitHub (remote đã trỏ đúng)
+git add -A
+git commit -m "build: ..."
+git push
 ```
+
+Repo: https://github.com/ndtai1527/locketGold — remote `origin` đã trỏ sẵn.
 
 Sau khi push, kiểm tra 3 URL:
 
