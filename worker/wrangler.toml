@@ -4,11 +4,12 @@
 #   cd worker
 #   npm install
 #   npx wrangler login
-#   npx wrangler secret put PM_KEY     # tuỳ chọn: khoá chung với module
 #   npx wrangler deploy
 #
+# Không cần PM_KEY: module công khai nên khoá nằm trong JS cũng chỉ là hình thức.
+#
 # Sau khi có URL (https://projectmemoria-frame.<account>.workers.dev):
-#   npm run build -- --worker https://projectmemoria-frame.<account>.workers.dev --worker-key <PM_KEY>
+#   npm run build -- --worker https://projectmemoria-frame.<account>.workers.dev
 
 name = "projectmemoria-frame"
 main = "src/index.ts"

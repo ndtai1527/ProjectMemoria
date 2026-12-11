@@ -4,7 +4,8 @@
 > **Không AI**, không gửi ảnh đi đâu ngoài Worker của bạn (ảnh chỉ nằm trong RAM).
 
 **Đang dùng:** `https://projectmemoria-frame.ductai1527.workers.dev` (đã deploy,
-`PM_KEY` đã đặt; build `dist` hiện tại đã bật Worker).
+**không đặt khoá** — module là mã nguồn mở nên khoá nằm trong JS cũng chỉ là
+hình thức; build `dist` hiện tại đã bật Worker).
 
 ## Vì sao cần Worker
 
@@ -43,7 +44,7 @@ Yêu cầu: Node ≥ 20, tài khoản Cloudflare + **Workers Paid ($5/tháng)**.
 cd worker
 npm install
 npx wrangler login
-npx wrangler secret put PM_KEY        # tuỳ chọn: đặt khoá, ví dụ 32 ký tự ngẫu nhiên
+# Không đặt PM_KEY: file JS công khai nên khoá sẽ lộ; chỉ cần khi muốn chặn ké.
 npx wrangler deploy
 ```
 
@@ -77,8 +78,8 @@ trong KV `PM_DIAG` (TTL 7 ngày), **không** chứa ảnh hay nội dung cá nh�
 GET /diag?e=rc_patched&keys=359&groups=9&picker=75&remote=40
 GET /diag?e=rc_request
 GET /diag?e=filter_request&f=pb_photobooth_4cut&m=1
-GET /diag/list     (cần header X-PM-Key) → 100 sự kiện mới nhất
-GET /diag/clear    (cần header X-PM-Key)
+GET /diag/list     → 100 sự kiện mới nhất (mở, không cần khoá)
+GET /diag/clear    → xoá beacon
 ```
 
 Tạo KV (một lần) rồi thêm binding vào `wrangler.toml`:
@@ -92,7 +93,7 @@ npx wrangler deploy
 Xem nhanh từ máy tính:
 
 ```bash
-curl -H "X-PM-Key: <PM_KEY>" https://projectmemoria-frame.<account>.workers.dev/diag/list
+curl https://projectmemoria-frame.<account>.workers.dev/diag/list
 ```
 
 Nếu **không** có `rc_request` / `rc_patched` khi mở Locket → app không gọi
@@ -101,19 +102,17 @@ mở lại; nếu vẫn không có, cài lại Locket để xoá cache cấu hì
 
 ## Nối vào module
 
-Build lại kèm URL Worker (và khoá nếu có):
+Build lại kèm URL Worker (**không cần khoá**):
 
 ```bash
 npm run build -- \
-  --worker https://projectmemoria-frame.<account>.workers.dev \
-  --worker-key <PM_KEY>
+  --worker https://projectmemoria-frame.<account>.workers.dev
 ```
 
 Hoặc đặt biến môi trường để `npm test` (build lại `dist/`) không làm mất URL:
 
 ```powershell
 $env:LG_WORKER = "https://projectmemoria-frame.<account>.workers.dev"
-$env:LG_WORKER_KEY = "<PM_KEY>"
 npm test
 npm run build
 ```
@@ -138,11 +137,11 @@ Nếu ảnh sạch (không viền) mà caption là tên khung, xem `LocketGold.d
 | `ASSET_BASE` | Gốc chứa `assets/` (mặc định jsDelivr của repo). Đổi sang R2/Pages nếu muốn. |
 | `PHOTO_UA` | User-Agent khi tải ảnh chụp từ CDN Locket. |
 
-Secret (không nằm trong file):
+Secret (tuỳ chọn, **không khuyến khích** vì module công khai):
 
 | Secret | Ý nghĩa |
 |---|---|
-| `PM_KEY` | Khoá chung với module (`X-PM-Key`). Để trống = Worker mở công khai. |
+| `PM_KEY` | Nếu đặt, module phải gửi `X-PM-Key`; nhưng khoá nằm trong JS công khai nên chỉ là chốt chặn nhẹ. Không đặt = Worker mở. |
 
 ## CPU / chi phí
 

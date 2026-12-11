@@ -73,7 +73,7 @@ Top-level entries `showFilterButton` / `allowsCustomFilters` (camelCase) và
 “Đã vá Remote Config: 9 nhóm · 75 filter · 40 khung riêng”. Nếu **không thấy**
 notification khi mở Locket → app không gọi endpoint Remote Config (hoặc đang dùng
 cache): xoá app khỏi đa nhiệm, tắt/bật lại Locket, hoặc cài lại Locket để xoá
-cache. Beacon cũng được gửi về Worker: `GET /diag/list` (header `X-PM-Key`).
+cache. Beacon cũng được gửi về Worker: `GET /diag/list` (không cần khoá).
 
 - 7 id photobooth cũ vẫn được Worker ánh xạ sang PNG của mình
   (`filters.json → locketAliases`), dùng chung cho engine và
