@@ -131,14 +131,18 @@ function lgHandleRemoteConfig(url, body) {
     }
 
     /* Đếm cấu hình filter để biết app có nhận đúng bảng chọn không. */
-    var stats = { groups: 0, picker: 0, remote: 0 };
+    var stats = { groups: 0, picker: 0, remote: 0, camKeys: 0, camFiltersJson: 0, createLook: 0 };
     try {
         var cam = lgJson(patched.entries.camera_filter_config || '');
         if (cam) {
-            stats.groups = (cam.sheet_filters || []).length;
-            stats.picker = (cam.picker_filters || []).length;
-            stats.remote = (cam.remote_filters || []).length;
+            stats.groups = (cam.sheetFilters || cam.sheet_filters || []).length;
+            stats.picker = (cam.pickerFilters || cam.picker_filters || []).length;
+            stats.remote = (cam.remoteFilters || cam.remote_filters || []).length;
+            stats.camKeys = Object.keys(cam).length;
+            stats.createLook = cam.createLookButtonEnabled ? 1 : 0;
         }
+        var cam2 = lgJson(patched.entries.camera_filters || '');
+        stats.camFiltersJson = cam2 ? 1 : 0;
     } catch (e) {}
 
     lgWriteDiag({
@@ -153,6 +157,9 @@ function lgHandleRemoteConfig(url, body) {
         groups: stats.groups,
         picker: stats.picker,
         remote: stats.remote,
+        camKeys: stats.camKeys,
+        camFiltersJson: stats.camFiltersJson,
+        createLook: stats.createLook,
         len: JSON.stringify(patched).length,
         host: host,
         state: obj.state || ''

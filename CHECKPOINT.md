@@ -1,6 +1,6 @@
 # CHECKPOINT — ProjectMemoria (Shadowrocket)
 
-> Cập nhật: 2026-12-11 · Trạng thái: **`camera_filter_config` theo schema đang chạy 12/2026: 6 nhóm chuẩn Locket + 3 nhóm khung của mình, 75 id picker, 40 `remote_filters` (định nghĩa đầy đủ) + icon 160×160; kèm beacon chẩn đoán về Worker KV. Worker **không đặt khoá** (module công khai). Build `mxis4rdr`. Chờ xác nhận bảng chọn trên máy thật.**
+> Cập nhật: 2026-12-11 · Trạng thái: **Đã tìm ra 2 lỗi làm mất nút filter: (1) `entries.camera_filters` bị flags.json ghi đè thành `"enabled"` thay vì JSON catalog; (2) `title` trong `remoteFilters` là object nên app decode lỗi cả bảng chọn. Bản mới dùng snapshot Gold đầy đủ camelCase + snake_case (`camera_filter_config` **và** `camera_filters` cùng JSON), thêm `createLookButtonEnabled`, 6 nhóm chuẩn + 3 nhóm khung, 75 picker, 40 `remoteFilters` kiểu `overlay`/`legacy`. Build `mxitiqi9` (hash `899fce90b5`). Chờ xác nhận trên máy thật.**
 > Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main` (repo: https://github.com/ndtai1527/ProjectMemoria).
 
 ---
@@ -29,11 +29,13 @@ _legacy/           đồ cũ, đã .gitignore
 ```
 
 ### 1.2 Engine
-- Remote Config: `camera_filter_config` theo **schema đang chạy 12/2026** (đối chiếu `hachlo/Locket_Unlocked_Clean.js` + Xwuan): snake_case, `sheet_filters` + `picker_filters` + `remote_filters`, bộ key "đã mua" (`is_subscriber`, `all_filters_free`, `can_use_all_filters`, `unlocked`, `allow_saving_all`, `free_filters:["all"]`, `holiday_filters_*`). Top-level thêm `showFilterButton` / `allowsCustomFilters` / `cache_ttl_seconds` / `client_cache_ttl_sec` = `"0"` để ép app hiện nút và bỏ cache.
-- `camera_filter_config`: 6 nhóm chuẩn Locket (Goofy / Looks / Celebrate / Cute / Costumes / Holidays — `filters.json → locketPicker`) + 3 nhóm khung của mình; 75 id picker; **40 `remote_filters`** định nghĩa đầy đủ (`uid/id/name/title/imageUrl/iconUrl/overlayImageUrl/colors/style:"cutout"/…`) — app chỉ vẽ id có định nghĩa.
+- Remote Config: `camera_filter_config` theo **snapshot Gold đang chạy** (đối chiếu `huanminh254/locket-gold` + `hachlo` + `HexDen`): đủ **camelCase và snake_case** (`showFilterButton`/`show_filter_button`, `createLookButtonEnabled`, `pickerFilters`, `filterGroups`, `sheetFilters`, `remoteFilters`, `filters` + alias snake), bộ key "đã mua" (`is_subscriber`, `all_filters_free`, `can_use_all_filters`, `unlocked`, `allow_saving_all`, `free_filters:["all"]`, `holiday_filters_*`). Top-level thêm `showFilterButton` / `createLookButtonEnabled` / `allowsCustomFilters` / `cache_ttl_seconds` / `client_cache_ttl_sec` = `"0"` để ép app hiện nút và bỏ cache.
+- **Lỗi đã sửa:** `entries.camera_filters` (số nhiều) từng bị flags.json ghi đè thành `"enabled"`; snapshot Gold thật dùng chính key này làm JSON catalog. Bản mới ghi `entries.camera_filters = camera_filter_config` (cùng JSON).
+- **Lỗi đã sửa:** `title` trong `remoteFilters` từng là object `{en,vi}` — app decode `title` kiểu String nên hỏng cả bảng chọn. Bản mới dùng `title` String (hoặc bỏ hẳn), entry kiểu `style:"legacy"`, `type:"overlay"`, `filterType:"overlay"`.
+- `camera_filter_config`: 6 nhóm chuẩn Locket (Goofy / Looks / Celebrate / Cute / Costumes / Holidays — `filters.json → locketPicker`) + 3 nhóm khung của mình; 75 id picker; **40 `remoteFilters`** định nghĩa đầy đủ — app chỉ vẽ id có định nghĩa.
 - Icon bảng chọn riêng: `assets/icons/<id>.png` (160×160, sinh từ PNG khung) để không tải ảnh 1024×1024; `imageUrl`/`overlayImageUrl` vẫn là PNG khung đầy đủ.
 - 7 id photobooth thật (`photobooth`, `photo_booth_4cut`, `korean_photobooth`, `photobooth_bw`, `photobooth_retro`, `vintage_photobooth`, `life4cuts`) vẫn có alias → `filters.json → locketAliases` → engine + `worker/src/frames.ts` (Worker vẽ PNG của mình).
-- `celebrity_filter_config` bọc cùng config (giữ lại — bỏ đi thì mất nút chọn khung).
+- Không còn bọc `celebrity_filter_config` (bản trước bọc config vào đây; HaChlo/HexDen đều bỏ trống).
 - Id asset không trùng id Locket: `pb_photobooth_4cut`, `pb_photobooth_cute`, `pb_photobooth_classic`.
 - RevenueCat: chèn Gold, map product → Gold, tạo `subscriber` nếu thiếu.
 - `api.locketcamera.com`: badge Gold, unblur, unlock, mock `changeProfileInfo`.

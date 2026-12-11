@@ -43,31 +43,45 @@
 
 ## 4. Bảng filter trống / không có cửa sổ chọn khung
 
-Bản hiện tại dùng **schema đang chạy của các module 12/2026** (đối chiếu
-`hachlo/Locket_Unlocked_Clean.js` + Xwuan):
+Bản hiện tại dùng **đúng snapshot Gold đang chạy** (đối chiếu
+`huanminh254/locket-gold/locket_gold.js` + `hachlo` + `HexDen`):
 
-- snake_case: `show_filter_button`, `allows_custom_filters`, `sheet_enabled`,
-  `open_sheet_immediately`, `picker_filters`, `sheet_filters`, `remote_filters`;
+- **cả hai kiểu tên**: `showFilterButton`/`show_filter_button`,
+  `createLookButtonEnabled`/`create_look_button_enabled`,
+  `allowsCustomFilters`/`allows_custom_filters`,
+  `referenceImageAttachmentEnabled`, `sheetEnabled`, `openSheetImmediately`,
+  `pickerFilters`, `filterGroups`, `sheetFilters`, `remoteFilters`, `filters`
+  (kèm alias snake_case);
 - bộ key "đã mua": `is_subscriber`, `all_filters_free`, `can_use_all_filters`,
   `unlocked`, `allow_saving_all`, `free_filters: ["all"]`, `holiday_filters_*`;
-- `sheet_filters`: **6 nhóm chuẩn của Locket** (Goofy / Looks / Celebrate / Cute /
+- `sheetFilters`: **6 nhóm chuẩn của Locket** (Goofy / Looks / Celebrate / Cute /
   Costumes / Holidays) — id app đã biết — cộng **3 nhóm khung của mình**;
-- `picker_filters`: 75 id (35 chuẩn + 40 khung của mình);
-- `remote_filters`: **định nghĩa đầy đủ 40 khung của mình** (imageUrl / iconUrl /
-  overlayImageUrl / colors / style `cutout`). App chỉ vẽ id có định nghĩa ở đây.
+- `pickerFilters`: 75 id (35 chuẩn + 40 khung của mình);
+- `remoteFilters`: **định nghĩa đầy đủ 40 khung của mình**, kiểu
+  `style:"legacy"`, `type:"overlay"`, `filterType:"overlay"` (khung PNG là
+  overlay). `title` trong entry là **String**, KHÔNG phải object.
+
+### Hai lỗi từng làm mất nút filter
+
+1. **`entries.camera_filters` bị ghi đè thành `"enabled"`.** Snapshot Gold thật
+   dùng chính key này để chứa **JSON catalog** (giống `camera_filter_config`).
+   Engine cũ merge `flags.json` nên ghi `"enabled"` → app parse JSON lỗi, không
+   vẽ nút. Bản mới ghi `entries.camera_filters = camera_filter_config` (cùng JSON).
+2. **`title` trong `remoteFilters` là object `{en, vi}`.** App decode `title`
+   kiểu String; object làm decode hỏng cả bảng chọn (im lặng, không báo lỗi).
+   Bản mới dùng `title` String.
 
 `filters.json → locketPicker` giữ 6 nhóm chuẩn; `filters.json → groups` + `filters`
-sinh 3 nhóm khung + `remote_filters`. Icon nhỏ nằm ở `assets/icons/<id>.png`
+sinh 3 nhóm khung + `remoteFilters`. Icon nhỏ nằm ở `assets/icons/<id>.png`
 (160×160) để bảng chọn không tải cả ảnh khung 1024×1024.
 
-`celebrity_filter_config` = `{celebrityUid:"locket_admin_custom", cameraFilterConfig:<cùng object>}`
-là entry riêng, giữ lại.
+Không bọc config vào `celebrity_filter_config` nữa (HaChlo/HexDen đều bỏ trống;
+bản trước bọc vào đây có thể làm app trộn catalog celebrity).
 
-Top-level entries `showFilterButton` / `allowsCustomFilters` (camelCase) và
-`cache_ttl_seconds` / `client_cache_ttl_sec` = `"0"` cũng được ghi — app bản mới
-đọc các key này để hiện nút và bỏ cache cấu hình.
-
-**Không** gửi `remoteFilters` (camelCase) — chỉ dùng `remote_filters` snake_case.
+Top-level entries `showFilterButton` / `createLookButtonEnabled` /
+`allowsCustomFilters` (camelCase + snake_case) và `cache_ttl_seconds` /
+`client_cache_ttl_sec` = `"0"` cũng được ghi — app bản mới đọc các key này để
+hiện nút và bỏ cache cấu hình.
 
 **Chẩn đoán nhanh:** mỗi lần vá Remote Config, module báo notification
 “Đã vá Remote Config: 9 nhóm · 75 filter · 40 khung riêng”. Nếu **không thấy**
