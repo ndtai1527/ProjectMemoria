@@ -42,14 +42,14 @@ _legacy/           đồ cũ, đã .gitignore
 - Options: `--base`, `--duration` (mặc định 60), `--widget`, `--revenuecat off`, `--mock-shape both|direct|wrapped`, `--out`, `--quiet`.
 
 ### 1.4 Kiểm thử
-- `npm test`: 11/11 pass (RC giữ key lạ, không phá URL; gzip; RevenueCat; photobooth JSON + Uint8Array; AI passthrough; API badge; profile mock; passthrough).
+- `npm test`: 14/14 pass (RC giữ key lạ, không phá URL; gzip; RevenueCat; photobooth JSON + Uint8Array; AI passthrough; API badge/402; request strip header; profile mock; passthrough).
 - `npm run check`: validate section, regex, trùng tên script, HTTPS, MITM, asset.
 
 ---
 
 ## 2. Chưa làm
 
-- [ ] **Push GitHub public** đúng `ductai/locketGold` nhánh `main` (repo hiện chưa tồn tại; remote `origin` đã thêm sẵn).
+- [ ] **Push GitHub public**: repo chưa tồn tại. Token trên máy là tài khoản `ndtai1527` (không phải `ductai`). Người dùng chọn *để sau*; xem mục 3 để push đúng base.
 - [ ] **Test trên iPhone thật**: video 60s, photobooth, khung, caption, badge, widget.
 - [ ] Nếu Locket đổi API: cập nhật `05`/`06`/`07` và chạy lại test.
 - [ ] (Tuỳ chọn) Bật AI filter theo `docs/AI.vi.md`.
@@ -64,24 +64,28 @@ cd C:\Users\ductai\Documents\locketGold
 npm test
 npm run check
 
-# build lại nếu đổi user/repo
-npm run build -- --base https://raw.githubusercontent.com/<user>/<repo>/main
+# ⚠ CHỌN ĐÚNG TÀI KHOẢN TRƯỚC KHI BUILD
+# Token GitHub trên máy đang đăng nhập 'ndtai1527'. Repo ductai/locketGold CHƯA tồn tại.
+# Nếu push bằng tài khoản đó:
+npm run build -- --base https://raw.githubusercontent.com/ndtai1527/locketGold/main
+# Nếu tạo repo dưới tài khoản 'ductai' thì giữ base mặc định (đã build sẵn):
+#   npm run build
 
-# nếu chưa có git
-git init
-git add .
-git commit -m "feat: LocketGold Shadowrocket module"
-git remote add origin https://github.com/ductai/locketGold.git
+# Repo local đã có git + commit; chỉ cần remote + push
+git remote set-url origin https://github.com/<user>/locketGold.git
 git push -u origin main
 ```
 
-Sau khi push, kiểm tra 3 URL:
+Sau khi push, kiểm tra 3 URL (đổi `<user>` cho khớp):
 
 ```
-https://raw.githubusercontent.com/ductai/locketGold/main/dist/LocketGold.conf
-https://raw.githubusercontent.com/ductai/locketGold/main/dist/LocketGold.js
-https://raw.githubusercontent.com/ductai/locketGold/main/assets/frames/khung_anh_o_kitty_v_sao.png
+https://raw.githubusercontent.com/<user>/locketGold/main/dist/LocketGold.conf
+https://raw.githubusercontent.com/<user>/locketGold/main/dist/LocketGold.js
+https://raw.githubusercontent.com/<user>/locketGold/main/assets/frames/khung_anh_o_kitty_v_sao.png
 ```
+
+> Shadowrocket chỉ tải được URL HTTPS công khai → repo phải **public** (hoặc host riêng).
+> Repo private sẽ khiến raw trả 404 và script không chạy.
 
 ---
 

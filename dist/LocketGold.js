@@ -1,5 +1,5 @@
 /*!
- * LocketGold for Shadowrocket — build mxihzflm
+ * LocketGold for Shadowrocket — build mxii8t3z
  * Video 60s · 40 filter · widget royal_gold · RevenueCat on
  * Nguồn tham khảo: Xwuan-Tweaks, dinhtuan07/Hakaiz, phung232010-cloud/locket-vip.
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
@@ -225,7 +225,7 @@ function lgDeepGet(obj, path) {
  * ========================================================================= */
 
 var LG_OPTIONS = {
-    "version": "mxihzflm",
+    "version": "mxii8t3z",
     "assetBase": "https://raw.githubusercontent.com/ductai/locketGold/main/assets",
     "duration": 60,
     "widgetFrame": "royal_gold",
