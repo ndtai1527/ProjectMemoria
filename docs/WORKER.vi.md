@@ -57,7 +57,7 @@ Kiểm tra:
 
 ```bash
 curl https://projectmemoria-frame.<account>.workers.dev/health
-# {"ok":true,"service":"projectmemoria-frame","version":"1.0.0","frames":40}
+# {"ok":true,"service":"projectmemoria-frame","version":"1.0.0","frames":47,"diag":true}
 ```
 
 Xem trước ghép ảnh (không cần app):
@@ -67,6 +67,37 @@ https://projectmemoria-frame.<account>.workers.dev/burn?f=<filterId>&u=<URL ản
 ```
 
 Trả thẳng file JPEG 1024×1024.
+
+## Chẩn đoán thiết bị (`/diag`)
+
+Module gửi beacon nhỏ mỗi khi gặp Remote Config / request filter. Dữ liệu nằm
+trong KV `PM_DIAG` (TTL 7 ngày), **không** chứa ảnh hay nội dung cá nhân:
+
+```
+GET /diag?e=rc_patched&keys=359&groups=9&picker=75&remote=40
+GET /diag?e=rc_request
+GET /diag?e=filter_request&f=pb_photobooth_4cut&m=1
+GET /diag/list     (cần header X-PM-Key) → 100 sự kiện mới nhất
+GET /diag/clear    (cần header X-PM-Key)
+```
+
+Tạo KV (một lần) rồi thêm binding vào `wrangler.toml`:
+
+```bash
+npx wrangler kv namespace create PM_DIAG
+# [[kv_namespaces]] binding = "PM_DIAG"  id = "<id trả về>"
+npx wrangler deploy
+```
+
+Xem nhanh từ máy tính:
+
+```bash
+curl -H "X-PM-Key: <PM_KEY>" https://projectmemoria-frame.<account>.workers.dev/diag/list
+```
+
+Nếu **không** có `rc_request` / `rc_patched` khi mở Locket → app không gọi
+endpoint Remote Config (hoặc đang dùng cache): tắt hẳn Locket khỏi đa nhiệm,
+mở lại; nếu vẫn không có, cài lại Locket để xoá cache cấu hình.
 
 ## Nối vào module
 

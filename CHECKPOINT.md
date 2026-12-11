@@ -1,6 +1,6 @@
 # CHECKPOINT — ProjectMemoria (Shadowrocket)
 
-> Cập nhật: 2026-12-11 · Trạng thái: **`camera_filter_config` COPY NGUYÊN HexDen (8 nhóm / 47 id / 14 key snake_case, đối chiếu từng byte) + `celebrity_filter_config`; 7 id photobooth của Locket được Worker vẽ PNG của mình. Build `mxir204p`. Chờ xác nhận nút chọn khung đã trở lại.**
+> Cập nhật: 2026-12-11 · Trạng thái: **`camera_filter_config` theo schema đang chạy 12/2026: 6 nhóm chuẩn Locket + 3 nhóm khung của mình, 75 id picker, 40 `remote_filters` (định nghĩa đầy đủ) + icon 160×160; kèm beacon chẩn đoán về Worker KV. Build `mxirq77h`. Chờ xác nhận bảng chọn trên máy thật.**
 > Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main` (repo: https://github.com/ndtai1527/ProjectMemoria).
 
 ---
@@ -19,18 +19,20 @@ src/data/          filters.json (40 khung + 3 nhóm + picker), flags.json (296 k
 worker/            Cloudflare Worker ghép khung (Photon WASM), src/frames.ts tự sinh
 tools/             build.mjs, gen-catalog.mjs, gen-quotes.mjs,
                    gen-worker-frames.mjs, check.mjs
-test/              engine.test.mjs (19 test, pass 100%)
-dist/              ProjectMemoria.js (~140KB), ProjectMemoria.conf,
+test/              engine.test.mjs (20 test, pass 100%)
+dist/              ProjectMemoria.js (~180KB), ProjectMemoria.conf,
                    ProjectMemoria.sgmodule, manifest.json
+assets/icons/      40 icon 160×160 cho bảng chọn (sinh từ assets/frames)
 docs/              INSTALL.vi.md, TROUBLESHOOT.vi.md, AI.vi.md, WORKER.vi.md
 README.md, CHECKPOINT.md, package.json
 _legacy/           đồ cũ, đã .gitignore
 ```
 
 ### 1.2 Engine
-- Remote Config: `camera_filter_config` **đúng dạng HexDen** (bản đã kiểm chứng mở được bảng chọn): snake_case, `sheet_filters` + `picker_filters`, bộ key "đã mua" (`is_subscriber`, `all_filters_free`, `can_use_all_filters`, `unlocked`, `allow_saving_all`, `free_filters:["all"]`, `holiday_filters_*`). **Không** gửi `remoteFilters` / camelCase / `celebrity_filter_config` — gửi kèm làm app bỏ qua cả config (chỉ còn 3 filter mặc định).
-- `camera_filter_config` copy nguyên HexDen: `filters.json → locketPicker` (8 nhóm, 47 id), engine gửi đúng 14 key snake_case. **Không dùng id tự chế trong picker** — app hiện tại chỉ vẽ id nó biết, id lạ làm mất nút chọn khung.
-- 7 id photobooth thật (`photobooth`, `photo_booth_4cut`, `korean_photobooth`, `photobooth_bw`, `photobooth_retro`, `vintage_photobooth`, `life4cuts`) → `filters.json → locketAliases` → engine + `worker/src/frames.ts` (Worker vẽ PNG của mình).
+- Remote Config: `camera_filter_config` theo **schema đang chạy 12/2026** (đối chiếu `hachlo/Locket_Unlocked_Clean.js` + Xwuan): snake_case, `sheet_filters` + `picker_filters` + `remote_filters`, bộ key "đã mua" (`is_subscriber`, `all_filters_free`, `can_use_all_filters`, `unlocked`, `allow_saving_all`, `free_filters:["all"]`, `holiday_filters_*`). Top-level thêm `showFilterButton` / `allowsCustomFilters` / `cache_ttl_seconds` / `client_cache_ttl_sec` = `"0"` để ép app hiện nút và bỏ cache.
+- `camera_filter_config`: 6 nhóm chuẩn Locket (Goofy / Looks / Celebrate / Cute / Costumes / Holidays — `filters.json → locketPicker`) + 3 nhóm khung của mình; 75 id picker; **40 `remote_filters`** định nghĩa đầy đủ (`uid/id/name/title/imageUrl/iconUrl/overlayImageUrl/colors/style:"cutout"/…`) — app chỉ vẽ id có định nghĩa.
+- Icon bảng chọn riêng: `assets/icons/<id>.png` (160×160, sinh từ PNG khung) để không tải ảnh 1024×1024; `imageUrl`/`overlayImageUrl` vẫn là PNG khung đầy đủ.
+- 7 id photobooth thật (`photobooth`, `photo_booth_4cut`, `korean_photobooth`, `photobooth_bw`, `photobooth_retro`, `vintage_photobooth`, `life4cuts`) vẫn có alias → `filters.json → locketAliases` → engine + `worker/src/frames.ts` (Worker vẽ PNG của mình).
 - `celebrity_filter_config` bọc cùng config (giữ lại — bỏ đi thì mất nút chọn khung).
 - Id asset không trùng id Locket: `pb_photobooth_4cut`, `pb_photobooth_cute`, `pb_photobooth_classic`.
 - RevenueCat: chèn Gold, map product → Gold, tạo `subscriber` nếu thiếu.
@@ -51,6 +53,7 @@ _legacy/           đồ cũ, đã .gitignore
 
 ### 1.4 Worker ghép khung
 - `worker/src/index.ts`: `GET /health`, `GET /frames`, `POST /burn` (body request Locket) và `GET /burn?f=<id>&u=<photoUrl>` (xem trước).
+- Beacon chẩn đoán: `GET /diag?e=<event>&...` ghi vào KV `PM_DIAG` (TTL 7 ngày); `GET /diag/list` và `GET /diag/clear` (cần header `X-PM-Key`). Module gửi `rc_request` / `rc_skip` / `rc_patched` / `filter_request` / `filter_worker` — cho biết thiết bị có thật sự nhận & vá Remote Config.
 - Tải ảnh + PNG khung (jsDelivr), cover-crop 1024×1024, vẽ khung bằng Photon (`@cf-wasm/photon`), trả JPEG base64 trong `result.outputUrl` đúng dạng Locket chờ.
 - Quét body đệ quy để lấy `imageUrl`/`input_url`… và id filter (kể cả `prompt`); không lưu ảnh.
 - `PM_KEY` (secret, tuỳ chọn) kiểm tra header `X-PM-Key`.
@@ -58,16 +61,16 @@ _legacy/           đồ cũ, đã .gitignore
 - `worker/package.json`, `wrangler.toml`, `tsconfig.json`; `tsc --noEmit` pass.
 
 ### 1.5 Kiểm thử
-- `npm test`: 19/19 pass (RC giữ key lạ, không phá URL; schema camera filter mới; gzip; RevenueCat; photobooth JSON + Uint8Array; AI passthrough; Worker forward + fallback; API badge/402; request strip header; profile mock; passthrough).
-- `npm run check`: validate section, regex, trùng tên script, HTTPS, MITM, asset, `worker/src/frames.ts` khớp `filters.json`.
+- `npm test`: 20/20 pass (RC giữ key lạ, không phá URL; schema camera filter 6+3 nhóm / 40 remote_filters / icon; gzip; RevenueCat; photobooth JSON + Uint8Array; AI passthrough; Worker forward + fallback; API badge/402; request strip header; profile mock; passthrough).
+- `npm run check`: validate section, regex, trùng tên script, HTTPS, MITM, asset (kể cả `assets/icons/<id>.png`), `worker/src/frames.ts` khớp `filters.json`.
 
 ---
 
 ## 2. Chưa làm
 
 - [x] **Push GitHub public** `ndtai1527/ProjectMemoria` nhánh `main` — đã kiểm tra URL raw trả 200, JS remote khớp hash local.
-- [ ] **Test trên iPhone thật**: bảng chọn khung mới, video 60s, caption, badge, widget.
-- [x] **Deploy Worker** Cloudflare — `https://projectmemoria-frame.ductai1527.workers.dev` (đã test `/health` 200, `/burn` trả JPEG), build `mxiph6mu` bật `worker on`. Xem `docs/WORKER.vi.md`.
+- [ ] **Test trên iPhone thật**: bảng chọn khung mới (9 nhóm) + chọn khung Photobooth ra ảnh có viền của mình; xem notification “Đã vá Remote Config …” và `GET /diag/list`.
+- [x] **Deploy Worker** Cloudflare — `https://projectmemoria-frame.ductai1527.workers.dev` (đã test `/health` 200, `/burn` trả JPEG, `/diag/list` 200), build `mxirq77h` bật `worker on` + KV `PM_DIAG`. Xem `docs/WORKER.vi.md`.
 - [ ] Photobooth 4-cut đủ 4 tấm: Worker hiện chỉ vẽ 1 khung lên 1 ảnh.
 - [ ] Nếu Locket đổi API: cập nhật `05`/`06`/`07` và chạy lại test.
 - [ ] (Tuỳ chọn) Bật AI filter theo `docs/AI.vi.md`.

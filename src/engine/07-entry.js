@@ -98,18 +98,24 @@ function lgIsGenerateFilter(url) {
 function lgHandleRemoteConfig(body) {
     if (body.kind !== 'string' && body.kind !== 'bytes') {
         lgWriteDiag({ phase: 'rc', reason: body.kind });
+        lgDiagBeacon('rc_skip', { kind: body.kind });
+        lgNotifyThrottled('rc_skip', 'ProjectMemoria', 'Bỏ qua Remote Config: body ' + body.kind);
         return lgPassBody(body);
     }
 
     var obj = lgJson(body.text);
     if (!obj) {
         lgWriteDiag({ phase: 'rc', reason: 'parse_fail' });
+        lgDiagBeacon('rc_skip', { kind: body.kind, len: body.text ? body.text.length : 0 });
+        lgNotifyThrottled('rc_skip', 'ProjectMemoria', 'Bỏ qua Remote Config: JSON không đọc được');
         return lgPassBody(body);
     }
 
     var patched = lgPatchRemoteConfig(obj);
     if (!patched) {
         lgWriteDiag({ phase: 'rc', reason: 'no_entries' });
+        lgDiagBeacon('rc_skip', { kind: body.kind, reason: 'no_entries' });
+        lgNotifyThrottled('rc_skip', 'ProjectMemoria', 'Bỏ qua Remote Config: không có entries');
         return lgPassBody(body);
     }
 
@@ -117,6 +123,18 @@ function lgHandleRemoteConfig(body) {
     for (var k in patched.entries) {
         if (Object.prototype.hasOwnProperty.call(patched.entries, k)) keyCount++;
     }
+
+    /* Đếm cấu hình filter để biết app có nhận đúng bảng chọn không. */
+    var stats = { groups: 0, picker: 0, remote: 0 };
+    try {
+        var cam = lgJson(patched.entries.camera_filter_config || '');
+        if (cam) {
+            stats.groups = (cam.sheet_filters || []).length;
+            stats.picker = (cam.picker_filters || []).length;
+            stats.remote = (cam.remote_filters || []).length;
+        }
+    } catch (e) {}
+
     lgWriteDiag({
         phase: 'rc',
         reason: 'patched',
@@ -124,6 +142,19 @@ function lgHandleRemoteConfig(body) {
         filters: lgCatalogCount(),
         widget: LG_OPTIONS.widgetFrame || 'default'
     });
+    lgDiagBeacon('rc_patched', {
+        keys: keyCount,
+        groups: stats.groups,
+        picker: stats.picker,
+        remote: stats.remote,
+        len: JSON.stringify(patched).length
+    });
+    lgNotifyThrottled(
+        'rc_ok',
+        'ProjectMemoria',
+        'Đã vá Remote Config: ' + stats.groups + ' nhóm · ' + stats.picker +
+        ' filter · ' + stats.remote + ' khung riêng'
+    );
     return lgDone({ status: lgStatus(), headers: lgPatchedHeaders(), body: JSON.stringify(patched) });
 }
 
@@ -216,6 +247,12 @@ function lgHandleGenerateFilterRequest() {
     var photoUrl = lgExtractPhotoUrl(rawBody);
     var filterId = lgExtractFilterId(rawBody);
     var mockable = lgIsMockableFilter(filterId, lgCatalogIds());
+    lgDiagBeacon('filter_request', {
+        f: filterId || '-',
+        m: mockable ? 1 : 0,
+        w: LG_OPTIONS.workerUrl ? 1 : 0,
+        p: photoUrl ? 1 : 0
+    });
 
     if (!mockable && filterId && /^stk_/i.test(filterId)) {
         lgWriteDiag({ phase: 'filter', reason: 'ai_passthrough', filter: filterId });
@@ -228,6 +265,7 @@ function lgHandleGenerateFilterRequest() {
             var forwarded = lgForwardToWorker(lgBodyText(rawBody), function (ok, workerBody) {
                 if (ok && workerBody) {
                     lgWriteDiag({ phase: 'filter', reason: 'worker', filter: filterId || 'unknown' });
+                    lgDiagBeacon('filter_worker', { ok: 1, f: filterId || 'unknown' });
                     lgDone({
                         status: 200,
                         headers: {
@@ -239,6 +277,7 @@ function lgHandleGenerateFilterRequest() {
                     return;
                 }
                 lgWriteDiag({ phase: 'filter', reason: 'worker_fail', filter: filterId || 'unknown' });
+                lgDiagBeacon('filter_worker', { ok: 0, f: filterId || 'unknown' });
                 lgDone(lgMockFilterResponse(photoUrl));
             });
             if (forwarded) return;
@@ -254,6 +293,7 @@ function lgHandleGenerateFilterRequest() {
 
 function lgHandleStripRequest(url) {
     var alsoEncoding = lgIsRemoteConfig(url) || lgIsRevenueCat(url) || lgIsLocketApi(url);
+    if (lgIsRemoteConfig(url)) lgDiagBeacon('rc_request', {});
     lgWriteDiag({ phase: 'request', reason: 'stripped' });
     return lgDone(lgRequestHeaders(alsoEncoding));
 }

@@ -75,17 +75,19 @@ test('Remote Config: patch Gold, giữ entry lạ, không phá key URL', () => {
   assert.equal(payload.headers['content-length'], undefined);
 });
 
-test('camera_filter_config: đúng dạng HexDen (snake_case, không remoteFilters)', () => {
+test('camera_filter_config: 6 nhóm chuẩn Locket + 40 khung riêng (remote_filters)', () => {
   const payload = run({ url: RC_URL, response: { body: JSON.stringify({ state: 'NO_TEMPLATE', entries: {} }) } });
   const out = json(payload);
 
   assert.equal(out.entries.unlocked_filters, 'true');
   assert.equal(out.entries.camera_filter_sheet_selection_enabled, 'true');
+  assert.equal(out.entries.showFilterButton, 'true');
+  assert.equal(out.entries.allowsCustomFilters, 'true');
+  assert.equal(out.entries.cache_ttl_seconds, '0');
 
   const camera = JSON.parse(out.entries.camera_filter_config);
   const FILTERS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/filters.json'), 'utf8'));
 
-  /* Đúng bộ key của HexDen — bản đã kiểm chứng mở được bảng chọn. */
   assert.deepEqual(Object.keys(camera).sort(), [
     'all_filters_free',
     'allow_saving_all',
@@ -97,6 +99,7 @@ test('camera_filter_config: đúng dạng HexDen (snake_case, không remoteFilte
     'is_subscriber',
     'open_sheet_immediately',
     'picker_filters',
+    'remote_filters',
     'sheet_enabled',
     'sheet_filters',
     'show_filter_button',
@@ -107,39 +110,54 @@ test('camera_filter_config: đúng dạng HexDen (snake_case, không remoteFilte
   assert.equal(camera.show_filter_button, true);
   assert.deepEqual(camera.free_filters, ['all']);
 
-  /* Bảng chọn COPY NGUYÊN HexDen — bản đã kiểm chứng mở được. */
-  assert.deepEqual(camera.picker_filters, FILTERS.locketPicker.picker);
-  assert.deepEqual(
-    camera.sheet_filters,
-    FILTERS.locketPicker.groups.map((g) => {
-      const title = { en: g.title.en };
-      if (g.title.vn) title.vn = g.title.vn;
-      return { title, filter_ids: g.filter_ids };
-    })
-  );
-  assert.equal(camera.sheet_filters.length, FILTERS.locketPicker.groups.length);
-  const groupIds = new Set(camera.sheet_filters.flatMap((g) => g.filter_ids));
-  for (const id of camera.picker_filters) {
-    assert.ok(groupIds.has(id), 'picker id thiếu trong nhóm: ' + id);
+  /* Đủ nhóm chuẩn của Locket + nhóm khung của mình. */
+  assert.equal(camera.sheet_filters.length, FILTERS.groups.length + FILTERS.locketPicker.groups.length);
+  for (const g of FILTERS.locketPicker.groups) {
+    assert.ok(
+      camera.sheet_filters.some((x) => x.title.en === g.title.en),
+      'thiếu nhóm chuẩn: ' + g.title.en
+    );
+  }
+  for (const g of FILTERS.groups) {
+    assert.ok(
+      camera.sheet_filters.some((x) => x.title.en === g.title.en),
+      'thiếu nhóm khung: ' + g.title.en
+    );
   }
 
-  /* 7 id photobooth của HexDen phải có trong picker + alias trỏ tới khung thật. */
-  for (const [alias, target] of Object.entries(FILTERS.locketAliases)) {
-    assert.ok(camera.picker_filters.includes(alias), 'picker thiếu id photobooth: ' + alias);
-    assert.ok(FILTERS.filters.some((f) => f.id === target), 'alias trỏ tới khung không có: ' + alias + ' -> ' + target);
+  /* Mọi id trong nhóm đều có trong picker, và ngược lại. */
+  const union = [...new Set(camera.sheet_filters.flatMap((g) => g.filter_ids))];
+  assert.deepEqual(camera.picker_filters.slice().sort(), union.slice().sort());
+  assert.equal(camera.picker_filters.length, FILTERS.filters.length + FILTERS.locketPicker.picker.length);
+
+  /* remote_filters: định nghĩa đầy đủ cho ĐÚNG 40 khung của mình. */
+  const remoteIds = camera.remote_filters.map((f) => f.id);
+  assert.equal(remoteIds.length, FILTERS.filters.length);
+  assert.deepEqual(remoteIds.slice().sort(), FILTERS.filters.map((f) => f.id).sort());
+  assert.equal(new Set(remoteIds).size, remoteIds.length);
+  for (const f of camera.remote_filters) {
+    assert.equal(f.uid, f.id, 'uid phải bằng id: ' + f.id);
+    assert.ok(f.name, 'thiếu name: ' + f.id);
+    assert.ok(f.imageUrl.startsWith(MANIFEST.assetBase + '/'), 'imageUrl sai: ' + f.id);
+    assert.equal(f.overlayImageUrl, f.imageUrl);
+    assert.ok(f.icon && f.icon.url.endsWith('/icons/' + f.id + '.png'), 'icon.url sai: ' + f.id);
+    assert.equal(f.iconUrl, f.icon.url);
+    assert.equal(f.overlay, true);
+    assert.equal(f.style, 'cutout');
   }
-  for (const g of camera.sheet_filters) {
-    assert.ok(g.title.en, 'nhóm thiếu title.en');
-    assert.ok(Array.isArray(g.filter_ids) && g.filter_ids.length);
+  for (const g of FILTERS.groups) {
+    for (const id of g.filterIds) {
+      assert.ok(remoteIds.includes(id), 'khung thiếu remote_filters: ' + id);
+    }
   }
 
-  /* celebrity_filter_config: bọc CÙNG config (B1sTeam + Xwuan đều ghi). */
+  /* celebrity_filter_config: bọc CÙNG config. */
   const celebrity = JSON.parse(out.entries.celebrity_filter_config);
   assert.equal(celebrity.celebrityUid, 'locket_admin_custom');
   assert.deepEqual(celebrity.cameraFilterConfig, camera);
 
-  /* Không gửi remoteFilters, không ghi camera_frame_*. */
-  assert.ok(!/remoteFilters|cameraFilterConfig/.test(out.entries.camera_filter_config));
+  /* Chỉ dùng snake_case; không ghi camera_frame_*. */
+  assert.ok(!/remoteFilters/.test(out.entries.camera_filter_config));
   for (const k of ['camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
     assert.equal(out.entries[k], undefined, k + ' không được xuất hiện');
   }

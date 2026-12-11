@@ -21,6 +21,11 @@ type = "CompiledWasm"
 globs = ["**/*.wasm"]
 fallthrough = true
 
+# Chẩn đoán từ thiết bị (module gửi beacon /diag). TTL 7 ngày.
+[[kv_namespaces]]
+binding = "PM_DIAG"
+id = "50eda32f60294c25b90dc1a4e049bccf"
+
 [vars]
 # Gốc chứa assets/ của repo (phải là https, phục vụ được ảnh PNG).
 ASSET_BASE = "https://cdn.jsdelivr.net/gh/ndtai1527/ProjectMemoria@main/assets"

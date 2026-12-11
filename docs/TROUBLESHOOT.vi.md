@@ -43,39 +43,49 @@
 
 ## 4. Bảng filter trống / không có cửa sổ chọn khung
 
-Bản hiện tại **copy nguyên `camera_filter_config` của HexDen** — bản đã kiểm chứng
-mở được bảng chọn trên app hiện tại (đối chiếu từng byte):
+Bản hiện tại dùng **schema đang chạy của các module 12/2026** (đối chiếu
+`hachlo/Locket_Unlocked_Clean.js` + Xwuan):
 
 - snake_case: `show_filter_button`, `allows_custom_filters`, `sheet_enabled`,
-  `open_sheet_immediately`;
+  `open_sheet_immediately`, `picker_filters`, `sheet_filters`, `remote_filters`;
 - bộ key "đã mua": `is_subscriber`, `all_filters_free`, `can_use_all_filters`,
   `unlocked`, `allow_saving_all`, `free_filters: ["all"]`, `holiday_filters_*`;
-- `sheet_filters`: **8 nhóm y nguyên HexDen**, `{title {en, vn}, filter_ids}`;
-- `picker_filters`: **47 id y nguyên HexDen** (photobooth, AI, Locket thật).
+- `sheet_filters`: **6 nhóm chuẩn của Locket** (Goofy / Looks / Celebrate / Cute /
+  Costumes / Holidays) — id app đã biết — cộng **3 nhóm khung của mình**;
+- `picker_filters`: 75 id (35 chuẩn + 40 khung của mình);
+- `remote_filters`: **định nghĩa đầy đủ 40 khung của mình** (imageUrl / iconUrl /
+  overlayImageUrl / colors / style `cutout`). App chỉ vẽ id có định nghĩa ở đây.
+
+`filters.json → locketPicker` giữ 6 nhóm chuẩn; `filters.json → groups` + `filters`
+sinh 3 nhóm khung + `remote_filters`. Icon nhỏ nằm ở `assets/icons/<id>.png`
+(160×160) để bảng chọn không tải cả ảnh khung 1024×1024.
 
 `celebrity_filter_config` = `{celebrityUid:"locket_admin_custom", cameraFilterConfig:<cùng object>}`
-là entry riêng, giữ lại (build `mxiqhci0` bỏ nó đi thì app **mất luôn nút chọn khung**).
+là entry riêng, giữ lại.
 
-**Không** gửi `remoteFilters` / camelCase. Chúng làm app bỏ qua config (chỉ còn 3
-filter mặc định — đã thử: `15a734c`, `4afbcd8`, `mxiph6mu`, `e2a2578`).
+Top-level entries `showFilterButton` / `allowsCustomFilters` (camelCase) và
+`cache_ttl_seconds` / `client_cache_ttl_sec` = `"0"` cũng được ghi — app bản mới
+đọc các key này để hiện nút và bỏ cache cấu hình.
 
-**Không dùng id tự chế trong picker** (`khung_*`, `pb_*`, `cmt_*`): app hiện tại
-chỉ vẽ id nó biết; đưa id lạ vào thì nút chọn khung biến mất (build `mxiqhci0`).
-Danh sách id nằm ở `filters.json → locketPicker` (copy từ HexDen).
+**Không** gửi `remoteFilters` (camelCase) — chỉ dùng `remote_filters` snake_case.
 
-- 7 id photobooth của HexDen (`photobooth`, `photo_booth_4cut`, `korean_photobooth`,
-  `photobooth_bw`, `photobooth_retro`, `vintage_photobooth`, `life4cuts`) được
-  Worker ánh xạ sang PNG của mình — bảng `filters.json → locketAliases`, dùng chung
-  cho engine (`LG_FILTER_ALIASES`) và `tools/gen-worker-frames.mjs`.
-- Các id còn lại do Locket xử lý thật (Gold đã mở khoá).
+**Chẩn đoán nhanh:** mỗi lần vá Remote Config, module báo notification
+“Đã vá Remote Config: 9 nhóm · 75 filter · 40 khung riêng”. Nếu **không thấy**
+notification khi mở Locket → app không gọi endpoint Remote Config (hoặc đang dùng
+cache): xoá app khỏi đa nhiệm, tắt/bật lại Locket, hoặc cài lại Locket để xoá
+cache. Beacon cũng được gửi về Worker: `GET /diag/list` (header `X-PM-Key`).
+
+- 7 id photobooth cũ vẫn được Worker ánh xạ sang PNG của mình
+  (`filters.json → locketAliases`), dùng chung cho engine và
+  `tools/gen-worker-frames.mjs`.
 - Kiểm tra `unlocked_filters`, `camera_filter_sheet_selection_enabled`,
   `camera_filters_enabled`, `camera_filter_sheet_enabled`,
   `camera_filter_picker_enabled` = `true` trong `flags.json`.
-- Ảnh khung phải tải được từ `assetBase` (mặc định jsDelivr). Icon vỡ / 404 →
+- Ảnh khung/icon phải tải được từ `assetBase` (mặc định jsDelivr). Icon vỡ / 404 →
   xem mục 4b bên dưới về asset.
-- Muốn thêm khung: bỏ PNG vào `assets/frames/` → `npm run catalog` →
-  `npm run worker:frames` → `npm run build -- --worker <url>` → deploy Worker →
-  thêm id Locket vào `locketAliases`.
+- Muốn thêm khung: bỏ PNG vào `assets/frames/` → `npm run catalog` → tạo icon
+  trong `assets/icons/` → `npm run worker:frames` →
+  `npm run build -- --worker <url>` → deploy Worker.
 
 ## 4b. Chụp xong không có viền / caption là tên khung
 

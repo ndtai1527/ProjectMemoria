@@ -180,6 +180,54 @@ function lgWriteDiag(patch) {
     } catch (e) {}
 }
 
+/* Thông báo hệ thống (Shadowrocket hỗ trợ $notification.post). */
+function lgNotify(title, body) {
+    try {
+        if (typeof $notification !== 'undefined' && $notification && $notification.post) {
+            $notification.post(String(title), '', String(body));
+        }
+    } catch (e) {}
+}
+
+/** Chỉ báo một lần trong `seconds` giây (tránh spam mỗi lần mở app). */
+function lgNotifyThrottled(key, title, body, seconds) {
+    try {
+        if (typeof $persistentStore !== 'undefined' && $persistentStore.read && $persistentStore.write) {
+            var storeKey = 'PM.notify.' + key;
+            var last = Number($persistentStore.read(storeKey) || 0);
+            if (last && lgNow() - last < (seconds || 600) * 1000) return;
+            $persistentStore.write(String(lgNow()), storeKey);
+        }
+    } catch (e) {}
+    lgNotify(title, body);
+}
+
+/**
+ * Beacon chẩn đoán về Worker (KV) — cho biết thiết bị có thật sự nhận & vá
+ * Remote Config hay không. Chỉ gửi tên sự kiện + vài con số, không dữ liệu cá nhân.
+ */
+function lgDiagBeacon(event, data) {
+    try {
+        var base = LG_OPTIONS.workerUrl ? String(LG_OPTIONS.workerUrl).replace(/\/+$/, '') : '';
+        if (!base) return;
+        var q = '?e=' + encodeURIComponent(String(event)) + '&v=' + encodeURIComponent(String(LG_OPTIONS.version || ''));
+        if (data) {
+            for (var k in data) {
+                if (!Object.prototype.hasOwnProperty.call(data, k)) continue;
+                q += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(String(data[k]));
+            }
+        }
+        var headers = {};
+        if (LG_OPTIONS.workerKey) headers['X-PM-Key'] = String(LG_OPTIONS.workerKey);
+        var target = base + '/diag' + q;
+        if (typeof $httpClient !== 'undefined' && $httpClient && $httpClient.get) {
+            $httpClient.get({ url: target, headers: headers }, function () {});
+        } else if (typeof $task !== 'undefined' && $task && $task.fetch) {
+            $task.fetch({ url: target, headers: headers }).then(function () {}, function () {});
+        }
+    } catch (e) {}
+}
+
 /* ------------------------------ $done ------------------------------ */
 
 var LG_DONE = false;

@@ -101,36 +101,50 @@ for (const key of [
   if (!(key in flagsData)) errors.push('flags.json thiếu ' + key);
 }
 
-/* camera_filter_config: bám đúng dạng HexDen (snake_case, không remoteFilters) */
+/* camera_filter_config: 6 nhóm chuẩn + 40 khung riêng qua remote_filters */
 const filtersData = JSON.parse(read('src/data/filters.json'));
 if (!/picker_filters/.test(jsCode)) errors.push('Engine thiếu picker_filters.');
 if (!/sheet_filters/.test(jsCode)) errors.push('Engine thiếu sheet_filters.');
-if (!/is_subscriber/.test(jsCode)) errors.push('Engine thiếu is_subscriber (key kiểu HexDen để mở khoá bảng chọn).');
+if (!/remote_filters/.test(jsCode)) errors.push('Engine thiếu remote_filters (app chỉ vẽ khung có định nghĩa).');
+if (/remoteFilters\s*:/.test(jsCode)) errors.push('Engine không được gửi remoteFilters camelCase (dùng remote_filters).');
+if (!/is_subscriber/.test(jsCode)) errors.push('Engine thiếu is_subscriber (key mở khoá bảng chọn).');
 if (!/all_filters_free/.test(jsCode)) errors.push('Engine thiếu all_filters_free trong camera_filter_config.');
-if (!/entries\.celebrity_filter_config/.test(jsCode)) errors.push('Engine thiếu celebrity_filter_config (mất nút chọn khung trên app hiện tại).');
-if (/remoteFilters\s*:/.test(jsCode)) errors.push('Engine không được gửi remoteFilters (app bỏ qua cả config).');
+if (!/entries\.celebrity_filter_config/.test(jsCode)) errors.push('Engine thiếu celebrity_filter_config.');
 for (const k of ['camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
   if (new RegExp('entries\\.' + k).test(jsCode)) errors.push('Engine ghi key không dùng: ' + k);
+}
+for (const k of ['showFilterButton', 'allowsCustomFilters', 'cache_ttl_seconds']) {
+  if (!new RegExp('entries\\.' + k).test(jsCode)) errors.push('Engine thiếu entry ' + k + '.');
 }
 if (filtersData.filters.length !== manifest.catalog) errors.push('manifest.catalog lệch filters.json');
 if (filtersData.groups.length !== manifest.groups) errors.push('manifest.groups lệch filters.json');
 for (const g of filtersData.groups) {
   if (!g.title || !g.title.en || !g.title.vi) errors.push('Nhóm ' + g.id + ' thiếu title {en, vi}.');
+  if (!Array.isArray(g.filterIds) || !g.filterIds.length) errors.push('Nhóm ' + g.id + ' rỗng.');
+  for (const id of g.filterIds || []) {
+    if (!filtersData.filters.some((f) => f.id === id)) errors.push('Nhóm ' + g.id + ' có id lạ: ' + id);
+  }
 }
-/* locketAliases: id thật của Locket -> id khung của mình (nhóm photobooth). */
+/* Mỗi khung phải có icon nhỏ (assets/icons/<id>.png) cho bảng chọn. */
+for (const f of filtersData.filters) {
+  const iconPath = path.join(ROOT, 'assets', 'icons', f.id + '.png');
+  if (!fs.existsSync(iconPath)) errors.push('Thiếu icon bảng chọn: assets/icons/' + f.id + '.png');
+}
+
+/* locketAliases: id thật của Locket -> id khung của mình (Worker). */
 const aliases = filtersData.locketAliases || {};
-if (!Object.keys(aliases).length) errors.push('filters.json thiếu locketAliases (nhóm id thật của Locket).');
+if (!Object.keys(aliases).length) errors.push('filters.json thiếu locketAliases.');
 for (const [alias, target] of Object.entries(aliases)) {
   if (!filtersData.filters.some((f) => f.id === target)) {
     errors.push('locketAliases: ' + alias + ' trỏ tới khung không có: ' + target);
   }
 }
 
-/* locketPicker: bảng chọn copy nguyên HexDen (chỉ id app biết). */
+/* locketPicker: 6 nhóm chuẩn của Locket (id app đã biết). */
 const picker = filtersData.locketPicker || {};
 const pickerGroups = picker.groups || [];
 const pickerIds = picker.picker || [];
-if (!pickerGroups.length || !pickerIds.length) errors.push('filters.json thiếu locketPicker (groups/picker kiểu HexDen).');
+if (!pickerGroups.length || !pickerIds.length) errors.push('filters.json thiếu locketPicker (nhóm chuẩn của Locket).');
 if (!/locketPicker/.test(jsCode)) errors.push('Engine không đọc filters.json → locketPicker.');
 const union = new Set(pickerGroups.flatMap((g) => g.filter_ids || []));
 for (const id of pickerIds) {
@@ -143,8 +157,12 @@ for (const g of pickerGroups) {
   if (!g.title || !g.title.en) errors.push('locketPicker: nhóm thiếu title.en.');
   if (!Array.isArray(g.filter_ids) || !g.filter_ids.length) errors.push('locketPicker: nhóm rỗng.');
 }
-for (const alias of Object.keys(aliases)) {
-  if (!pickerIds.includes(alias)) errors.push('locketAliases: ' + alias + ' không có trong locketPicker.');
+for (const g of pickerGroups) {
+  for (const id of g.filter_ids || []) {
+    if (filtersData.filters.some((f) => f.id === id)) {
+      errors.push('locketPicker dùng id khung của mình (phải để ở nhóm riêng): ' + id);
+    }
+  }
 }
 if (manifest.worker && !/^https:\/\//.test(manifest.worker)) errors.push('manifest.worker không phải https.');
 

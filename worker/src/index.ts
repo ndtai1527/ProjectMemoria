@@ -18,6 +18,8 @@ export interface Env {
   PM_KEY?: string;
   /** User-Agent khi tải ảnh chụp từ CDN Locket. */
   PHOTO_UA?: string;
+  /** KV lưu beacon chẩn đoán từ thiết bị (tuỳ chọn). */
+  PM_DIAG?: KVNamespace;
 }
 
 const VERSION = "1.0.0";
@@ -222,6 +224,71 @@ function locketShape(dataUrl: string): unknown {
   };
 }
 
+/* ------------------------- Beacon chẩn đoán thiết bị -------------------------
+ * Module Shadowrocket gọi GET /diag?e=<event>&... Sau đó /diag/list cho biết
+ * thiết bị có thật sự nhận & vá Remote Config hay không.
+ * -------------------------------------------------------------------------- */
+
+const DIAG_TTL = 7 * 24 * 3600;
+
+function diagAuthorized(req: Request, env: Env): boolean {
+  const expectedKey = (env.PM_KEY || "").trim();
+  if (!expectedKey) return true;
+  return (req.headers.get("x-pm-key") || "").trim() === expectedKey;
+}
+
+async function diagWrite(req: Request, env: Env, url: URL): Promise<Response> {
+  if (!env.PM_DIAG) return json({ error: "diag_disabled" }, 503);
+  if (!diagAuthorized(req, env)) return json({ error: "unauthorized" }, 401);
+
+  const data: Record<string, string> = {};
+  url.searchParams.forEach((value, key) => {
+    data[key] = String(value).slice(0, 300);
+  });
+  data.t = new Date().toISOString();
+  data.country = String((req as unknown as { cf?: { country?: string } }).cf?.country || "");
+  data.ua = (req.headers.get("user-agent") || "").slice(0, 120);
+
+  const ts = String(Date.now()).padStart(13, "0");
+  const key = "e:" + ts + ":" + crypto.randomUUID().slice(0, 8);
+  await env.PM_DIAG.put(key, JSON.stringify(data), { expirationTtl: DIAG_TTL });
+  return json({ ok: true });
+}
+
+async function diagList(req: Request, env: Env): Promise<Response> {
+  if (!env.PM_DIAG) return json({ error: "diag_disabled" }, 503);
+  if (!diagAuthorized(req, env)) return json({ error: "unauthorized" }, 401);
+
+  const listed = await env.PM_DIAG.list({ prefix: "e:", limit: 200, reverse: true });
+  const items = await Promise.all(
+    listed.keys.map(async (k) => {
+      const raw = await env.PM_DIAG!.get(k.name);
+      try {
+        return JSON.parse(raw || "{}");
+      } catch {
+        return { key: k.name };
+      }
+    })
+  );
+  items.sort((a, b) => String(b.t).localeCompare(String(a.t)));
+  return json({ ok: true, count: items.length, items: items.slice(0, 100) });
+}
+
+async function diagClear(req: Request, env: Env): Promise<Response> {
+  if (!env.PM_DIAG) return json({ error: "diag_disabled" }, 503);
+  if (!diagAuthorized(req, env)) return json({ error: "unauthorized" }, 401);
+
+  let removed = 0;
+  for (let round = 0; round < 20; round++) {
+    const listed = await env.PM_DIAG.list({ prefix: "e:", limit: 1000 });
+    if (!listed.keys.length) break;
+    await Promise.all(listed.keys.map((k) => env.PM_DIAG!.delete(k.name)));
+    removed += listed.keys.length;
+    if (listed.keys.length < 1000) break;
+  }
+  return json({ ok: true, removed });
+}
+
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url);
@@ -233,11 +300,15 @@ export default {
         ok: true,
         service: "projectmemoria-frame",
         version: VERSION,
-        frames: Object.keys(FRAMES).length
+        frames: Object.keys(FRAMES).length,
+        diag: !!env.PM_DIAG
       });
     }
 
     if (url.pathname === "/frames") return json({ ok: true, frames: FRAMES });
+    if (url.pathname === "/diag") return diagWrite(req, env, url);
+    if (url.pathname === "/diag/list") return diagList(req, env);
+    if (url.pathname === "/diag/clear") return diagClear(req, env);
 
     if (url.pathname !== "/burn") return json({ error: "not_found" }, 404);
     if (req.method !== "POST" && req.method !== "GET") return json({ error: "method_not_allowed" }, 405);

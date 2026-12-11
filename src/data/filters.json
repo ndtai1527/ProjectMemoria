@@ -446,71 +446,35 @@
     "groups": [
       {
         "title": {
-          "en": "Photobooth 📸 (4-Cut Hàn Quốc)",
-          "vn": "Photobooth 📸 (4-Cut Hàn Quốc)"
+          "en": "Goofy"
         },
         "filter_ids": [
-          "photobooth",
-          "photo_booth_4cut",
-          "korean_photobooth",
-          "photobooth_bw",
-          "photobooth_retro",
-          "vintage_photobooth",
-          "life4cuts"
+          "okay_wig",
+          "influencer",
+          "looks_maxxing",
+          "toothless",
+          "bye_brows"
         ]
       },
       {
         "title": {
-          "en": "AI Hot Trend 🔥 (TikTok)",
-          "vn": "AI Hot Trend 🔥 (TikTok)"
+          "en": "Looks"
         },
         "filter_ids": [
-          "ai_anime",
-          "ai_ghibli",
-          "ai_vintage",
-          "ai_cyberpunk",
-          "ai_cartoon",
-          "ai_tiktok_trend",
-          "ai_glamour",
-          "ai_sketch",
-          "ai_y2k",
-          "ai_polaroid",
-          "ai_claymation",
-          "vintage_film",
-          "anime_art",
-          "cyber_hexden"
+          "bowling_ball",
+          "blonde_bleached",
+          "beard",
+          "bob_cut",
+          "buns",
+          "tatted",
+          "mohawk",
+          "braces",
+          "bye_brows"
         ]
       },
       {
         "title": {
-          "en": "HexDen VIP ✨",
-          "vn": "HexDen VIP ✨"
-        },
-        "filter_ids": [
-          "vintage_film",
-          "anime_art",
-          "cyber_hexden",
-          "flower_crown",
-          "princess",
-          "disco_lights",
-          "cutesy",
-          "looks_maxxing"
-        ]
-      },
-      {
-        "title": {
-          "en": "Cute ✨"
-        },
-        "filter_ids": [
-          "cutesy",
-          "sticker_face",
-          "flower_crown",
-          "love_bug"
-        ]
-      },
-      {
-        "title": {
-          "en": "Celebrate 🎉"
+          "en": "Celebrate"
         },
         "filter_ids": [
           "slimed",
@@ -522,7 +486,18 @@
       },
       {
         "title": {
-          "en": "Costumes 🎭"
+          "en": "Cute"
+        },
+        "filter_ids": [
+          "cutesy",
+          "sticker_face",
+          "flower_crown",
+          "love_bug"
+        ]
+      },
+      {
+        "title": {
+          "en": "Costumes"
         },
         "filter_ids": [
           "wedding",
@@ -533,68 +508,27 @@
       },
       {
         "title": {
-          "en": "Looks 💇"
+          "en": "Holidays"
         },
         "filter_ids": [
-          "bowling_ball",
-          "blonde_bleached",
-          "beard",
-          "bob_cut",
-          "buns",
-          "tatted",
-          "mohawk",
-          "braces"
-        ]
-      },
-      {
-        "title": {
-          "en": "Goofy 😂"
-        },
-        "filter_ids": [
-          "okay_wig",
-          "influencer",
-          "looks_maxxing",
-          "toothless",
-          "bye_brows"
+          "easter_bunney_cutout",
+          "easter_chick_cutout",
+          "bearded",
+          "leprechaun",
+          "lucky_face",
+          "sweet_hearts",
+          "elf_cutout",
+          "santa_cutout",
+          "frosty"
         ]
       }
     ],
     "picker": [
-      "photobooth",
-      "photo_booth_4cut",
-      "korean_photobooth",
-      "photobooth_bw",
-      "photobooth_retro",
-      "vintage_photobooth",
-      "life4cuts",
-      "ai_anime",
-      "ai_ghibli",
-      "ai_vintage",
-      "ai_cyberpunk",
-      "ai_cartoon",
-      "ai_tiktok_trend",
-      "ai_glamour",
-      "ai_sketch",
-      "ai_y2k",
-      "ai_polaroid",
-      "ai_claymation",
-      "vintage_film",
-      "anime_art",
-      "cyber_hexden",
-      "flower_crown",
-      "princess",
-      "disco_lights",
-      "cutesy",
+      "okay_wig",
+      "influencer",
       "looks_maxxing",
-      "sticker_face",
-      "love_bug",
-      "slimed",
-      "cash_money",
-      "happy_birthday",
-      "wedding",
-      "cowboy_cowgirl",
-      "giraffe",
-      "clown",
+      "toothless",
+      "bye_brows",
       "bowling_ball",
       "blonde_bleached",
       "beard",
@@ -603,10 +537,28 @@
       "tatted",
       "mohawk",
       "braces",
-      "okay_wig",
-      "influencer",
-      "toothless",
-      "bye_brows"
+      "slimed",
+      "princess",
+      "disco_lights",
+      "cash_money",
+      "happy_birthday",
+      "cutesy",
+      "sticker_face",
+      "flower_crown",
+      "love_bug",
+      "wedding",
+      "cowboy_cowgirl",
+      "giraffe",
+      "clown",
+      "easter_bunney_cutout",
+      "easter_chick_cutout",
+      "bearded",
+      "leprechaun",
+      "lucky_face",
+      "sweet_hearts",
+      "elf_cutout",
+      "santa_cutout",
+      "frosty"
     ]
   }
 }

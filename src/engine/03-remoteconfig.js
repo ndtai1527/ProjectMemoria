@@ -11,46 +11,139 @@
  * ========================================================================= */
 
 /**
- * camera_filter_config — COPY NGUYÊN cấu hình của HexDen (bản đã kiểm chứng mở
- * được bảng chọn trên app hiện tại):
+ * camera_filter_config — dạng ĐANG CHẠY của các module hiện hành (đối chiếu
+ * hachlo/Locket_Unlocked_Clean.js + Xwuan, cập nhật 12/2026):
  *
- *   - snake_case, KHÔNG có `remoteFilters` / `celebrity_filter_config`;
- *   - `sheet_filters`: 8 nhóm {title {en, vn}, filter_ids} — y nguyên HexDen;
- *   - `picker_filters`: 47 id y nguyên HexDen;
+ *   - snake_case: show_filter_button, sheet_enabled, picker_filters,
+ *     sheet_filters, remote_filters;
+ *   - 6 nhóm chuẩn của Locket (Goofy / Looks / Celebrate / Cute / Costumes /
+ *     Holidays) lấy từ filters.json → locketPicker — id app chắc chắn biết;
+ *   - 40 khung của mình thêm bằng `remote_filters` (định nghĩa đầy đủ từng
+ *     khung) + nhóm riêng + id trong picker_filters;
  *   - bộ key "đã mua": is_subscriber / all_filters_free / can_use_all_filters /
  *     free_filters ["all"] / allow_saving_all / holiday_filters_* + unlocked.
  *
- * Vì sao không dùng id tự chế (khung_*, pb_*, cmt_*): app hiện tại chỉ vẽ những
- * id nó biết; đưa id lạ vào thì nút/bảng chọn biến mất (đã thử build mxiqhci0).
- * Danh sách id nằm ở filters.json → locketPicker (copy từ HexDen).
- *
- * Ảnh khung: 7 id photobooth thật được Worker ánh xạ sang PNG của mình
- * (filters.json → locketAliases). Các id còn lại do Locket xử lý thật.
+ * App chỉ vẽ khung khi id có định nghĩa trong `remote_filters`; thiếu định
+ * nghĩa thì khung bị bỏ. Vì vậy mọi id tự chế phải đi kèm entry remote_filters.
  */
 var LG_PICKER = (LG_DATA.filters && LG_DATA.filters.locketPicker) || {};
+var LG_CATALOG = (LG_DATA.filters && LG_DATA.filters.filters) || [];
+var LG_CUSTOM_GROUPS = (LG_DATA.filters && LG_DATA.filters.groups) || [];
 
-function lgBuildFilterGroups() {
+function lgGroupTitle(t) {
+    t = t || {};
+    var out = { en: t.en || '' };
+    if (t.vi) out.vi = t.vi;
+    if (t.vn) out.vn = t.vn;
+    return out;
+}
+
+/* Nhóm chuẩn của Locket (id app đã biết) — copy từ locketPicker. */
+function lgBuildBaseGroups() {
     var src = LG_PICKER.groups || [];
     var out = [];
     for (var i = 0; i < src.length; i++) {
         var g = src[i];
-        var t = g.title || {};
-        var title = { en: t.en || '' };
-        if (t.vn) title.vn = t.vn;
-        out.push({ title: title, filter_ids: g.filter_ids.slice() });
+        var ids = (g.filter_ids || []).slice();
+        out.push({
+            title: lgGroupTitle(g.title),
+            filter_ids: ids,
+            filterIds: ids.slice(),
+            requires_gold: false,
+            unlocked: true,
+            free: true
+        });
+    }
+    return out;
+}
+
+/* Nhóm khung của mình — mỗi nhóm kèm filter_ids + filterIds. */
+function lgBuildCustomGroups() {
+    var out = [];
+    for (var i = 0; i < LG_CUSTOM_GROUPS.length; i++) {
+        var g = LG_CUSTOM_GROUPS[i];
+        var ids = (g.filterIds || []).slice();
+        out.push({
+            id: g.id || ('group_' + i),
+            title: lgGroupTitle(g.title),
+            filter_ids: ids,
+            filterIds: ids.slice(),
+            requires_gold: false,
+            unlocked: true,
+            free: true
+        });
+    }
+    return out;
+}
+
+/* Định nghĩa đầy đủ cho từng khung của mình (schema đang chạy được). */
+function lgBuildRemoteFilters() {
+    var out = [];
+    for (var i = 0; i < LG_CATALOG.length; i++) {
+        var f = LG_CATALOG[i];
+        var img = lgAssetUrl(f.asset);
+        var ico = lgAssetUrl('icons/' + f.id + '.png');
+        var color = f.color || '#FFD700';
+        out.push({
+            uid: f.id,
+            id: f.id,
+            name: f.name || f.id,
+            title: { en: f.name || f.id, vi: f.name || f.id },
+            category: 'Photobooth & Khung',
+            prompt: f.name || f.id,
+            style: 'cutout',
+            overlay: true,
+            imageUrl: img,
+            iconUrl: ico,
+            overlayImageUrl: img,
+            overlayImageURL: img,
+            tintColor: color,
+            colors: [color, color],
+            captureButtonColors: [color, color],
+            icon: {
+                url: ico,
+                iconUrl: ico,
+                remoteImage: ico,
+                sfSymbol: 'sparkles',
+                symbol: 'sparkles',
+                emoji: f.emoji || ''
+            },
+            outputUrl: null,
+            badge: 'NEW',
+            is_ai: false,
+            filterType: 'cutout',
+            type: 'normal',
+            filter_type: 'normal',
+            is_photobooth: false,
+            photobooth_template_id: null,
+            productUrl: null,
+            textColor: '#FFFFFF',
+            referenceImages: [],
+            scale: 100,
+            offset_x: 0,
+            offset_y: 0,
+            requires_gold: false,
+            unlocked: true,
+            free: true
+        });
     }
     return out;
 }
 
 function lgBuildCameraConfig() {
-    var groups = lgBuildFilterGroups();
-    /* Dùng đúng danh sách picker của HexDen (không tự ghép lại — sẽ bị trùng id). */
-    var picker = LG_PICKER.picker ? LG_PICKER.picker.slice() : [];
-    if (!picker.length) {
-        for (var i = 0; i < groups.length; i++) picker = picker.concat(groups[i].filter_ids);
+    var groups = lgBuildCustomGroups().concat(lgBuildBaseGroups());
+    var picker = [];
+    var i, j;
+    function add(id) {
+        if (id && picker.indexOf(id) < 0) picker.push(id);
     }
+    for (i = 0; i < LG_CUSTOM_GROUPS.length; i++) {
+        var ids = LG_CUSTOM_GROUPS[i].filterIds || [];
+        for (j = 0; j < ids.length; j++) add(ids[j]);
+    }
+    var basePicker = LG_PICKER.picker || [];
+    for (i = 0; i < basePicker.length; i++) add(basePicker[i]);
 
-    /* Đúng bộ key HexDen đang chạy được — không remoteFilters, không camelCase. */
     return {
         allows_custom_filters: true,
         show_filter_button: true,
@@ -65,7 +158,8 @@ function lgBuildCameraConfig() {
         holiday_filters_enabled: true,
         holiday_filters_free: true,
         sheet_filters: groups,
-        picker_filters: picker
+        picker_filters: picker,
+        remote_filters: lgBuildRemoteFilters()
     };
 }
 
@@ -163,17 +257,20 @@ function lgPatchRemoteConfig(obj) {
     }
 
     /*
-     * camera_filter_config = COPY NGUYÊN của HexDen (bản đã kiểm chứng mở được
-     * bảng chọn trên app hiện tại). Không thêm remoteFilters / camelCase.
+     * camera_filter_config = cấu hình hiện hành: 6 nhóm chuẩn của Locket + 3
+     * nhóm khung của mình, kèm `remote_filters` định nghĩa đầy đủ từng khung
+     * (app chỉ vẽ id có định nghĩa). Xem đầu file.
      *
-     * celebrity_filter_config: B1sTeam + Xwuan đều ghi key này (bọc cùng config).
-     * Build mxiqhci0 bỏ nó đi thì app mất luôn nút chọn khung, nên giữ lại — nó
-     * là entry riêng, không làm thay đổi camera_filter_config.
+     * celebrity_filter_config: bọc CÙNG config — B1sTeam + Xwuan đều ghi key
+     * này; nó là entry riêng, không làm thay đổi camera_filter_config.
      *
-     * KHÔNG ghi camera_frame_config / camera_frame_event / photo_frame_event:
-     *   - bản cấu hình đang chạy được không có các key này;
-     *   - photo_frame_event/camera_frame_event là sự kiện khung ảnh của Locket
-     *     (ngữ nghĩa khác), thêm sai schema dễ bị app biến thành caption chữ.
+     * Top-level showFilterButton / allowsCustomFilters: hachlo (bản 12/2026)
+     * ghi thêm dạng camelCase ở cấp entries — app bản mới đọc cả hai.
+     *
+     * cache_ttl_seconds / client_cache_ttl_sec = 0: buộc app không giữ cấu
+     * hình cũ trong bộ nhớ đệm (Xwuan/Tobi ghi 2 key này).
+     *
+     * KHÔNG ghi camera_frame_config / camera_frame_event / photo_frame_event.
      */
     var cameraConfig = lgBuildCameraConfig();
     entries.camera_filter_config = JSON.stringify(cameraConfig);
@@ -181,6 +278,12 @@ function lgPatchRemoteConfig(obj) {
         celebrityUid: 'locket_admin_custom',
         cameraFilterConfig: cameraConfig
     });
+
+    entries.showFilterButton = 'true';
+    entries.allowsCustomFilters = 'true';
+    entries.camera_filter_fetch_cache_max_age_seconds = '0';
+    entries.cache_ttl_seconds = '0';
+    entries.client_cache_ttl_sec = '0';
 
     var widget = lgBuildWidgetEntry();
     if (widget) entries.widget_frame_event = widget;
