@@ -1,6 +1,6 @@
 /*!
- * ProjectMemoria for Shadowrocket — build mxinvfs9
- * Video 60s · 40 khung · widget royal_gold · RevenueCat on · Worker off
+ * ProjectMemoria for Shadowrocket — build mxiph6mu
+ * Video 60s · 40 khung · widget royal_gold · RevenueCat on · Worker on
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */
 /* =========================================================================
@@ -223,14 +223,14 @@ function lgDeepGet(obj, path) {
  * ========================================================================= */
 
 var LG_OPTIONS = {
-    "version": "mxinvfs9",
+    "version": "mxiph6mu",
     "assetBase": "https://cdn.jsdelivr.net/gh/ndtai1527/ProjectMemoria@main/assets",
     "duration": 60,
     "widgetFrame": "royal_gold",
     "revenueCat": "on",
     "mockShape": "both",
-    "workerUrl": "",
-    "workerKey": "",
+    "workerUrl": "https://projectmemoria-frame.ductai1527.workers.dev",
+    "workerKey": "sk_k9INJtKpITb4H6iNttdBGlE1Iodgksru",
     "includeAiFilters": false
 };
 
