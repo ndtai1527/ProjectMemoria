@@ -39,6 +39,11 @@ function lgRequestUrl() {
     return '';
 }
 
+function lgHostOf(url) {
+    var m = String(url || '').match(/^https?:\/\/([^\/?#]+)/i);
+    return m ? m[1] : '';
+}
+
 function lgBytesToArrayBuffer(bytes) {
     var buf = new ArrayBuffer(bytes.length);
     var view = new Uint8Array(buf);
@@ -95,10 +100,11 @@ function lgIsGenerateFilter(url) {
 
 /* ------------------------------- RESPONSE ------------------------------- */
 
-function lgHandleRemoteConfig(body) {
+function lgHandleRemoteConfig(url, body) {
+    var host = lgHostOf(url);
     if (body.kind !== 'string' && body.kind !== 'bytes') {
         lgWriteDiag({ phase: 'rc', reason: body.kind });
-        lgDiagBeacon('rc_skip', { kind: body.kind });
+        lgDiagBeacon('rc_skip', { kind: body.kind, host: host });
         lgNotifyThrottled('rc_skip', 'ProjectMemoria', 'Bỏ qua Remote Config: body ' + body.kind);
         return lgPassBody(body);
     }
@@ -106,7 +112,7 @@ function lgHandleRemoteConfig(body) {
     var obj = lgJson(body.text);
     if (!obj) {
         lgWriteDiag({ phase: 'rc', reason: 'parse_fail' });
-        lgDiagBeacon('rc_skip', { kind: body.kind, len: body.text ? body.text.length : 0 });
+        lgDiagBeacon('rc_skip', { kind: body.kind, len: body.text ? body.text.length : 0, host: host });
         lgNotifyThrottled('rc_skip', 'ProjectMemoria', 'Bỏ qua Remote Config: JSON không đọc được');
         return lgPassBody(body);
     }
@@ -114,7 +120,7 @@ function lgHandleRemoteConfig(body) {
     var patched = lgPatchRemoteConfig(obj);
     if (!patched) {
         lgWriteDiag({ phase: 'rc', reason: 'no_entries' });
-        lgDiagBeacon('rc_skip', { kind: body.kind, reason: 'no_entries' });
+        lgDiagBeacon('rc_skip', { kind: body.kind, reason: 'no_entries', host: host, state: obj.state || '' });
         lgNotifyThrottled('rc_skip', 'ProjectMemoria', 'Bỏ qua Remote Config: không có entries');
         return lgPassBody(body);
     }
@@ -147,7 +153,9 @@ function lgHandleRemoteConfig(body) {
         groups: stats.groups,
         picker: stats.picker,
         remote: stats.remote,
-        len: JSON.stringify(patched).length
+        len: JSON.stringify(patched).length,
+        host: host,
+        state: obj.state || ''
     });
     lgNotifyThrottled(
         'rc_ok',
@@ -293,7 +301,7 @@ function lgHandleGenerateFilterRequest() {
 
 function lgHandleStripRequest(url) {
     var alsoEncoding = lgIsRemoteConfig(url) || lgIsRevenueCat(url) || lgIsLocketApi(url);
-    if (lgIsRemoteConfig(url)) lgDiagBeacon('rc_request', {});
+    if (lgIsRemoteConfig(url)) lgDiagBeacon('rc_request', { host: lgHostOf(url) });
     lgWriteDiag({ phase: 'request', reason: 'stripped' });
     return lgDone(lgRequestHeaders(alsoEncoding));
 }
@@ -307,7 +315,7 @@ function lgMain() {
     if (isResponse) {
         var body = lgReadBody($response);
 
-        if (lgIsRemoteConfig(url)) return lgHandleRemoteConfig(body);
+        if (lgIsRemoteConfig(url)) return lgHandleRemoteConfig(url, body);
         if (lgIsRevenueCat(url)) return lgHandleRevenueCat(url, body);
         if (lgIsGenerateFilter(url)) return lgHandleGenerateFilterResponse(body);
         if (lgIsLocketApi(url)) return lgHandleLocketApi(body);
