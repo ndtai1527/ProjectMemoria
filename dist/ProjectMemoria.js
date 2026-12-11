@@ -1,5 +1,5 @@
 /*!
- * ProjectMemoria for Shadowrocket — build mxiu0ww3
+ * ProjectMemoria for Shadowrocket — build mxiugm1y
  * Video 60s · 40 khung · widget royal_gold · RevenueCat on · Worker on
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */
@@ -271,7 +271,7 @@ function lgDeepGet(obj, path) {
  * ========================================================================= */
 
 var LG_OPTIONS = {
-    "version": "mxiu0ww3",
+    "version": "mxiugm1y",
     "assetBase": "https://cdn.jsdelivr.net/gh/ndtai1527/ProjectMemoria@main/assets",
     "duration": 60,
     "widgetFrame": "royal_gold",
@@ -297,25 +297,22 @@ var LG_DATA = {"filters":{"version":1,"locketAliases":{"photobooth":"pb_photoboo
  * ========================================================================= */
 
 /**
- * camera_filter_config — dựng theo ĐÚNG snapshot mà app Locket Gold hiện tại
- * đọc (đối chiếu `nhb-1201/public_b1s_locket` → proxy/handler/camera_filter_config.json,
- * bản 8.0.0 đang chạy 12/2026):
+ * camera_filter_config — dựng theo đúng snapshot mà app Locket hiện tại đọc:
  *
- *   - app đọc camelCase: showFilterButton, allowsCustomFilters,
- *     referenceImageAttachmentEnabled, sheetEnabled, openSheetImmediately,
- *     pickerFilters, filterGroups, sheetFilters, remoteFilters;
+ *   - app đọc camelCase: showFilterButton, createLookButtonEnabled,
+ *     allowsCustomFilters, referenceImageAttachmentEnabled, sheetEnabled,
+ *     openSheetImmediately, pickerFilters, filterGroups, sheetFilters,
+ *     remoteFilters, filters;
  *   - vẫn ghi thêm snake_case (show_filter_button, picker_filters, sheet_filters…)
  *     cho bản app cũ;
- *   - CHỈ dùng khung của mình (3 nhóm / 40 id) — giống B1s: không trộn id
- *     filter chuẩn của Locket vào picker, vì danh sách lẫn lộn làm app không
- *     vẽ nút sheet;
- *   - mỗi id phải có định nghĩa đầy đủ trong `remoteFilters` (imageUrl,
- *     overlayImageUrl, iconUrl, icon, colors, style "cutout", các cờ gold…);
+ *   - 3 nhóm khung của mình + 6 nhóm filter chuẩn của Locket (id app đã biết);
+ *   - mỗi id khung phải có định nghĩa đầy đủ trong `remoteFilters` (imageUrl,
+ *     overlayImageUrl, iconUrl, icon, colors, style "legacy"/type "overlay",
+ *     các cờ gold…);
  *   - bộ key "đã mua" giữ lại cho tương thích.
  *
- * Đây là thay đổi cốt lõi so với bản snake_case trước: nút filter bên trái do
- * `showFilterButton` (camelCase) trong object này quyết định, không phải entry
- * top-level cùng tên.
+ * Nút filter bên trái do `showFilterButton` / `createLookButtonEnabled` BÊN
+ * TRONG object này quyết định, không phải entry top-level cùng tên.
  */
 var LG_CATALOG = (LG_DATA.filters && LG_DATA.filters.filters) || [];
 var LG_CUSTOM_GROUPS = (LG_DATA.filters && LG_DATA.filters.groups) || [];
@@ -369,7 +366,7 @@ function lgBuildCustomGroups() {
 /*
  * 6 nhóm filter CHUẨN của Locket (Goofy / Looks / Celebrate / Cute /
  * Costumes / Holidays). id app đã biết sẵn nên KHÔNG cần định nghĩa trong
- * remoteFilters — giống module HaChlo/HexDen đang chạy.
+ * remoteFilters — giống bản Gold đang chạy.
  */
 function lgBuildBaseGroups() {
     var out = [];
@@ -382,8 +379,8 @@ function lgBuildBaseGroups() {
 }
 
 /*
- * Định nghĩa từng khung của mình. Kiểu entry lấy theo snapshot Gold đang chạy
- * (huanminh254/locket-gold): khung PNG là filter "overlay"/"legacy". TUYỆT ĐỐI
+ * Định nghĩa từng khung của mình. Kiểu entry lấy theo snapshot Gold đang chạy:
+ * khung PNG là filter "overlay"/"legacy". TUYỆT ĐỐI
  * không đặt `title` dạng object trong entry — app decode `title` là String,
  * object sẽ làm hỏng cả bảng chọn (đây là lỗi của bản trước).
  */
@@ -619,13 +616,12 @@ function lgPatchRemoteConfig(obj) {
      * top-level cùng tên chỉ là bản sao.
      *
      * `camera_filters` (số nhiều) cũng phải là CÙNG JSON này: flags.json đang
-     * ghi "enabled" cho key đó, trong khi snapshot Gold thật (huanminh254)
-     * dùng nó như config filter. Ghi đè bằng JSON để app nào đọc key này vẫn
-     * có catalog.
+     * ghi "enabled" cho key đó, trong khi bản Gold thật đang chạy dùng nó như
+     * config filter. Ghi đè bằng JSON để app nào đọc key này vẫn có catalog.
      *
-     * `celebrity_filter_config`: bản trước bọc config vào đây; không module
-     * đang chạy nào làm vậy (HaChlo/HexDen bỏ trống). Xoá hẳn để app không
-     * trộn catalog celebrity với catalog thường.
+     * `celebrity_filter_config`: bản trước bọc config vào đây; các module Gold
+     * đang chạy đều bỏ trống. Xoá hẳn để app không trộn catalog celebrity với
+     * catalog thường.
      */
     var cameraConfig = lgBuildCameraConfig();
     var cameraJson = JSON.stringify(cameraConfig);
