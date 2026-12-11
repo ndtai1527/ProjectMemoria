@@ -50,15 +50,33 @@
 - GitHub raw phân biệt hoa/thường → tên file phải khớp chính xác.
 - Repo private → raw trả 404; đổi sang public hoặc host khác (Pages/Worker).
 - Build kiểm tra asset tồn tại; nếu bạn thêm file mới, chạy `npm run catalog` rồi build.
-- Khung/sticker dùng `camera_frame_config` + `photo_frame_event` (engine sinh từ `filters.json`).
-  Thiếu 2 key này (hoặc thiếu `unlocked_filters`,
-  `camera_filter_sheet_selection_enabled`) thì app có thể không hiện nhóm khung.
-- Locket bản cũ có thể chỉ đọc một phần `pickerFilters`; nếu khung nằm sau quá nhiều
-  photobooth, thử build lại với danh sách khung đứng trước (sửa `picker` trong
-  `src/data/filters.json`).
-- Photobooth 4-cut cần server ghép 4 ảnh + khung rồi trả `data:image/...;base64`;
-  script Shadowrocket không xử lý ảnh được → nếu chỉ ra 1 tấm là giới hạn hiện tại,
+- Khung/sticker dùng **id filter có sẵn của Locket** trong `src/data/locket-catalog.json`
+  (ví dụ `khung_nh_shin_chan_vi_n_m_nh`, `photobooth`, `life4cuts`). Locket tự tra id →
+  asset + tự vẽ khung ở client, nên module **không** gửi URL ảnh và **không** tự chế
+  định nghĩa filter trong `camera_filter_config`.
+- Kiểm tra `unlocked_filters` và `camera_filter_sheet_selection_enabled` = `true`
+  trong `flags.json`.
+- Muốn thêm khung: chỉ thêm id mà Locket đã biết, vào `groups[].filterIds` và
+  `picker` của `locket-catalog.json`, rồi build lại.
+- Ảnh trong `assets/frames/` vẫn được giữ để tham chiếu/backup, nhưng bảng filter
+  không tải chúng — nếu muốn app vẽ đúng file PNG của mình thì phải có backend ghép
+  ảnh (Cloudflare Worker/Fly) rồi trả ảnh đã ghép.
+- Photobooth 4-cut cần server ghép 4 ảnh + khung rồi trả ảnh đã ghép; script
+  Shadowrocket không xử lý ảnh được → nếu chỉ ra 1 tấm là giới hạn hiện tại,
   cần backend (ví dụ Cloudflare Worker).
+
+## 4b. Tên khung hiện thành caption dưới ảnh
+
+- Triệu chứng: chụp xong, ảnh không có viền nhưng dòng caption của moment là **tên khung**.
+- Nguyên nhân: filter được khai báo bằng **id tự chế** + `remoteFilters` tự chế. Locket
+  không có định nghĩa cho id đó nên xếp vào nhánh filter AI/server: nó gọi
+  `generateFilteredImage` (module trả ảnh gốc) và lấy `name` của filter gắn vào caption.
+- Cách sửa (đã áp dụng từ build này): chỉ dùng id có sẵn trong
+  `src/data/locket-catalog.json`, bỏ `remoteFilters`/`filterGroups`/`sheetFilters`
+  camelCase, bỏ `celebrity_filter_config`, `camera_frame_config`,
+  `camera_frame_event`, `photo_frame_event`.
+- Nếu vẫn còn: ghi lại `LocketGold.diag` (xem mục "Gỡ lỗi nâng cao") để biết app có gọi
+  `generateFilteredImage` với `filterId` nào; id đó chưa có trong catalog Locket.
 
 ## 5. Không thấy badge Gold
 
@@ -83,13 +101,14 @@
 ## 8. Danh sách filter trống hoặc thiếu nhóm
 
 - `camera_filter_config` do engine sinh; nếu JSON lỗi, app bỏ qua.
-- `camera_frame_config` / `photo_frame_event` cũng do engine sinh; chúng quyết định
-  danh sách khung/sticker và khung gắn lên ảnh chụp.
+- Bản này chỉ ghi **snake_case**: `sheet_filters` (mảng nhóm `{title:{en,vn}, filter_ids}`)
+  và `picker_filters` (mảng id phẳng) — đúng dạng đang chạy được.
 - Chạy `npm run check` để validate.
-- Kiểm tra `filters.json` có `groups` và `picker`.
-- Nếu group photobooth đứng trước làm khung bị che trên bản Locket cũ, đổi thứ tự
-  `picker` (khung trước, photobooth sau) rồi build lại.
-- Nếu bạn tự sửa `filters.json`, chạy lại build (không sửa tay `dist/`).
+- Kiểm tra `src/data/locket-catalog.json`: `picker` phải bằng hợp các `filterIds` của
+  `groups` (build sẽ báo lỗi nếu lệch).
+- Nếu chỉ thấy vài mục: id trong `picker` chưa có trong catalog của Locket, hoặc
+  app đang giữ cache cũ — xoá app khỏi đa nhiệm rồi mở lại.
+- Nếu bạn tự sửa dữ liệu, chạy lại build (không sửa tay `dist/`).
 
 ## 8b. Caption / quote không hiện hoặc thiếu
 

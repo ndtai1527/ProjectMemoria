@@ -85,9 +85,20 @@ function readJson(rel) {
 }
 
 const filters = readJson('src/data/filters.json');
+const locketCatalog = readJson('src/data/locket-catalog.json');
 const flags = readJson('src/data/flags.json');
 const captions = readJson('src/data/captions.json');
 const widget = readJson('src/data/widget.json');
+
+/* Catalog phải tự nhất quán: picker là hợp của các nhóm, không id lạ. */
+const groupIds = new Set(locketCatalog.groups.flatMap((g) => g.filterIds));
+for (const id of locketCatalog.picker) {
+  if (!groupIds.has(id)) fail('picker có id không nằm trong nhóm nào: ' + id);
+}
+for (const id of groupIds) {
+  if (!locketCatalog.picker.includes(id)) fail('nhóm có id thiếu trong picker: ' + id);
+}
+if (!locketCatalog.picker.length) fail('src/data/locket-catalog.json: picker rỗng');
 
 /* Mọi asset phải tồn tại thật — tránh filter hiện icon vỡ. */
 const missing = [];
@@ -128,6 +139,7 @@ if (!validWidgets.has(widgetChoice)) {
 
 const data = {
   filters,
+  locketCatalog,
   flags: withDuration(flags),
   captions,
   widget
@@ -167,7 +179,7 @@ engine = engine
 
 const banner = `/*!
  * ProjectMemoria for Shadowrocket — build ${buildId}
- * Video ${duration}s · ${filters.filters.length} filter · widget ${widgetChoice} · RevenueCat ${revenueCat ? 'on' : 'off'}
+ * Video ${duration}s · ${locketCatalog.picker.length} filter (id Locket) · widget ${widgetChoice} · RevenueCat ${revenueCat ? 'on' : 'off'}
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */`;
 
@@ -265,7 +277,7 @@ const MITM_HOSTS = [
 
 const conf = `# ============================================================
 #  ProjectMemoria — Shadowrocket config
-#  Build ${buildId} · video ${duration}s · ${filters.filters.length} filter
+#  Build ${buildId} · video ${duration}s · ${locketCatalog.picker.length} filter id Locket
 #
 #  CÁCH DÙNG
 #   1. Host repo này trên HTTPS (GitHub raw / Pages / Worker).
@@ -352,8 +364,9 @@ const manifest = {
   base,
   scriptUrl,
   assetBase: options.assetBase,
-  filters: filters.filters.length,
-  groups: filters.groups.length,
+  catalog: locketCatalog.picker.length,
+  groups: locketCatalog.groups.length,
+  assets: filters.filters.length,
   captions: captions.reduce((n, s) => n + (s.items ? s.items.length : 0), 0),
   flags: Object.keys(data.flags).length,
   files: ['ProjectMemoria.js', 'ProjectMemoria.conf', 'ProjectMemoria.sgmodule']
@@ -368,7 +381,8 @@ log('  base       : ' + base);
 log('  script     : ' + scriptUrl);
 log('  assets     : ' + options.assetBase);
 log('  video      : ' + duration + 's');
-log('  filters    : ' + filters.filters.length + ' (' + filters.groups.length + ' nhóm)');
+log('  filters    : ' + locketCatalog.picker.length + ' id Locket (' + locketCatalog.groups.length + ' nhóm)');
+log('  assets     : ' + filters.filters.length + ' ảnh trong assets/');
 log('  captions   : ' + manifest.captions);
 log('  widget     : ' + widgetChoice);
 log('  revenuecat : ' + (revenueCat ? 'on' : 'off'));

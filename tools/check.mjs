@@ -86,7 +86,7 @@ for (const f of JSON.parse(read('src/data/filters.json')).filters) {
   if (!fs.existsSync(path.join(ROOT, 'assets', f.asset))) errors.push('Thiếu asset: ' + f.asset);
 }
 
-/* Khung / sticker: flags bật camera_frame_config + photo_frame_event */
+/* Khung / sticker: flags bật catalog + sheet filter */
 const flagsData = JSON.parse(read('src/data/flags.json'));
 for (const key of [
   'unlocked_filters',
@@ -100,6 +100,17 @@ for (const key of [
 ]) {
   if (!(key in flagsData)) errors.push('flags.json thiếu ' + key);
 }
+
+/* camera_filter_config phải tối giản: id Locket + snake_case, không remoteFilters */
+if (/remoteFilters|filterGroups|sheetFilters\b|pickerFilters\b/.test(jsCode)) {
+  errors.push('Engine còn key camelCase/remoteFilters trong camera_filter_config.');
+}
+const catalog = JSON.parse(read('src/data/locket-catalog.json'));
+if (!catalog.picker.length) errors.push('locket-catalog.json rỗng.');
+for (const id of catalog.picker) {
+  if (!/^[a-z0-9_]+$/.test(id)) errors.push('Catalog có id không hợp lệ: ' + id);
+}
+if (catalog.picker.length !== manifest.catalog) errors.push('manifest.catalog lệch: ' + manifest.catalog + ' vs ' + catalog.picker.length);
 
 /* Caption / quote */
 const captions = JSON.parse(read('src/data/captions.json'));
@@ -131,4 +142,4 @@ if (errors.length) {
   console.error('✖ ' + errors.join('\n✖ '));
   process.exit(1);
 }
-console.log('✔ Check OK — ' + scripts.length + ' script, ' + manifest.filters + ' filter, ' + capCount + ' caption (' + quoteCount + ' quote), build ' + manifest.build);
+console.log('✔ Check OK — ' + scripts.length + ' script, ' + manifest.catalog + ' filter id Locket, ' + capCount + ' caption (' + quoteCount + ' quote), build ' + manifest.build);

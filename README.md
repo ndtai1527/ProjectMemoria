@@ -46,7 +46,8 @@ Toàn bộ engine là **một file JS** (`dist/ProjectMemoria.js`), được đ�
 src/
   engine/     01-lib → 02-data → 03-remoteconfig → 04-revenuecat
               → 05-locketapi → 06-photobooth → 07-entry
-  data/       filters.json, flags.json, captions.json, quotes.json, widget.json
+  data/       locket-catalog.json (id filter Locket), flags.json, captions.json,
+              quotes.json, widget.json, filters.json (asset dự phòng)
 assets/       frames/, stickers/, widget/
 tools/        build.mjs, gen-catalog.mjs, gen-quotes.mjs, check.mjs
 dist/         ProjectMemoria.js, ProjectMemoria.conf, ProjectMemoria.sgmodule

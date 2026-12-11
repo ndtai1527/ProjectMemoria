@@ -17,7 +17,11 @@ function lgCatalogIds() {
     if (LG_CATALOG_INDEX) return LG_CATALOG_INDEX;
     var idx = {};
     var list = (LG_DATA.filters && LG_DATA.filters.filters) || [];
-    for (var i = 0; i < list.length; i++) idx[list[i].id] = true;
+    var i;
+    for (i = 0; i < list.length; i++) idx[list[i].id] = true;
+    /* Filter dùng id có sẵn của Locket cũng phải được mock (trả ảnh gốc). */
+    var picker = (LG_DATA.locketCatalog && LG_DATA.locketCatalog.picker) || [];
+    for (i = 0; i < picker.length; i++) idx[picker[i]] = true;
     LG_CATALOG_INDEX = idx;
     return idx;
 }

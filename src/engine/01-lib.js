@@ -5,7 +5,6 @@
  * ========================================================================= */
 
 var LG_STORE_KEY = 'LocketGold.diag';
-var LG_MAX_FILTERS = 200;
 
 function lgNow() {
     return Date.now ? Date.now() : new Date().getTime();

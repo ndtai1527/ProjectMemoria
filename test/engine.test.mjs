@@ -14,8 +14,6 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CODE = fs.readFileSync(path.join(ROOT, 'dist/ProjectMemoria.js'), 'utf8');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist/manifest.json'), 'utf8'));
-const FILTERS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/filters.json'), 'utf8'));
-const FRAME_COUNT = FILTERS.filters.filter((f) => f.category !== 'photobooth').length;
 
 const RC_URL = 'https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch';
 const REV_URL = 'https://api.revenuecat.com/v1/subscribers/locket-user';
@@ -65,16 +63,6 @@ test('Remote Config: patch Gold, giữ entry lạ, không phá key URL', () => {
   assert.equal(out.entries.max_video_length_seconds, String(MANIFEST.duration));
   assert.equal(out.entries.history_ads_mode, 'off');
 
-  const camera = JSON.parse(out.entries.camera_filter_config);
-  assert.equal(camera.remoteFilters.length, MANIFEST.filters);
-  assert.equal(camera.pickerFilters.length, MANIFEST.filters);
-  assert.ok(camera.filterGroups.length >= 1);
-  for (const f of camera.remoteFilters) {
-    assert.ok(f.overlay === true);
-    assert.ok(f.imageUrl.startsWith(MANIFEST.assetBase + '/'));
-    assert.equal(f.requiresGold, false);
-  }
-
   const captions = JSON.parse(out.entries.overlay_items);
   assert.equal(captions.reduce((n, s) => n + s.items.length, 0), MANIFEST.captions);
 
@@ -86,33 +74,64 @@ test('Remote Config: patch Gold, giữ entry lạ, không phá key URL', () => {
   assert.equal(payload.headers['content-length'], undefined);
 });
 
-test('Remote Config: camera_frame_config + photo_frame_event (khung/sticker)', () => {
+test('camera_filter_config: tối giản snake_case, chỉ id có sẵn của Locket', () => {
   const payload = run({ url: RC_URL, response: { body: JSON.stringify({ state: 'NO_TEMPLATE', entries: {} }) } });
   const out = json(payload);
 
   assert.equal(out.entries.unlocked_filters, 'true');
   assert.equal(out.entries.camera_filter_sheet_selection_enabled, 'true');
 
-  const cfg = JSON.parse(out.entries.camera_frame_config);
-  assert.equal(cfg.enabled, true);
-  assert.equal(cfg.placement, 'above');
-  assert.equal(cfg.frames.length, FRAME_COUNT);
-  assert.equal(new Set(cfg.frames.map((f) => f.id)).size, cfg.frames.length);
-  const byId = new Map(cfg.frames.map((f) => [f.id, f]));
-  assert.ok(byId.has(cfg.default), 'default phải nằm trong frames');
-  assert.ok(cfg.default.startsWith('khung_'), 'default nên là khung_*: ' + cfg.default);
-  for (const f of cfg.frames) {
-    assert.ok(f.url.startsWith(MANIFEST.assetBase + '/'), f.id + ' URL sai base');
+  const camera = JSON.parse(out.entries.camera_filter_config);
+
+  /* Đúng bộ key của bản chạy được — không camelCase, không remoteFilters. */
+  assert.deepEqual(Object.keys(camera).sort(), [
+    'all_filters_free',
+    'allow_saving_all',
+    'allows_custom_filters',
+    'can_use_all_filters',
+    'free_filters',
+    'holiday_filters_enabled',
+    'holiday_filters_free',
+    'is_subscriber',
+    'open_sheet_immediately',
+    'picker_filters',
+    'reference_image_attachment_enabled',
+    'sheet_enabled',
+    'sheet_filters',
+    'show_filter_button',
+    'unlocked'
+  ]);
+  assert.equal(camera.remoteFilters, undefined);
+  assert.equal(camera.filterGroups, undefined);
+  assert.deepEqual(camera.free_filters, ['all']);
+
+  assert.equal(camera.picker_filters.length, MANIFEST.catalog);
+  assert.equal(camera.sheet_filters.length, MANIFEST.groups);
+  assert.equal(new Set(camera.picker_filters).size, camera.picker_filters.length);
+
+  const inGroups = new Set(camera.sheet_filters.flatMap((g) => g.filter_ids));
+  for (const id of camera.picker_filters) {
+    assert.ok(inGroups.has(id), 'picker id thiếu trong nhóm: ' + id);
+  }
+  for (const g of camera.sheet_filters) {
+    assert.ok(g.title.en && g.title.vn, 'nhóm thiếu title en/vn');
+    assert.deepEqual(Object.keys(g).sort(), ['filter_ids', 'title']);
+    assert.ok(g.filter_ids.length > 0);
   }
 
-  const evt = JSON.parse(out.entries.photo_frame_event);
-  assert.equal(out.entries.camera_frame_event, out.entries.photo_frame_event);
-  assert.equal(evt.placement, 'above');
-  assert.equal(evt.use_local_time_zone, true);
-  assert.equal(evt.start_at, '2020-01-01T00:00:00');
-  assert.equal(evt.end_at, '2099-12-31T23:59:59');
-  assert.equal(evt.uid, 'lg_frame_' + cfg.default);
-  assert.equal(evt.url, byId.get(cfg.default).url);
+  /* Khung/photobooth phải là id Locket đã biết, không phải id tự chế. */
+  for (const id of camera.picker_filters) {
+    assert.match(
+      id,
+      /^(khung_|pb_single_|cmt_|sticker_|sinh_nh_|photobooth|photo_booth_4cut|korean_photobooth|vintage_photobooth|life4cuts)/,
+      'id lạ: ' + id
+    );
+  }
+
+  /* Các key từng làm app lệch nhánh render -> không được ghi nữa. */
+  for (const k of ['celebrity_filter_config', 'camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
+    assert.equal(out.entries[k], undefined, k + ' không được xuất hiện');
+  }
 });
 
 test('overlay_items: caption đủ, id không trùng, có quote', () => {
