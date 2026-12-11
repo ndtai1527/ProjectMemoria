@@ -44,6 +44,9 @@
 ## 4. Khung hiện nhưng ảnh trắng / icon vỡ / thiếu khung
 
 - Asset 404 → sai base URL hoặc chưa push `assets/`.
+- Mặc định build dùng **jsDelivr** cho ảnh (`cdn.jsdelivr.net/gh/<user>/<repo>@main/assets`)
+  vì raw.githubusercontent bị bóp băng thông ở VN → icon tải chậm/không tải, filter hiện thiếu.
+  Đổi bằng `npm run build -- --asset-base https://...`.
 - GitHub raw phân biệt hoa/thường → tên file phải khớp chính xác.
 - Repo private → raw trả 404; đổi sang public hoặc host khác (Pages/Worker).
 - Build kiểm tra asset tồn tại; nếu bạn thêm file mới, chạy `npm run catalog` rồi build.

@@ -6,6 +6,7 @@
  *
  * Tùy chọn:
  *   --base <url>       Gốc HTTPS chứa repo (mặc định: GitHub raw của ndtai1527/ProjectMemoria@main)
+ *   --asset-base <url> Gốc CDN cho ảnh (mặc định: jsDelivr suy ra từ --base)
  *   --duration <giây>  Độ dài video Gold (mặc định 60, kẹp 5..600)
  *   --widget <id>      royal_gold | kitty_shin | lowg | citopia | daily | random
  *   --revenuecat off   Bỏ hook RevenueCat (chỉ dùng Remote Config)
@@ -25,6 +26,7 @@ function parseArgs(argv) {
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--base') out.base = argv[++i];
+    else if (a === '--asset-base') out.assetBase = argv[++i];
     else if (a === '--duration') out.duration = Number(argv[++i]);
     else if (a === '--widget') out.widget = argv[++i];
     else if (a === '--revenuecat') out.revenuecat = argv[++i];
@@ -50,6 +52,19 @@ const fail = (msg) => { console.error('✖ ' + msg); process.exit(1); };
 
 const base = String(args.base || '').replace(/\/+$/, '');
 if (!/^https:\/\//.test(base)) fail('--base phải là URL https:// (Shadowrocket không tải được file local).');
+
+/*
+ * Asset (ảnh khung/filter) nên phục vụ qua jsDelivr thay vì raw.githubusercontent:
+ * raw GitHub bị bóp băng thông ở VN -> app tải icon rất chậm, filter/khung hiện thiếu.
+ * Tự suy ra jsDelivr từ base GitHub raw; ghi đè bằng --asset-base nếu cần.
+ */
+function jsdelivrBase(githubRaw) {
+  const m = githubRaw.match(/^https:\/\/raw\.githubusercontent\.com\/([^/]+)\/([^/]+)\/([^/]+)$/);
+  if (!m) return '';
+  return `https://cdn.jsdelivr.net/gh/${m[1]}/${m[2]}@${m[3]}/assets`;
+}
+const assetBase = String(args.assetBase || jsdelivrBase(base) || base + '/assets').replace(/\/+$/, '');
+if (!/^https:\/\//.test(assetBase)) fail('--asset-base phải là URL https://');
 
 const duration = Math.min(600, Math.max(5, Math.round(Number(args.duration || 60))));
 const revenueCat = String(args.revenuecat || 'on').toLowerCase() !== 'off';
@@ -135,7 +150,7 @@ let engine = engineFiles
 const buildId = Date.now().toString(36);
 const options = {
   version: buildId,
-  assetBase: base + '/assets',
+  assetBase: assetBase,
   duration,
   widgetFrame: widgetChoice,
   revenueCat: revenueCat ? 'on' : 'off',
