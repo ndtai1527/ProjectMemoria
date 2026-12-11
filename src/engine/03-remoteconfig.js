@@ -171,6 +171,56 @@ function lgBuildWidgetEntry() {
     });
 }
 
+/* --------------------------- Khung đơn / sticker --------------------------- */
+
+/** Filter không phải photobooth -> dùng làm khung đơn/sticker. */
+function lgFrameFilters() {
+    var src = (LG_DATA.filters && LG_DATA.filters.filters) || [];
+    var out = [];
+    var i;
+    for (i = 0; i < src.length && out.length < LG_MAX_FILTERS; i++) {
+        if (src[i].category === 'photobooth') continue;
+        out.push({ id: src[i].id, url: lgAssetUrl(src[i].asset) });
+    }
+    return out;
+}
+
+/** Khung mặc định: ưu tiên filter "khung_*" đầu tiên, nếu không có thì filter đầu. */
+function lgDefaultFrame() {
+    var frames = lgFrameFilters();
+    var i;
+    for (i = 0; i < frames.length; i++) {
+        if (frames[i].id.indexOf('khung_') === 0) return frames[i];
+    }
+    return frames.length ? frames[0] : null;
+}
+
+/** camera_frame_config — catalog khung đơn/sticker cho camera. */
+function lgBuildCameraFrameConfig() {
+    var frames = lgFrameFilters();
+    var def = lgDefaultFrame();
+    return JSON.stringify({
+        enabled: true,
+        default: def ? def.id : '',
+        placement: 'above',
+        frames: frames
+    });
+}
+
+/** camera_frame_event / photo_frame_event — khung gắn lên ảnh chụp. */
+function lgBuildPhotoFrameEvent() {
+    var def = lgDefaultFrame();
+    if (!def) return null;
+    return JSON.stringify({
+        uid: 'lg_frame_' + def.id,
+        url: def.url,
+        placement: 'above',
+        use_local_time_zone: true,
+        start_at: '2020-01-01T00:00:00',
+        end_at: '2099-12-31T23:59:59'
+    });
+}
+
 function lgBuildPopup() {
     var p = (LG_DATA.widget && LG_DATA.widget.popup) || {};
     return JSON.stringify({
@@ -222,6 +272,13 @@ function lgPatchRemoteConfig(obj) {
 
     var widget = lgBuildWidgetEntry();
     if (widget) entries.widget_frame_event = widget;
+
+    entries.camera_frame_config = lgBuildCameraFrameConfig();
+    var photoFrame = lgBuildPhotoFrameEvent();
+    if (photoFrame) {
+        entries.camera_frame_event = photoFrame;
+        entries.photo_frame_event = photoFrame;
+    }
 
     if (LG_DATA.captions && LG_DATA.captions.length) {
         entries.overlay_items = JSON.stringify(LG_DATA.captions);

@@ -16,6 +16,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { EXTRA } from '../src/data/extras.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -174,6 +175,9 @@ const RULE_LINES = [
   '# Tắt telemetry của Locket',
   'DOMAIN-SUFFIX,sentry.io,REJECT',
   '',
+  '# --- Phần mở rộng tổng hợp: chặn quảng cáo YouTube ---',
+  ...EXTRA.rules,
+  '',
   '# Mặc định đi thẳng: MITM vẫn hoạt động, không phá internet của bạn.',
   '# Nếu cần toàn bộ traffic qua node, đổi thành: FINAL,PROXY',
   'FINAL,DIRECT'
@@ -209,15 +213,15 @@ const API_REQ_PATTERN = String.raw`^https?:\/\/api\.locketcamera\.com\/(?!genera
 
 const scriptLines = [
   '# --- Firebase Remote Config: Gold, video, filter, caption, widget, chặn QC ---',
-  `PM_RC_Request = type=http-request, pattern=${RC_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
-  `PM_RC_Response = type=http-response, pattern=${RC_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
+  `LG_RC_Request = type=http-request, pattern=${RC_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
+  `LG_RC_Response = type=http-response, pattern=${RC_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
   '',
   '# --- RevenueCat: chèn Gold vào subscriber ---'
 ];
 if (revenueCat) {
   scriptLines.push(
-    `PM_RevCat_Request = type=http-request, pattern=${REV_REQ_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
-    `PM_RevCat_Response = type=http-response, pattern=${REV_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`
+    `LG_RevCat_Request = type=http-request, pattern=${REV_REQ_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
+    `LG_RevCat_Response = type=http-response, pattern=${REV_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`
   );
 } else {
   scriptLines.push('# (đã tắt bằng --revenuecat off)');
@@ -225,11 +229,14 @@ if (revenueCat) {
 scriptLines.push(
   '',
   '# --- api.locketcamera.com: huy hiệu Gold, bỏ blur/khoá, mock changeProfileInfo ---',
-  `PM_Api_Response = type=http-response, pattern=${API_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
-  `PM_Api_Request = type=http-request, pattern=${API_REQ_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
+  `LG_Api_Response = type=http-response, pattern=${API_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
+  `LG_Api_Request = type=http-request, pattern=${API_REQ_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
   '',
   '# --- generateFilteredImage: Photobooth/khung không cần AI — trả ảnh gốc ---',
-  `PM_PB_Request = type=http-request, pattern=${PB_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`
+  `LG_PB_Request = type=http-request, pattern=${PB_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
+  '',
+  '# --- Phần mở rộng tổng hợp (YouTube Premium, Spotify, SoundCloud, ...) ---',
+  ...EXTRA.scripts
 );
 
 const MITM_HOSTS = [
@@ -237,7 +244,8 @@ const MITM_HOSTS = [
   'firebaseremoteconfig.googleapis.com',
   'api.locketcamera.com',
   '*.locketcamera.com',
-  'us-central1-locket-4252a.cloudfunctions.net'
+  'us-central1-locket-4252a.cloudfunctions.net',
+  ...EXTRA.mitmHosts
 ];
 
 const conf = `# ============================================================
@@ -275,8 +283,14 @@ ${RULE_LINES.join('\n')}
 [Header Rewrite]
 ${HEADER_LINES.join('\n')}
 
+[URL Rewrite]
+${EXTRA.urlRewrite.join('\n')}
+
 [Script]
 ${scriptLines.join('\n')}
+
+[Map Local]
+${EXTRA.mapLocal.join('\n')}
 
 [MITM]
 hostname = ${MITM_HOSTS.join(', ')}
@@ -296,8 +310,14 @@ ${RULE_LINES.filter((l) => !/^FINAL,/.test(l)).join('\n')}
 [Header Rewrite]
 ${HEADER_LINES.join('\n')}
 
+[URL Rewrite]
+${EXTRA.urlRewrite.join('\n')}
+
 [Script]
 ${scriptLines.join('\n')}
+
+[Map Local]
+${EXTRA.mapLocal.join('\n')}
 
 [MITM]
 hostname = %APPEND% ${MITM_HOSTS.join(', ')}

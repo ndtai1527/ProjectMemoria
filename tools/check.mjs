@@ -38,7 +38,7 @@ if (/https?:\/\/[^"'\s]+\/assets\//.test(jsCode) && !jsCode.includes(manifest.as
 
 /* .conf */
 if (conf.startsWith('#!')) errors.push('.conf không được bắt đầu bằng #!name.');
-for (const sec of ['[General]', '[Rule]', '[Header Rewrite]', '[Script]', '[MITM]']) {
+for (const sec of ['[General]', '[Rule]', '[Header Rewrite]', '[URL Rewrite]', '[Script]', '[Map Local]', '[MITM]']) {
   if (!conf.includes(sec)) errors.push('.conf thiếu ' + sec);
 }
 if (!/FINAL,(DIRECT|PROXY)/.test(conf)) warn.push('.conf không có FINAL rule.');
@@ -52,15 +52,20 @@ for (const line of scripts) {
   if (names.has(name)) errors.push('Trùng tên script: ' + name);
   names.add(name);
   const pattern = /pattern=([^,]+)/.exec(line);
-  if (!pattern) { errors.push('Script thiếu pattern: ' + name); continue; }
+  if (!pattern) {
+    if (!/type=cron/.test(line)) errors.push('Script thiếu pattern: ' + name);
+    continue;
+  }
   try { new RegExp(pattern[1]); } catch (e) { errors.push('Regex lỗi ở ' + name + ': ' + e.message); }
   const sp = /script-path=(https:\/\/[^,]+)/.exec(line);
   if (!sp) errors.push('Script không dùng HTTPS: ' + name);
   if (!line.includes('requires-body') && line.includes('http-response')) warn.push(name + ' thiếu requires-body.');
 }
 if (!scripts.length) errors.push('.conf không có script nào.');
-if (!scripts.every((l) => l.includes(manifest.scriptUrl.split('?')[0]))) {
-  errors.push('script-path không khớp manifest.');
+const ownScripts = scripts.filter((l) => /^LG_/.test(l));
+if (!ownScripts.length) errors.push('.conf thiếu script LG_*.');
+if (!ownScripts.every((l) => l.includes(manifest.scriptUrl.split('?')[0]))) {
+  errors.push('script-path của LG_* không khớp manifest.');
 }
 
 /* MITM */
@@ -79,6 +84,21 @@ if (!mod.includes('%APPEND%')) errors.push('.sgmodule nên dùng %APPEND% cho MI
 /* Assets */
 for (const f of JSON.parse(read('src/data/filters.json')).filters) {
   if (!fs.existsSync(path.join(ROOT, 'assets', f.asset))) errors.push('Thiếu asset: ' + f.asset);
+}
+
+/* Khung / sticker: flags bật camera_frame_config + photo_frame_event */
+const flagsData = JSON.parse(read('src/data/flags.json'));
+for (const key of [
+  'unlocked_filters',
+  'camera_filter_sheet_selection_enabled',
+  'camera_frame_enabled',
+  'camera_frame_overlay_enabled',
+  'camera_frames',
+  'photo_frame_enabled',
+  'photo_frame_overlay_enabled',
+  'photo_frames'
+]) {
+  if (!(key in flagsData)) errors.push('flags.json thiếu ' + key);
 }
 
 /* Caption / quote */

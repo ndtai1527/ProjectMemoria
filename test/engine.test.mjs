@@ -14,6 +14,8 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CODE = fs.readFileSync(path.join(ROOT, 'dist/ProjectMemoria.js'), 'utf8');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist/manifest.json'), 'utf8'));
+const FILTERS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/filters.json'), 'utf8'));
+const FRAME_COUNT = FILTERS.filters.filter((f) => f.category !== 'photobooth').length;
 
 const RC_URL = 'https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch';
 const REV_URL = 'https://api.revenuecat.com/v1/subscribers/locket-user';
@@ -82,6 +84,35 @@ test('Remote Config: patch Gold, giữ entry lạ, không phá key URL', () => {
 
   assert.equal(payload.headers['Content-Encoding'], undefined);
   assert.equal(payload.headers['content-length'], undefined);
+});
+
+test('Remote Config: camera_frame_config + photo_frame_event (khung/sticker)', () => {
+  const payload = run({ url: RC_URL, response: { body: JSON.stringify({ state: 'NO_TEMPLATE', entries: {} }) } });
+  const out = json(payload);
+
+  assert.equal(out.entries.unlocked_filters, 'true');
+  assert.equal(out.entries.camera_filter_sheet_selection_enabled, 'true');
+
+  const cfg = JSON.parse(out.entries.camera_frame_config);
+  assert.equal(cfg.enabled, true);
+  assert.equal(cfg.placement, 'above');
+  assert.equal(cfg.frames.length, FRAME_COUNT);
+  assert.equal(new Set(cfg.frames.map((f) => f.id)).size, cfg.frames.length);
+  const byId = new Map(cfg.frames.map((f) => [f.id, f]));
+  assert.ok(byId.has(cfg.default), 'default phải nằm trong frames');
+  assert.ok(cfg.default.startsWith('khung_'), 'default nên là khung_*: ' + cfg.default);
+  for (const f of cfg.frames) {
+    assert.ok(f.url.startsWith(MANIFEST.assetBase + '/'), f.id + ' URL sai base');
+  }
+
+  const evt = JSON.parse(out.entries.photo_frame_event);
+  assert.equal(out.entries.camera_frame_event, out.entries.photo_frame_event);
+  assert.equal(evt.placement, 'above');
+  assert.equal(evt.use_local_time_zone, true);
+  assert.equal(evt.start_at, '2020-01-01T00:00:00');
+  assert.equal(evt.end_at, '2099-12-31T23:59:59');
+  assert.equal(evt.uid, 'lg_frame_' + cfg.default);
+  assert.equal(evt.url, byId.get(cfg.default).url);
 });
 
 test('overlay_items: caption đủ, id không trùng, có quote', () => {

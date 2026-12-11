@@ -12,10 +12,11 @@
 assets/            frames/ (41), stickers/ (41), widget/ (5), widget/daily/ (7)
 src/engine/        01-lib → 02-data → 03-remoteconfig → 04-revenuecat
                    → 05-locketapi → 06-photobooth → 07-entry
-src/data/          filters.json (40 filter), flags.json (288 key),
-                   captions.json (287 caption / 10 nhóm), quotes.json (70 quote), widget.json
+src/data/          filters.json (40 filter), flags.json (296 key),
+                   captions.json (287 caption / 10 nhóm), quotes.json (70 quote), widget.json,
+                   extras.mjs (20 script mở rộng: YouTube, Spotify, ...)
 tools/             build.mjs, gen-catalog.mjs, gen-quotes.mjs, check.mjs
-test/              engine.test.mjs (15 test, pass 100%)
+test/              engine.test.mjs (16 test, pass 100%)
 dist/              ProjectMemoria.js (~140KB), ProjectMemoria.conf,
                    ProjectMemoria.sgmodule, manifest.json
 docs/              INSTALL.vi.md, TROUBLESHOOT.vi.md, AI.vi.md
@@ -24,7 +25,7 @@ _legacy/           đồ cũ, đã .gitignore
 ```
 
 ### 1.2 Engine
-- Remote Config: 288 flag + camera catalog 40 filter + widget frame + popup + 287 caption/quote (217 gốc + 70 quote/STT).
+- Remote Config: 296 flag + camera catalog 40 filter + khung/sticker (`camera_frame_config`, `camera_frame_event`, `photo_frame_event`) + widget frame + popup + 287 caption/quote (217 gốc + 70 quote/STT).
 - RevenueCat: chèn Gold, map product → Gold, tạo `subscriber` nếu thiếu.
 - `api.locketcamera.com`: badge Gold, unblur, unlock, mock `changeProfileInfo`.
 - Photobooth/khung: request mock 200 + `outputUrl` = ảnh gốc **và** `{response:{...}}` (hỗ trợ cả 2 kiểu Shadowrocket).
@@ -36,12 +37,13 @@ _legacy/           đồ cũ, đã .gitignore
 
 ### 1.3 Build / config
 - `npm run build` sinh JS + `.conf` + `.sgmodule` + manifest, tự kiểm tra asset tồn tại.
-- `.conf`: General, Host, Rule (QUIC/Sentry), Header Rewrite (ETag), 7 script hook, MITM 5 host.
+- `.conf`: General, Host, Rule (QUIC/Sentry + YouTube), Header Rewrite (ETag), URL Rewrite (chặn QC video), 27 script hook (7 LG + 20 mở rộng), Map Local, MITM 30 host.
+- Phần mở rộng merge từ config All In One (duyvinh09): YouTube Premium, Spotify, SoundCloud, AlightMotion, PicsArt, Wink, Truecaller, Lightroom, KineMaster, CamScanner, BeautyPlus, iTunes, Snow, Meitu, Sub-Store. Đã loại Locket + RevenueCat + VSCO (VSCO chạy trên host RevenueCat, sẽ tranh chấp với hook Gold).
 - `.sgmodule`: bản bổ sung, MITM `%APPEND%`, không có `FINAL`.
 - Options: `--base`, `--duration` (mặc định 60), `--widget`, `--revenuecat off`, `--mock-shape both|direct|wrapped`, `--out`, `--quiet`.
 
 ### 1.4 Kiểm thử
-- `npm test`: 14/14 pass (RC giữ key lạ, không phá URL; gzip; RevenueCat; photobooth JSON + Uint8Array; AI passthrough; API badge/402; request strip header; profile mock; passthrough).
+- `npm test`: 16/16 pass (RC giữ key lạ, không phá URL; camera_frame_config/photo_frame_event; gzip; RevenueCat; photobooth JSON + Uint8Array; AI passthrough; API badge/402; request strip header; profile mock; passthrough).
 - `npm run check`: validate section, regex, trùng tên script, HTTPS, MITM, asset.
 
 ---
@@ -50,6 +52,7 @@ _legacy/           đồ cũ, đã .gitignore
 
 - [x] **Push GitHub public** `ndtai1527/ProjectMemoria` nhánh `main` — đã kiểm tra 4 URL raw trả 200, JS remote khớp hash local.
 - [ ] **Test trên iPhone thật**: video 60s, photobooth, khung, caption, badge, widget.
+- [ ] Photobooth 4-cut đủ 4 tấm: cần backend ghép ảnh + khung (Cloudflare Worker); JS Shadowrocket không xử lý ảnh được.
 - [ ] Nếu Locket đổi API: cập nhật `05`/`06`/`07` và chạy lại test.
 - [ ] (Tuỳ chọn) Bật AI filter theo `docs/AI.vi.md`.
 - [ ] (Tuỳ chọn) Thêm ảnh preview filter nếu app yêu cầu field khác.

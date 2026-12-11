@@ -14,12 +14,13 @@ Module mở khoá **Locket Gold** trên iOS qua Shadowrocket: video dài, Photob
 | Locket Gold / huy hiệu Gold | ✅ | Remote Config + RevenueCat + badge API |
 | Video 60 giây có tiếng | ✅ | Đổi bằng `--duration` khi build |
 | Camera roll video dài | ✅ | Flag RC |
-| Photobooth (4 ô + khung đơn) | ✅ | Mock `generateFilteredImage`, không cần AI |
-| Khung viền / sticker overlay | ✅ | 19 khung, ghép ở client |
+| Photobooth (4 ô + khung đơn) | ⚠️ | Mock `generateFilteredImage`; 4-cut cần backend ghép ảnh |
+| Khung viền / sticker overlay | ✅ | 19 khung + sticker qua `camera_frame_config` / `photo_frame_event` |
 | Caption & quote tiếng Việt | ✅ | 287 caption (217 gốc + 70 quote/STT), 10 nhóm |
 | Widget frame | ✅ | 4 frame + 7 frame theo thứ |
 | Filter camera màu | ✅ | Mở khoá bằng flag RC |
 | Chặn quảng cáo / Sentry | ✅ | Rule + flag |
+| YouTube / Spotify / SoundCloud / ... | ✅ | Merge từ All In One (`extras.mjs`), trừ Locket + RevenueCat |
 | Bạn bè không giới hạn | ✅ | Flag RC |
 | **Filter AI (`stk_*`)** | ⛔ | Cần backend AI, hiện passthrough |
 | **AI generate ảnh** | ⛔ | Chừa cửa để bật sau |
@@ -160,10 +161,12 @@ Muốn thêm nhóm caption khác, sửa trực tiếp `src/data/captions.json` t
 
 - `[General]` — DNS, bypass LAN, tắt IPv6.
 - `[Host]` — chặn `firebaseremoteconfigrealtime`.
-- `[Rule]` — REJECT QUIC/UDP (để MITM bắt TCP), chặn Sentry, `FINAL,DIRECT`.
+- `[Rule]` — REJECT QUIC/UDP (để MITM bắt TCP), chặn Sentry + quảng cáo YouTube, `FINAL,DIRECT`.
 - `[Header Rewrite]` — xoá ETag/If-None-Match để tránh 304.
-- `[Script]` — 7 hook: RC request/response, RevenueCat request/response, API request/response, photobooth request.
-- `[MITM]` — 5 host.
+- `[URL Rewrite]` — chặn quảng cáo Google Video / YouTube.
+- `[Script]` — 27 hook: 7 hook Locket (`LG_*`) + 20 script mở rộng (YouTube, Spotify, SoundCloud, PicsArt, ...).
+- `[Map Local]` — trả rỗng cho quảng cáo `initplayback`.
+- `[MITM]` — 30 host.
 
 ---
 
