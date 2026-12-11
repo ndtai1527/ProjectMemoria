@@ -85,13 +85,20 @@ test('camera_filter_config: schema đầy đủ đang chạy được (camelCase
   const camera = JSON.parse(out.entries.camera_filter_config);
   const FILTERS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/filters.json'), 'utf8'));
 
-  /* Hợp key của B1sTeam + Xwuan: gửi cả camelCase lẫn snake_case. */
+  /* Hợp key của B1sTeam + Xwuan + HexDen. */
   assert.deepEqual(Object.keys(camera).sort(), [
+    'all_filters_free',
+    'allow_saving_all',
     'allowsCustomFilters',
     'allows_custom_filters',
+    'can_use_all_filters',
     'filterGroups',
     'filter_groups',
     'filters',
+    'free_filters',
+    'holiday_filters_enabled',
+    'holiday_filters_free',
+    'is_subscriber',
     'openSheetImmediately',
     'open_sheet_immediately',
     'pickerFilters',
@@ -105,10 +112,14 @@ test('camera_filter_config: schema đầy đủ đang chạy được (camelCase
     'sheet_enabled',
     'sheet_filters',
     'showFilterButton',
-    'show_filter_button'
+    'show_filter_button',
+    'unlocked'
   ]);
   assert.equal(camera.showFilterButton, true);
   assert.equal(camera.show_filter_button, true);
+  assert.equal(camera.is_subscriber, true);
+  assert.equal(camera.all_filters_free, true);
+  assert.deepEqual(camera.free_filters, ['all']);
   assert.deepEqual(camera.pickerFilters, camera.picker_filters);
   assert.deepEqual(camera.filterGroups, camera.sheetFilters);
   assert.deepEqual(camera.filterGroups, camera.filter_groups);
@@ -142,7 +153,7 @@ test('camera_filter_config: schema đầy đủ đang chạy được (camelCase
     assert.ok(byId.has(id), 'picker id thiếu định nghĩa remoteFilters: ' + id);
   }
   for (const g of camera.filterGroups) {
-    assert.ok(g.title.en && g.title.vi, 'nhóm thiếu title {en, vi}: ' + g.id);
+    assert.ok(g.title.en && g.title.vi && g.title.vn, 'nhóm thiếu title {en, vi, vn}: ' + g.id);
     assert.deepEqual(g.filterIds, g.filter_ids);
     assert.equal(g.unlocked, true);
   }

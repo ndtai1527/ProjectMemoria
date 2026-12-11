@@ -1,5 +1,5 @@
 /*!
- * ProjectMemoria for Shadowrocket — build mxipvfw7
+ * ProjectMemoria for Shadowrocket — build mxipxn78
  * Video 60s · 40 khung · widget royal_gold · RevenueCat on · Worker on
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */
@@ -223,7 +223,7 @@ function lgDeepGet(obj, path) {
  * ========================================================================= */
 
 var LG_OPTIONS = {
-    "version": "mxipvfw7",
+    "version": "mxipxn78",
     "assetBase": "https://cdn.jsdelivr.net/gh/ndtai1527/ProjectMemoria@main/assets",
     "duration": 60,
     "widgetFrame": "royal_gold",
@@ -251,12 +251,12 @@ var LG_DATA = {"filters":{"version":1,"filters":[{"id":"cmt_locket","name":"Comm
 var LG_FILTER_CACHE = null;
 
 /**
- * camera_filter_config — dạng ĐANG CHẠY ĐƯỢC (đối chiếu B1sTeam + Xwuan):
+ * camera_filter_config — dạng ĐANG CHẠY ĐƯỢC (đối chiếu B1sTeam + Xwuan + HexDen):
  *
  *   - 5 boolean gửi CẢ camelCase lẫn snake_case;
  *   - pickerFilters + picker_filters (mảng id phẳng);
  *   - filterGroups / filter_groups / sheetFilters / sheet_filters: mỗi nhóm
- *     {id, title {en,vi}, filterIds, filter_ids};
+ *     {id, title {en,vi,vn}, filterIds, filter_ids};
  *   - remoteFilters / remote_filters / filters: ĐỊNH NGHĨA ĐẦY ĐỦ từng khung
  *     (uid/id/name/prompt/overlay/imageUrl/overlayImageUrl/icon/...). App đọc
  *     danh sách từ đây nên id tự chế vẫn hiện trong bảng chọn.
@@ -264,6 +264,11 @@ var LG_FILTER_CACHE = null;
  * Vì không biết bản Locket trên máy đọc tên key nào (B1sTeam chỉ gửi camelCase,
  * Xwuan gửi cả hai), bản này gửi HỢP của hai bên — thừa key không hại, thiếu thì
  * app rơi về 3 filter mặc định.
+ *
+ * Thêm bộ key của HexDen (`is_subscriber`, `all_filters_free`,
+ * `can_use_all_filters`, `free_filters: ["all"]`, `allow_saving_all`,
+ * `holiday_filters_*`): HexDen không gửi `remoteFilters` mà vẫn mở được bảng
+ * chọn, nên đây là phần quyết định trạng thái "đã mua" của từng khung.
  *
  * Ngoài ra phải ghi thêm `celebrity_filter_config` = {celebrityUid,
  * cameraFilterConfig: <cùng object>} — cả B1sTeam và Xwuan đều làm vậy; thiếu
@@ -334,7 +339,8 @@ function lgBuildFilterGroups() {
     for (var i = 0; i < src.length; i++) {
         var g = src[i];
         var t = g.title || {};
-        var title = { en: t.en || g.id, vi: t.vi || t.en || g.id };
+        /* HexDen dùng `vn`, B1sTeam dùng `vi` -> gửi cả hai. */
+        var title = { en: t.en || g.id, vi: t.vi || t.en || g.id, vn: t.vi || t.en || g.id };
         out.push({
             id: g.id,
             title: title,
@@ -359,6 +365,15 @@ function lgBuildCameraConfig() {
     var picker = [];
     for (var i = 0; i < groups.length; i++) picker = picker.concat(groups[i].filter_ids);
 
+    /*
+     * Bộ key lấy từ 3 bản đang chạy được:
+     *   - HexDen: các key "đã mua" (is_subscriber / all_filters_free /
+     *     can_use_all_filters / free_filters / allow_saving_all) — thiếu chúng
+     *     bảng chọn coi mọi khung là khoá và chỉ hiện vài filter mặc định.
+     *   - B1sTeam: camelCase + remoteFilters (định nghĩa từng khung).
+     *   - Xwuan: gửi thêm snake_case (filter_groups / sheet_filters / …) cho
+     *     bản app đọc tên snake_case.
+     */
     return {
         showFilterButton: true,
         show_filter_button: true,
@@ -370,6 +385,14 @@ function lgBuildCameraConfig() {
         sheet_enabled: true,
         openSheetImmediately: false,
         open_sheet_immediately: false,
+        can_use_all_filters: true,
+        all_filters_free: true,
+        is_subscriber: true,
+        unlocked: true,
+        allow_saving_all: true,
+        free_filters: ['all'],
+        holiday_filters_enabled: true,
+        holiday_filters_free: true,
         pickerFilters: picker,
         picker_filters: picker,
         filterGroups: groups,
