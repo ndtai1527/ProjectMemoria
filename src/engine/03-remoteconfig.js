@@ -99,6 +99,14 @@ function lgBuildCameraConfig() {
     return {
         showFilterButton: true,
         allowsCustomFilters: true,
+        canUseAllFilters: true,
+        can_use_all_filters: true,
+        allFiltersFree: true,
+        all_filters_free: true,
+        maxFilters: LG_MAX_FILTERS,
+        max_filters: LG_MAX_FILTERS,
+        filterSelectionEnabled: true,
+        filter_selection_enabled: true,
         referenceImageAttachmentEnabled: true,
         sheetEnabled: true,
         openSheetImmediately: false,
@@ -180,7 +188,13 @@ function lgFrameFilters() {
     var i;
     for (i = 0; i < src.length && out.length < LG_MAX_FILTERS; i++) {
         if (src[i].category === 'photobooth') continue;
-        out.push({ id: src[i].id, url: lgAssetUrl(src[i].asset) });
+        out.push({
+            id: src[i].id,
+            name: src[i].name || src[i].id,
+            group: 'frames',
+            url: lgAssetUrl(src[i].asset),
+            premium: false
+        });
     }
     return out;
 }
