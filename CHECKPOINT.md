@@ -39,7 +39,7 @@ _legacy/           đồ cũ, đã .gitignore
 - `npm run build` sinh JS + `.conf` + `.sgmodule` + manifest, tự kiểm tra asset tồn tại.
 - `.conf`: General, Host, Rule (QUIC/Sentry), Header Rewrite (ETag), 7 script hook, MITM 5 host.
 - `.sgmodule`: bản bổ sung, MITM `%APPEND%`, không có `FINAL`.
-- Options: `--base`, `--duration` (mặc định 60), `--widget`, `--revenuecat off`, `--out`, `--quiet`.
+- Options: `--base`, `--duration` (mặc định 60), `--widget`, `--revenuecat off`, `--mock-shape both|direct|wrapped`, `--out`, `--quiet`.
 
 ### 1.4 Kiểm thử
 - `npm test`: 11/11 pass (RC giữ key lạ, không phá URL; gzip; RevenueCat; photobooth JSON + Uint8Array; AI passthrough; API badge; profile mock; passthrough).
@@ -49,7 +49,7 @@ _legacy/           đồ cũ, đã .gitignore
 
 ## 2. Chưa làm
 
-- [ ] **Push GitHub public** đúng `ductai/locketGold` nhánh `main` (hoặc build lại với `--base` khác).
+- [ ] **Push GitHub public** đúng `ductai/locketGold` nhánh `main` (repo hiện chưa tồn tại; remote `origin` đã thêm sẵn).
 - [ ] **Test trên iPhone thật**: video 60s, photobooth, khung, caption, badge, widget.
 - [ ] Nếu Locket đổi API: cập nhật `05`/`06`/`07` và chạy lại test.
 - [ ] (Tuỳ chọn) Bật AI filter theo `docs/AI.vi.md`.
