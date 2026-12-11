@@ -1,5 +1,5 @@
 /*!
- * LocketGold for Shadowrocket — build mxiirmn3
+ * LocketGold for Shadowrocket — build mxiiw07a
  * Video 60s · 40 filter · widget royal_gold · RevenueCat on
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */
@@ -224,8 +224,8 @@ function lgDeepGet(obj, path) {
  * ========================================================================= */
 
 var LG_OPTIONS = {
-    "version": "mxiirmn3",
-    "assetBase": "https://raw.githubusercontent.com/ductai/locketGold/main/assets",
+    "version": "mxiiw07a",
+    "assetBase": "https://raw.githubusercontent.com/ndtai1527/locketGold/main/assets",
     "duration": 60,
     "widgetFrame": "royal_gold",
     "revenueCat": "on",

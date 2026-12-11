@@ -11,9 +11,9 @@
 Kiểm tra nhanh bằng trình duyệt điện thoại:
 
 ```
-https://raw.githubusercontent.com/<user>/<repo>/main/dist/LocketGold.conf
-https://raw.githubusercontent.com/<user>/<repo>/main/dist/LocketGold.js
-https://raw.githubusercontent.com/<user>/<repo>/main/assets/frames/khung_anh_o_kitty_v_sao.png
+https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.conf
+https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js
+https://raw.githubusercontent.com/ndtai1527/locketGold/main/assets/frames/khung_anh_o_kitty_v_sao.png
 ```
 
 Cả 3 phải mở được nội dung. Nếu 404: sai user/repo/nhánh, repo private, hoặc chưa push `dist/`.
@@ -52,7 +52,7 @@ Nếu import `.conf`, danh sách này được tự điền từ `[MITM]`. Nếu
 
 1. Copy URL:
    ```
-   https://raw.githubusercontent.com/<user>/<repo>/main/dist/LocketGold.conf
+   https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.conf
    ```
 2. Shadowrocket → tab **Config** → dấu `+` (góc trên) → dán URL → **Download**.
 3. Config xuất hiện trong danh sách → chạm để chọn (dấu ✓).
@@ -64,7 +64,7 @@ Nếu import `.conf`, danh sách này được tự điền từ `[MITM]`. Nếu
 
 1. Copy URL:
    ```
-   https://raw.githubusercontent.com/<user>/<repo>/main/dist/LocketGold.sgmodule
+   https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.sgmodule
    ```
 2. Shadowrocket → **Config** → **Modules** (hoặc `+` → Module) → dán URL → cài.
 3. Module chỉ thêm rule/script, **không** thay config hiện tại.

@@ -57,8 +57,8 @@ dist/         LocketGold.js, LocketGold.conf, LocketGold.sgmodule
 
 1. Push repo này lên GitHub **public**, giữ đúng đường dẫn `dist/` và `assets/`.
 2. Mở thử 2 URL sau bằng trình duyệt (phải trả nội dung, không 404):
-   - `https://raw.githubusercontent.com/<user>/<repo>/main/dist/LocketGold.conf`
-   - `https://raw.githubusercontent.com/<user>/<repo>/main/assets/frames/khung_anh_o_kitty_v_sao.png`
+   - `https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.conf`
+   - `https://raw.githubusercontent.com/ndtai1527/locketGold/main/assets/frames/khung_anh_o_kitty_v_sao.png`
 3. Shadowrocket → **Config** → `+` → dán URL `.conf` → **Download** → chọn config → **Connect**.
 4. Bật **HTTPS Decrypt**, cài & tin cậy chứng chỉ CA của Shadowrocket.
 5. Đặt **Global Routing = Config** (hoặc Proxy nếu bạn muốn toàn bộ traffic qua node).
@@ -76,11 +76,11 @@ Lỗi thường gặp: [docs/TROUBLESHOOT.vi.md](docs/TROUBLESHOOT.vi.md).
 Yêu cầu Node ≥ 20.
 
 ```bash
-# Mặc định: GitHub raw ductai/locketGold@main, video 60s
+# Mặc định: GitHub raw ndtai1527/locketGold@main, video 60s
 npm run build
 
 # Đổi user/repo hoặc host khác (Cloudflare Pages, Worker…)
-npm run build -- --base https://raw.githubusercontent.com/<user>/<repo>/main
+npm run build -- --base https://raw.githubusercontent.com/ndtai1527/locketGold/main
 
 # Video 40s, widget theo thứ
 npm run build -- --duration 40 --widget daily

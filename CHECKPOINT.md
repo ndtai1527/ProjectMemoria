@@ -1,7 +1,7 @@
 # CHECKPOINT — LocketGold (Shadowrocket)
 
 > Cập nhật: 2026-12-11 · Trạng thái: **repo hoàn chỉnh, build + test + docs xong; còn kiểm chứng trên máy thật và push GitHub.**
-> Host đã chọn: **GitHub raw** — `https://raw.githubusercontent.com/ductai/locketGold/main`.
+> Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/locketGold/main`.
 
 ---
 
@@ -48,7 +48,7 @@ _legacy/           đồ cũ, đã .gitignore
 
 ## 2. Chưa làm
 
-- [ ] **Push GitHub public**: repo chưa tồn tại. Token trên máy là tài khoản `ndtai1527` (không phải `ductai`). Người dùng chọn *để sau*; xem mục 3 để push đúng base.
+- [x] **Push GitHub public** `ndtai1527/locketGold` nhánh `main` (đang thực hiện).
 - [ ] **Test trên iPhone thật**: video 60s, photobooth, khung, caption, badge, widget.
 - [ ] Nếu Locket đổi API: cập nhật `05`/`06`/`07` và chạy lại test.
 - [ ] (Tuỳ chọn) Bật AI filter theo `docs/AI.vi.md`.
@@ -63,24 +63,21 @@ cd C:\Users\ductai\Documents\locketGold
 npm test
 npm run check
 
-# ⚠ CHỌN ĐÚNG TÀI KHOẢN TRƯỚC KHI BUILD
-# Token GitHub trên máy đang đăng nhập 'ndtai1527'. Repo ductai/locketGold CHƯA tồn tại.
-# Nếu push bằng tài khoản đó:
-npm run build -- --base https://raw.githubusercontent.com/ndtai1527/locketGold/main
-# Nếu tạo repo dưới tài khoản 'ductai' thì giữ base mặc định (đã build sẵn):
-#   npm run build
+# Base đã mặc định đúng repo public:
+#   https://raw.githubusercontent.com/ndtai1527/locketGold/main
+npm run build
 
 # Repo local đã có git + commit; chỉ cần remote + push
-git remote set-url origin https://github.com/<user>/locketGold.git
+git remote set-url origin https://github.com/ndtai1527/locketGold.git
 git push -u origin main
 ```
 
-Sau khi push, kiểm tra 3 URL (đổi `<user>` cho khớp):
+Sau khi push, kiểm tra 3 URL:
 
 ```
-https://raw.githubusercontent.com/<user>/locketGold/main/dist/LocketGold.conf
-https://raw.githubusercontent.com/<user>/locketGold/main/dist/LocketGold.js
-https://raw.githubusercontent.com/<user>/locketGold/main/assets/frames/khung_anh_o_kitty_v_sao.png
+https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.conf
+https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js
+https://raw.githubusercontent.com/ndtai1527/locketGold/main/assets/frames/khung_anh_o_kitty_v_sao.png
 ```
 
 > Shadowrocket chỉ tải được URL HTTPS công khai → repo phải **public** (hoặc host riêng).

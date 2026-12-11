@@ -2,7 +2,7 @@
 /**
  * Build LocketGold cho Shadowrocket.
  *
- *   node tools/build.mjs --base https://raw.githubusercontent.com/ductai/locketGold/main
+ *   node tools/build.mjs --base https://raw.githubusercontent.com/ndtai1527/locketGold/main
  *
  * Tùy chọn:
  *   --base <url>       Gốc HTTPS chứa repo (mặc định: GitHub raw của ductai/locketGold@main)
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function parseArgs(argv) {
-  const out = { base: 'https://raw.githubusercontent.com/ductai/locketGold/main' };
+  const out = { base: 'https://raw.githubusercontent.com/ndtai1527/locketGold/main' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--base') out.base = argv[++i];
