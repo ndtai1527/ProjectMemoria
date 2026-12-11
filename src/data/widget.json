@@ -1,0 +1,57 @@
+{
+  "default": "royal_gold",
+  "placement": "below",
+  "frames": {
+    "royal_gold": {
+      "uid": "royal_gold_2026",
+      "asset": "widget/frame_royal_gold.png"
+    },
+    "kitty_shin": {
+      "uid": "kitty_shin_2026",
+      "asset": "widget/frame_kitty_shinchan.png"
+    },
+    "lowg": {
+      "uid": "lowg_l2k_2026",
+      "asset": "widget/frame_lowg_l2k.png"
+    },
+    "citopia": {
+      "uid": "citopia_y2k_2026",
+      "asset": "widget/frame_citopia_y2k.png"
+    }
+  },
+  "daily": {
+    "0": {
+      "uid": "frame_sun_robot_gamer",
+      "asset": "widget/daily/frame-sun-640.png"
+    },
+    "1": {
+      "uid": "frame_mon_galaxy_cat",
+      "asset": "widget/daily/frame-mon-640.png"
+    },
+    "2": {
+      "uid": "frame_tue_mecha_dragon",
+      "asset": "widget/daily/frame-tue-640.png"
+    },
+    "3": {
+      "uid": "frame_wed_bamboo_rabbit",
+      "asset": "widget/daily/frame-wed-640.png"
+    },
+    "4": {
+      "uid": "frame_thu_baby_bear",
+      "asset": "widget/daily/frame-thu-640.png"
+    },
+    "5": {
+      "uid": "frame_fri_astro_boy",
+      "asset": "widget/daily/frame-fri-640.png"
+    },
+    "6": {
+      "uid": "frame_sat_shin_chan",
+      "asset": "widget/daily/Shin-chan-1.png"
+    }
+  },
+  "popup": {
+    "title": "Đã kích hoạt Locket Gold ✨",
+    "body": "Video 60s • Photobooth • Khung viền • Caption VIP",
+    "asset": "widget/locket_gold.jpg"
+  }
+}

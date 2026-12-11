@@ -1,0 +1,436 @@
+{
+  "version": 1,
+  "filters": [
+    {
+      "id": "cmt_locket",
+      "name": "Comment Locket",
+      "category": "frames",
+      "asset": "frames/cmt_locket.png",
+      "emoji": "💬",
+      "color": "#BBDEFB"
+    },
+    {
+      "id": "frame_ba_khi",
+      "name": "Ba Khỉ",
+      "category": "frames",
+      "asset": "frames/frame_ba_khi.png",
+      "emoji": "🐵",
+      "color": "#FFE0B2"
+    },
+    {
+      "id": "hom_nay_an_gi",
+      "name": "Hôm Nay Ăn Gì?",
+      "category": "fun",
+      "asset": "frames/hom_nay_an_gi.png",
+      "emoji": "🍚",
+      "color": "#FFCC80"
+    },
+    {
+      "id": "khung_anh_o_kitty_v_sao",
+      "name": "Hello Kitty & Sao",
+      "category": "frames",
+      "asset": "frames/khung_anh_o_kitty_v_sao.png",
+      "emoji": "⭐",
+      "color": "#780C23"
+    },
+    {
+      "id": "khung_doraemon_shinchan_kitty",
+      "name": "Doraemon & Shin-chan",
+      "category": "frames",
+      "asset": "frames/khung_doraemon_shinchan_kitty.png",
+      "emoji": "🔵",
+      "color": "#90CAF9"
+    },
+    {
+      "id": "khung_hello_kitty_h_ng_pastel",
+      "name": "Hello Kitty Hồng Pastel",
+      "category": "frames",
+      "asset": "frames/khung_hello_kitty_h_ng_pastel.png",
+      "emoji": "🎀",
+      "color": "#F8BBD0"
+    },
+    {
+      "id": "khung_hello_kitty_pastel_ng_t_ng_o",
+      "name": "Hello Kitty Ngọt Ngào",
+      "category": "frames",
+      "asset": "frames/khung_hello_kitty_pastel_ng_t_ng_o.png",
+      "emoji": "🍬",
+      "color": "#F48FB1"
+    },
+    {
+      "id": "khung_kh_ng_gian_xanh_pastel",
+      "name": "Không Gian Xanh",
+      "category": "frames",
+      "asset": "frames/khung_kh_ng_gian_xanh_pastel.png",
+      "emoji": "🌿",
+      "color": "#B2DFDB"
+    },
+    {
+      "id": "khung_nh_hoa_pastel_vi_n_xanh_m_nh",
+      "name": "Nhành Hoa Pastel",
+      "category": "frames",
+      "asset": "frames/khung_nh_hoa_pastel_vi_n_xanh_m_nh.png",
+      "emoji": "🌸",
+      "color": "#C8E6C9"
+    },
+    {
+      "id": "khung_nh_n_pastel_vi_n_ren",
+      "name": "Pastel Viền Ren",
+      "category": "frames",
+      "asset": "frames/khung_nh_n_pastel_vi_n_ren.png",
+      "emoji": "🤍",
+      "color": "#E1BEE7"
+    },
+    {
+      "id": "khung_nh_pastel_vi_n_s_h_i_c_u",
+      "name": "Pastel Sỏi Cầu",
+      "category": "frames",
+      "asset": "frames/khung_nh_pastel_vi_n_s_h_i_c_u.png",
+      "emoji": "🪷",
+      "color": "#B3E5FC"
+    },
+    {
+      "id": "khung_nh_shin_chan_vi_n_m_nh",
+      "name": "Shin-chan Viền Mềm",
+      "category": "frames",
+      "asset": "frames/khung_nh_shin_chan_vi_n_m_nh.png",
+      "emoji": "💛",
+      "color": "#FFE082"
+    },
+    {
+      "id": "khung_nh_vu_ng_m_ng_nh_n_b_c",
+      "name": "Vườn Mộng Nhẹ Nhàng",
+      "category": "frames",
+      "asset": "frames/khung_nh_vu_ng_m_ng_nh_n_b_c.png",
+      "emoji": "🌷",
+      "color": "#F8BBD0"
+    },
+    {
+      "id": "khung_vu_ng_ng_i_sao_h_ng_pastel",
+      "name": "Ngôi Sao Hồng",
+      "category": "frames",
+      "asset": "frames/khung_vu_ng_ng_i_sao_h_ng_pastel.png",
+      "emoji": "🌟",
+      "color": "#F48FB1"
+    },
+    {
+      "id": "khung_xanh_v_tay_sao_v_ng",
+      "name": "Xanh Vệt Sao Vàng",
+      "category": "frames",
+      "asset": "frames/khung_xanh_v_tay_sao_v_ng.png",
+      "emoji": "💫",
+      "color": "#FFF59D"
+    },
+    {
+      "id": "pb_cortis_4cut",
+      "name": "Cortis 4 ô",
+      "category": "photobooth",
+      "asset": "frames/pb_cortis_4cut.png",
+      "emoji": "📸",
+      "color": "#F5E6D3"
+    },
+    {
+      "id": "pb_cortis_v1",
+      "name": "pb cortis v1",
+      "category": "photobooth",
+      "asset": "frames/pb_cortis_v1.png",
+      "emoji": "🖼️",
+      "color": "#FFD6E0"
+    },
+    {
+      "id": "pb_cortis_v2",
+      "name": "pb cortis v2",
+      "category": "photobooth",
+      "asset": "frames/pb_cortis_v2.png",
+      "emoji": "🖼️",
+      "color": "#FFD6E0"
+    },
+    {
+      "id": "pb_denim_ripped_2x2",
+      "name": "Denim Ripped",
+      "category": "photobooth",
+      "asset": "frames/pb_denim_ripped_2x2.png",
+      "emoji": "👖",
+      "color": "#90CAF9"
+    },
+    {
+      "id": "pb_ech_xanh",
+      "name": "Ếch Xanh",
+      "category": "photobooth",
+      "asset": "frames/pb_ech_xanh.png",
+      "emoji": "🐸",
+      "color": "#A5D6A7"
+    },
+    {
+      "id": "pb_galaxy",
+      "name": "Galaxy",
+      "category": "photobooth",
+      "asset": "frames/pb_galaxy.png",
+      "emoji": "🌌",
+      "color": "#5C6BC0"
+    },
+    {
+      "id": "pb_holo_4cut",
+      "name": "Holo 4 ô",
+      "category": "photobooth",
+      "asset": "frames/pb_holo_4cut.png",
+      "emoji": "✨",
+      "color": "#C8B6FF"
+    },
+    {
+      "id": "pb_meo_dang_yeu_4cut",
+      "name": "Mèo Đáng Yêu",
+      "category": "photobooth",
+      "asset": "frames/pb_meo_dang_yeu_4cut.png",
+      "emoji": "🐱",
+      "color": "#FFD6E0"
+    },
+    {
+      "id": "pb_photobooth_hello_kitty",
+      "name": "Hello Kitty",
+      "category": "photobooth",
+      "asset": "frames/pb_photobooth_hello_kitty.png",
+      "emoji": "🎀",
+      "color": "#FFC1D9"
+    },
+    {
+      "id": "pb_ripped_paper_4cut",
+      "name": "Giấy Rách",
+      "category": "photobooth",
+      "asset": "frames/pb_ripped_paper_4cut.png",
+      "emoji": "📷",
+      "color": "#E8DCC8"
+    },
+    {
+      "id": "pb_scrapbook_ripped_4cut",
+      "name": "Scrapbook",
+      "category": "photobooth",
+      "asset": "frames/pb_scrapbook_ripped_4cut.png",
+      "emoji": "📒",
+      "color": "#E5D4BC"
+    },
+    {
+      "id": "pb_shinchan_4cut",
+      "name": "Shin-chan",
+      "category": "photobooth",
+      "asset": "frames/pb_shinchan_4cut.png",
+      "emoji": "🎬",
+      "color": "#FFE082"
+    },
+    {
+      "id": "pb_single_denim_ripped",
+      "name": "Denim (đơn)",
+      "category": "frames",
+      "asset": "frames/pb_single_denim_ripped.png",
+      "emoji": "👖",
+      "color": "#90CAF9"
+    },
+    {
+      "id": "pb_single_film_nostalgia",
+      "name": "Film Nostalgia (đơn)",
+      "category": "frames",
+      "asset": "frames/pb_single_film_nostalgia.png",
+      "emoji": "🎞️",
+      "color": "#D7C4A3"
+    },
+    {
+      "id": "pb_single_y2k_silver_holo",
+      "name": "Y2K Silver (đơn)",
+      "category": "frames",
+      "asset": "frames/pb_single_y2k_silver_holo.png",
+      "emoji": "💿",
+      "color": "#CFD8DC"
+    },
+    {
+      "id": "pb_strawberry",
+      "name": "Dâu Tây",
+      "category": "photobooth",
+      "asset": "frames/pb_strawberry.png",
+      "emoji": "🍓",
+      "color": "#FF9AA2"
+    },
+    {
+      "id": "pb_supperman_4cut",
+      "name": "Supperman",
+      "category": "photobooth",
+      "asset": "frames/pb_supperman_4cut.png",
+      "emoji": "🦸",
+      "color": "#FFCDD2"
+    },
+    {
+      "id": "pb_trung_bac_thao",
+      "name": "Trứng Bắc Thảo",
+      "category": "photobooth",
+      "asset": "frames/pb_trung_bac_thao.png",
+      "emoji": "🥚",
+      "color": "#CFD8DC"
+    },
+    {
+      "id": "pb_vien_hello_kitty",
+      "name": "Viền Hello Kitty",
+      "category": "photobooth",
+      "asset": "frames/pb_vien_hello_kitty.png",
+      "emoji": "🎀",
+      "color": "#FFC1D9"
+    },
+    {
+      "id": "pb_vintage",
+      "name": "Vintage",
+      "category": "photobooth",
+      "asset": "frames/pb_vintage.png",
+      "emoji": "🎞️",
+      "color": "#D7C4A3"
+    },
+    {
+      "id": "photoboot",
+      "name": "Photobooth Classic",
+      "category": "frames",
+      "asset": "frames/photoboot.png",
+      "emoji": "📷",
+      "color": "#D7CCC8"
+    },
+    {
+      "id": "photobooth_4cut",
+      "name": "Photobooth 4 ô",
+      "category": "photobooth",
+      "asset": "frames/photobooth_4cut.png",
+      "emoji": "📸",
+      "color": "#FFD6E0"
+    },
+    {
+      "id": "photobooth_cute",
+      "name": "Photobooth Cute",
+      "category": "photobooth",
+      "asset": "frames/photobooth_cute.png",
+      "emoji": "🥰",
+      "color": "#FFE4EC"
+    },
+    {
+      "id": "sinh_nh_t_hello_kitty_ho_i_c",
+      "name": "Sinh Nhật Hello Kitty",
+      "category": "frames",
+      "asset": "frames/sinh_nh_t_hello_kitty_ho_i_c.png",
+      "emoji": "🎂",
+      "color": "#F8BBD0"
+    },
+    {
+      "id": "sticker_b_nh_lu_n_minh_tu",
+      "name": "Bánh Luân Minh Tú",
+      "category": "frames",
+      "asset": "frames/sticker_b_nh_lu_n_minh_tu.png",
+      "emoji": "🖼️",
+      "color": "#FFE0B2"
+    }
+  ],
+  "groups": [
+    {
+      "id": "group_photobooth",
+      "title": {
+        "en": "Photobooth 📸",
+        "vi": "Photobooth 📸"
+      },
+      "filterIds": [
+        "pb_cortis_4cut",
+        "pb_cortis_v1",
+        "pb_cortis_v2",
+        "pb_denim_ripped_2x2",
+        "pb_ech_xanh",
+        "pb_galaxy",
+        "pb_holo_4cut",
+        "pb_meo_dang_yeu_4cut",
+        "pb_photobooth_hello_kitty",
+        "pb_ripped_paper_4cut",
+        "pb_scrapbook_ripped_4cut",
+        "pb_shinchan_4cut",
+        "pb_strawberry",
+        "pb_supperman_4cut",
+        "pb_trung_bac_thao",
+        "pb_vien_hello_kitty",
+        "pb_vintage",
+        "photobooth_4cut",
+        "photobooth_cute"
+      ]
+    },
+    {
+      "id": "group_frames",
+      "title": {
+        "en": "Khung viền 🖼️",
+        "vi": "Khung viền 🖼️"
+      },
+      "filterIds": [
+        "cmt_locket",
+        "frame_ba_khi",
+        "khung_anh_o_kitty_v_sao",
+        "khung_doraemon_shinchan_kitty",
+        "khung_hello_kitty_h_ng_pastel",
+        "khung_hello_kitty_pastel_ng_t_ng_o",
+        "khung_kh_ng_gian_xanh_pastel",
+        "khung_nh_hoa_pastel_vi_n_xanh_m_nh",
+        "khung_nh_n_pastel_vi_n_ren",
+        "khung_nh_pastel_vi_n_s_h_i_c_u",
+        "khung_nh_shin_chan_vi_n_m_nh",
+        "khung_nh_vu_ng_m_ng_nh_n_b_c",
+        "khung_vu_ng_ng_i_sao_h_ng_pastel",
+        "khung_xanh_v_tay_sao_v_ng",
+        "pb_single_denim_ripped",
+        "pb_single_film_nostalgia",
+        "pb_single_y2k_silver_holo",
+        "photoboot",
+        "sinh_nh_t_hello_kitty_ho_i_c",
+        "sticker_b_nh_lu_n_minh_tu"
+      ]
+    },
+    {
+      "id": "group_fun",
+      "title": {
+        "en": "Vui nhộn 🍚",
+        "vi": "Vui nhộn 🍚"
+      },
+      "filterIds": [
+        "hom_nay_an_gi"
+      ]
+    }
+  ],
+  "picker": [
+    "pb_cortis_4cut",
+    "pb_cortis_v1",
+    "pb_cortis_v2",
+    "pb_denim_ripped_2x2",
+    "pb_ech_xanh",
+    "pb_galaxy",
+    "pb_holo_4cut",
+    "pb_meo_dang_yeu_4cut",
+    "pb_photobooth_hello_kitty",
+    "pb_ripped_paper_4cut",
+    "pb_scrapbook_ripped_4cut",
+    "pb_shinchan_4cut",
+    "pb_strawberry",
+    "pb_supperman_4cut",
+    "pb_trung_bac_thao",
+    "pb_vien_hello_kitty",
+    "pb_vintage",
+    "photobooth_4cut",
+    "photobooth_cute",
+    "cmt_locket",
+    "frame_ba_khi",
+    "khung_anh_o_kitty_v_sao",
+    "khung_doraemon_shinchan_kitty",
+    "khung_hello_kitty_h_ng_pastel",
+    "khung_hello_kitty_pastel_ng_t_ng_o",
+    "khung_kh_ng_gian_xanh_pastel",
+    "khung_nh_hoa_pastel_vi_n_xanh_m_nh",
+    "khung_nh_n_pastel_vi_n_ren",
+    "khung_nh_pastel_vi_n_s_h_i_c_u",
+    "khung_nh_shin_chan_vi_n_m_nh",
+    "khung_nh_vu_ng_m_ng_nh_n_b_c",
+    "khung_vu_ng_ng_i_sao_h_ng_pastel",
+    "khung_xanh_v_tay_sao_v_ng",
+    "pb_single_denim_ripped",
+    "pb_single_film_nostalgia",
+    "pb_single_y2k_silver_holo",
+    "photoboot",
+    "sinh_nh_t_hello_kitty_ho_i_c",
+    "sticker_b_nh_lu_n_minh_tu",
+    "hom_nay_an_gi"
+  ]
+}

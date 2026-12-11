@@ -1,0 +1,15 @@
+# Đồ cũ / bản nháp, không đưa lên git
+_legacy/
+
+# Node
+node_modules/
+npm-debug.log*
+
+# Hệ điều hành / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Bản build tạm (dist vẫn commit vì GitHub raw cần file thật)
+*.zip

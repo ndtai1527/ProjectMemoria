@@ -1,0 +1,10 @@
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+
+dist/*.js linguist-generated=true
+dist/*.conf linguist-generated=true
+dist/*.sgmodule linguist-generated=true

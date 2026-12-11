@@ -1,0 +1,102 @@
+# Xử lý sự cố — LocketGold
+
+## 1. Không có gì thay đổi sau khi cài
+
+| Nguyên nhân | Cách kiểm tra / sửa |
+|---|---|
+| Chưa bật HTTPS Decrypt | Shadowrocket → Settings → bật HTTPS Decrypt |
+| Chưa tin cậy CA | iOS Settings → General → About → Certificate Trust Settings |
+| Chọn sai config | Tab Config → dấu ✓ phải nằm ở LocketGold |
+| Chưa Connect | Home → Connect; icon VPN phải hiện |
+| Global Routing = Direct + rule chặn | Đổi sang **Config** hoặc **Proxy** |
+| App dùng cache | Tắt hẳn Locket, mở lại; đợi 5 giây |
+| Script 404 | Mở URL script bằng trình duyệt; kiểm tra user/repo/nhánh/case |
+
+---
+
+## 2. Video vẫn 15 giây
+
+1. Kiểm tra build đúng: `dist/manifest.json` → `duration`.
+2. Kiểm tra `[Script]` có `LG_RC_Response` và URL script mở được.
+3. Xoá cache 304: config đã có `[Header Rewrite]`; nếu bạn tự sửa, giữ các dòng `header-del if-none-match`.
+4. Thử tắt app, bật máy bay 2 giây rồi bật lại (đổi mạng để RC refresh).
+5. Một số bản Locket giới hạn cứng thấp hơn; build lại:
+   ```bash
+   npm run build -- --duration 40
+   ```
+
+---
+
+## 3. Photobooth báo "Không thể áp dụng bộ lọc"
+
+- Kiểm tra filter đang chọn **không phải** `stk_*`. AI filter không được hỗ trợ.
+- Mở bằng trình duyệt: URL ảnh asset phải trả ảnh, không 404.
+- Kiểm tra `[Script]` có `LG_PB_Request` với pattern `generateFilteredImage`.
+- Kiểm tra `requires-body=true` cho script đó.
+- Nếu vừa đổi host: build lại để asset URL đúng.
+
+## 4. Khung hiện nhưng ảnh trắng / icon vỡ
+
+- Asset 404 → sai base URL hoặc chưa push `assets/`.
+- GitHub raw phân biệt hoa/thường → tên file phải khớp chính xác.
+- Repo private → raw trả 404; đổi sang public hoặc host khác (Pages/Worker).
+- Build kiểm tra asset tồn tại; nếu bạn thêm file mới, chạy `npm run catalog` rồi build.
+
+## 5. Không thấy badge Gold
+
+- Remote Config là tầng chính; RevenueCat chỉ phụ.
+- Nếu `verification = .failed` trong log: bình thường, Locket hiện không chặn.
+- Thử build `--revenuecat off` để loại trừ.
+- Đảm bảo `api.locketcamera.com` nằm trong MITM.
+
+## 6. App bị treo / request timeout
+
+- Một script trả `$done({})` ở pha response → body rỗng. Bản này đã tránh; nếu bạn sửa engine, đừng làm vậy.
+- Body quá lớn: `LG_Api_Response` giới hạn `max-size=2097152`. Ảnh/video upload không bị đọc.
+- Gzip: engine trả `bodyBytes` nguyên vẹn; nếu bản Shadowrocket không hỗ trợ, tắt `Accept-Encoding` (đã làm ở request).
+
+## 7. 304 Not Modified
+
+- Triệu chứng: config cũ vẫn dùng, flag không đổi.
+- Nguyên nhân: `If-None-Match` / ETag.
+- Config đã xoá ở `[Header Rewrite]` + request script. Nếu bạn dùng `.sgmodule`, kiểm tra module đã bật.
+- Thử Clear cache trong Shadowrocket (Settings → Clear Cache) rồi mở lại app.
+
+## 8. Danh sách filter trống hoặc thiếu nhóm
+
+- `camera_filter_config` do engine sinh; nếu JSON lỗi, app bỏ qua.
+- Chạy `npm run check` để validate.
+- Kiểm tra `filters.json` có `groups` và `picker`.
+- Nếu bạn tự sửa `filters.json`, chạy lại build (không sửa tay `dist/`).
+
+## 9. Lỗi chứng chỉ / SSL
+
+- Cài lại profile CA và bật trust.
+- Tắt các app VPN khác đang chiếm VPN slot.
+- Đảm bảo giờ hệ thống đúng (chứng chỉ có hạn).
+
+## 10. Muốn quay lại như cũ
+
+1. Config → chọn config cũ / Default.
+2. Xoá module LocketGold.
+3. Tắt HTTPS Decrypt nếu không cần.
+4. Xoá profile CA (tuỳ chọn).
+5. Xoá app Locket và cài lại nếu app đã cache config quá lâu.
+
+---
+
+## Gỡ lỗi nâng cao
+
+Engine ghi chẩn đoán vào `$persistentStore` key `LocketGold.diag` (JSON):
+
+```
+{ version, lastAt, events, phase, reason, rcKeys, filters, widget, ... }
+```
+
+Không có UI xem trực tiếp. Có thể tạo một script cron tạm thời để đọc và `$notify`, hoặc thêm tạm vào cuối engine:
+
+```js
+$notify('LocketGold', 'diag', $persistentStore.read('LocketGold.diag') || 'empty');
+```
+
+Nhớ bỏ đoạn debug sau khi xong (không commit).

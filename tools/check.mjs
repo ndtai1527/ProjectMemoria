@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+/**
+ * Kiểm tra nhanh bản build trước khi đưa lên GitHub.
+ *   node tools/check.mjs
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const errors = [];
+const warn = [];
+
+const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
+
+for (const f of ['dist/LocketGold.js', 'dist/LocketGold.conf', 'dist/LocketGold.sgmodule', 'dist/manifest.json']) {
+  if (!fs.existsSync(path.join(ROOT, f))) errors.push('Thiếu ' + f);
+}
+if (errors.length) {
+  console.error('✖ ' + errors.join('\n✖ '));
+  process.exit(1);
+}
+
+const js = read('dist/LocketGold.js');
+const jsCode = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+const conf = read('dist/LocketGold.conf');
+const mod = read('dist/LocketGold.sgmodule');
+const manifest = JSON.parse(read('dist/manifest.json'));
+
+/* JS runtime */
+if (/TextDecoder|TextEncoder/.test(jsCode)) errors.push('Engine dùng TextDecoder/TextEncoder — JSCore không có.');
+if (/\$persistentStore\.write\([^,]+,\s*[^)]+\)/.test(jsCode) && /\$persistentStore\.write\(\s*[A-Za-z_$][\w$]*\s*,/.test(jsCode)) {
+  warn.push('Kiểm tra lại thứ tự $persistentStore.write(value, key).');
+}
+if (/mhiep20077\.workers\.dev|Xwuan19\/Xwuan-Tweaks\/main\/assets/.test(jsCode)) {
+  errors.push('Engine còn URL asset cũ/đã chết.');
+}
+
+/* .conf */
+if (conf.startsWith('#!')) errors.push('.conf không được bắt đầu bằng #!name.');
+for (const sec of ['[General]', '[Rule]', '[Header Rewrite]', '[Script]', '[MITM]']) {
+  if (!conf.includes(sec)) errors.push('.conf thiếu ' + sec);
+}
+if (!/FINAL,(DIRECT|PROXY)/.test(conf)) warn.push('.conf không có FINAL rule.');
+
+/* Script entries */
+const lines = (text) => text.split(/\r?\n/).filter((l) => /^\S+\s*=\s*type=/.test(l));
+const scripts = lines(conf);
+const names = new Set();
+for (const line of scripts) {
+  const name = line.split('=')[0].trim();
+  if (names.has(name)) errors.push('Trùng tên script: ' + name);
+  names.add(name);
+  const pattern = /pattern=([^,]+)/.exec(line);
+  if (!pattern) { errors.push('Script thiếu pattern: ' + name); continue; }
+  try { new RegExp(pattern[1]); } catch (e) { errors.push('Regex lỗi ở ' + name + ': ' + e.message); }
+  const sp = /script-path=(https:\/\/[^,]+)/.exec(line);
+  if (!sp) errors.push('Script không dùng HTTPS: ' + name);
+  if (!line.includes('requires-body') && line.includes('http-response')) warn.push(name + ' thiếu requires-body.');
+}
+if (!scripts.length) errors.push('.conf không có script nào.');
+if (!scripts.every((l) => l.includes(manifest.scriptUrl.split('?')[0]))) {
+  errors.push('script-path không khớp manifest.');
+}
+
+/* MITM */
+const mitm = /\[MITM\][\s\S]*?hostname\s*=\s*(.+)/.exec(conf);
+if (!mitm) errors.push('.conf thiếu hostname MITM.');
+else {
+  for (const h of ['api.revenuecat.com', 'firebaseremoteconfig.googleapis.com', 'api.locketcamera.com', 'cloudfunctions.net']) {
+    if (!mitm[1].includes(h)) errors.push('MITM thiếu ' + h);
+  }
+}
+
+/* Module */
+if (!mod.startsWith('#!name=')) errors.push('.sgmodule thiếu #!name.');
+if (!mod.includes('%APPEND%')) errors.push('.sgmodule nên dùng %APPEND% cho MITM.');
+
+/* Assets */
+for (const f of JSON.parse(read('src/data/filters.json')).filters) {
+  if (!fs.existsSync(path.join(ROOT, 'assets', f.asset))) errors.push('Thiếu asset: ' + f.asset);
+}
+
+if (warn.length) console.warn('⚠ ' + [...new Set(warn)].join('\n⚠ '));
+if (errors.length) {
+  console.error('✖ ' + errors.join('\n✖ '));
+  process.exit(1);
+}
+console.log('✔ Check OK — ' + scripts.length + ' script, ' + manifest.filters + ' filter, build ' + manifest.build);

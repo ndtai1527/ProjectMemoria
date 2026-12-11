@@ -1,0 +1,16 @@
+{
+  "name": "locketgold-shadowrocket",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Locket Gold cho Shadowrocket: video dài, Photobooth, khung viền, caption VI, widget. Chỉ dùng cá nhân.",
+  "scripts": {
+    "catalog": "node tools/gen-catalog.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node tools/build.mjs --quiet && node --test test/",
+    "check": "node tools/check.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "build": "mxihr8e2",
+  "hash": "4ab303d744",
+  "duration": 60,
+  "widget": "royal_gold",
+  "revenueCat": true,
+  "base": "https://raw.githubusercontent.com/ductai/locketGold/main",
+  "scriptUrl": "https://raw.githubusercontent.com/ductai/locketGold/main/dist/LocketGold.js?v=4ab303d744",
+  "assetBase": "https://raw.githubusercontent.com/ductai/locketGold/main/assets",
+  "filters": 40,
+  "groups": 3,
+  "captions": 217,
+  "flags": 288,
+  "files": [
+    "LocketGold.js",
+    "LocketGold.conf",
+    "LocketGold.sgmodule"
+  ]
+}

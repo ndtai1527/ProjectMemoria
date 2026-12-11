@@ -1,0 +1,274 @@
+/* =========================================================================
+ * Entry — một file JS phục vụ tất cả hook.
+ *
+ * Shadowrocket gọi cùng một script cho nhiều pattern; script tự nhận biết
+ * đang ở pha request hay response và đang gặp host nào.
+ *
+ * Quy ước an toàn:
+ *   - Response: KHÔNG BAO GIỜ kết thúc bằng $done({}) — đó là body rỗng.
+ *     Luôn trả lại body gốc nếu không sửa được.
+ *   - Request: $done({}) = đi tiếp không đổi; $done({status,headers,body})
+ *     = mock luôn response (dùng cho photobooth + changeProfileInfo).
+ * ========================================================================= */
+
+var LG_CATALOG_INDEX = null;
+
+function lgCatalogIds() {
+    if (LG_CATALOG_INDEX) return LG_CATALOG_INDEX;
+    var idx = {};
+    var list = (LG_DATA.filters && LG_DATA.filters.filters) || [];
+    for (var i = 0; i < list.length; i++) idx[list[i].id] = true;
+    LG_CATALOG_INDEX = idx;
+    return idx;
+}
+
+function lgCatalogCount() {
+    var n = 0;
+    var idx = lgCatalogIds();
+    for (var id in idx) {
+        if (Object.prototype.hasOwnProperty.call(idx, id)) n++;
+    }
+    return n;
+}
+
+function lgRequestUrl() {
+    try {
+        if (typeof $request !== 'undefined' && $request && $request.url) return String($request.url);
+        if (typeof $response !== 'undefined' && $response && $response.url) return String($response.url);
+    } catch (e) {}
+    return '';
+}
+
+function lgBytesToArrayBuffer(bytes) {
+    var buf = new ArrayBuffer(bytes.length);
+    var view = new Uint8Array(buf);
+    for (var i = 0; i < bytes.length; i++) view[i] = bytes[i];
+    return buf;
+}
+
+function lgStatus() {
+    try {
+        return $response.status || $response.statusCode || 200;
+    } catch (e) { return 200; }
+}
+
+/** Trả body gốc nguyên vẹn (string / byte / gzip / rỗng). */
+function lgPassBody(body) {
+    if (!body) return lgDone({});
+    if (body.kind === 'gzip') return lgDone({ bodyBytes: lgBytesToArrayBuffer(body.bytes) });
+    if (body.kind === 'bytes') return lgDone({ bodyBytes: lgBytesToArrayBuffer(body.bytes) });
+    return lgDone({ body: body.text });
+}
+
+/** Header response sạch: bỏ encoding/length vì body đã bị sửa. */
+function lgPatchedHeaders(extra) {
+    var headers = lgCopyHeaders($response.headers);
+    lgDropHeaders(headers, [
+        'Content-Encoding', 'content-encoding',
+        'Content-Length', 'content-length',
+        'Transfer-Encoding', 'transfer-encoding'
+    ]);
+    headers['Content-Type'] = 'application/json; charset=utf-8';
+    if (extra) {
+        for (var k in extra) {
+            if (Object.prototype.hasOwnProperty.call(extra, k)) headers[k] = extra[k];
+        }
+    }
+    return headers;
+}
+
+function lgIsRemoteConfig(url) {
+    return url.indexOf('firebaseremoteconfig') >= 0;
+}
+
+function lgIsRevenueCat(url) {
+    return url.indexOf('revenuecat.com') >= 0;
+}
+
+function lgIsLocketApi(url) {
+    return url.indexOf('api.locketcamera.com') >= 0;
+}
+
+function lgIsGenerateFilter(url) {
+    return url.indexOf('generateFilteredImage') >= 0;
+}
+
+/* ------------------------------- RESPONSE ------------------------------- */
+
+function lgHandleRemoteConfig(body) {
+    if (body.kind !== 'string' && body.kind !== 'bytes') {
+        lgWriteDiag({ phase: 'rc', reason: body.kind });
+        return lgPassBody(body);
+    }
+
+    var obj = lgJson(body.text);
+    if (!obj) {
+        lgWriteDiag({ phase: 'rc', reason: 'parse_fail' });
+        return lgPassBody(body);
+    }
+
+    var patched = lgPatchRemoteConfig(obj);
+    if (!patched) {
+        lgWriteDiag({ phase: 'rc', reason: 'no_entries' });
+        return lgPassBody(body);
+    }
+
+    var keyCount = 0;
+    for (var k in patched.entries) {
+        if (Object.prototype.hasOwnProperty.call(patched.entries, k)) keyCount++;
+    }
+    lgWriteDiag({
+        phase: 'rc',
+        reason: 'patched',
+        rcKeys: keyCount,
+        filters: lgCatalogCount(),
+        widget: LG_OPTIONS.widgetFrame || 'default'
+    });
+    return lgDone({ status: lgStatus(), headers: lgPatchedHeaders(), body: JSON.stringify(patched) });
+}
+
+function lgHandleRevenueCat(url, body) {
+    if (body.kind !== 'string' && body.kind !== 'bytes') {
+        lgWriteDiag({ phase: 'rev', reason: body.kind });
+        return lgPassBody(body);
+    }
+
+    if (!lgRevIsSubscriberUrl(url) && url.indexOf('product_entitlement_mapping') < 0) {
+        return lgPassBody(body);
+    }
+
+    var obj = lgJson(body.text);
+    if (!obj) return lgPassBody(body);
+
+    var changed = lgPatchRevenueCat(obj);
+    if (!changed) return lgPassBody(body);
+
+    lgWriteDiag({ phase: 'rev', reason: 'patched' });
+    return lgDone({ status: lgStatus(), headers: lgPatchedHeaders(), body: JSON.stringify(obj) });
+}
+
+function lgHandleLocketApi(body) {
+    if (body.kind !== 'string' && body.kind !== 'bytes') {
+        return lgPassBody(body);
+    }
+
+    var text = body.text;
+    var trimmed = text.replace(/^\s+/, '');
+    if (trimmed.charAt(0) === '<') return lgPassBody(body);
+
+    var obj = lgJson(text);
+    if (!obj) return lgPassBody(body);
+
+    lgPatchLocketApi(obj);
+
+    lgWriteDiag({ phase: 'api', reason: 'patched' });
+    return lgDone({ status: lgStatus(), headers: lgPatchedHeaders(), body: JSON.stringify(obj) });
+}
+
+/** Fallback: nếu request-mock không chạy, dọn response lỗi thành 200 + ảnh gốc. */
+function lgHandleGenerateFilterResponse(body) {
+    if (body.kind !== 'string' && body.kind !== 'bytes') return lgPassBody(body);
+
+    var obj = lgJson(body.text);
+    if (!obj) return lgPassBody(body);
+
+    var fallback = '';
+    try {
+        if (typeof $request !== 'undefined' && $request && $request.body) {
+            fallback = lgExtractPhotoUrl($request.body);
+        }
+    } catch (e) {}
+
+    lgCleanFilterResponse(obj, fallback);
+
+    return lgDone({
+        status: 200,
+        headers: lgPatchedHeaders({ 'Access-Control-Allow-Origin': '*' }),
+        body: JSON.stringify(obj)
+    });
+}
+
+/* ------------------------------- REQUEST ------------------------------- */
+
+/**
+ * Photobooth / khung viền: trả 200 + outputUrl = ảnh gốc.
+ * Chỉ chặn filter nằm trong catalog (hoặc tiền tố khung/photobooth) và
+ * KHÔNG chặn filter AI (stk_*) — AI cần backend thật.
+ */
+function lgHandleGenerateFilterRequest() {
+    var rawBody = '';
+    try {
+        if (typeof $request !== 'undefined' && $request && $request.body) rawBody = $request.body;
+    } catch (e) {}
+
+    var photoUrl = lgExtractPhotoUrl(rawBody);
+    var filterId = lgExtractFilterId(rawBody);
+    var mockable = lgIsMockableFilter(filterId, lgCatalogIds());
+
+    if (!mockable && filterId && /^stk_/i.test(filterId)) {
+        lgWriteDiag({ phase: 'filter', reason: 'ai_passthrough', filter: filterId });
+        return lgDone({ headers: lgCleanRequestHeaders($request.headers, false) });
+    }
+
+    if (photoUrl && (mockable || !filterId)) {
+        lgWriteDiag({ phase: 'filter', reason: 'mock', filter: filterId || 'unknown' });
+        return lgDone(lgMockFilterResponse(photoUrl));
+    }
+
+    lgWriteDiag({ phase: 'filter', reason: 'no_photo_url', filter: filterId || 'unknown' });
+    return lgDone({ headers: lgCleanRequestHeaders($request.headers, false) });
+}
+
+function lgHandleStripRequest(url) {
+    var alsoEncoding = lgIsRemoteConfig(url) || lgIsRevenueCat(url) || lgIsLocketApi(url);
+    var headers = lgCleanRequestHeaders($request.headers, alsoEncoding);
+    lgWriteDiag({ phase: 'request', reason: 'stripped' });
+    return lgDone({ headers: headers });
+}
+
+/* -------------------------------- MAIN -------------------------------- */
+
+function lgMain() {
+    var url = lgRequestUrl();
+    var isResponse = typeof $response !== 'undefined' && $response;
+
+    if (isResponse) {
+        var body = lgReadBody($response);
+
+        if (lgIsRemoteConfig(url)) return lgHandleRemoteConfig(body);
+        if (lgIsRevenueCat(url)) return lgHandleRevenueCat(url, body);
+        if (lgIsGenerateFilter(url)) return lgHandleGenerateFilterResponse(body);
+        if (lgIsLocketApi(url)) return lgHandleLocketApi(body);
+
+        return lgPassBody(body);
+    }
+
+    if (lgIsGenerateFilter(url)) return lgHandleGenerateFilterRequest();
+
+    if (url.indexOf('changeProfileInfo') >= 0) {
+        lgWriteDiag({ phase: 'profile', reason: 'mock' });
+        return lgDone(lgChangeProfileMock());
+    }
+
+    if (lgIsRemoteConfig(url) || lgIsRevenueCat(url) || lgIsLocketApi(url)) {
+        return lgHandleStripRequest(url);
+    }
+
+    return lgDone({});
+}
+
+try {
+    lgMain();
+} catch (e) {
+    /* Không bao giờ để request treo: luôn trả về một payload hợp lệ. */
+    lgWriteDiag({ phase: 'exception', reason: String((e && e.message) || e) });
+    try {
+        if (typeof $response !== 'undefined' && $response) {
+            lgPassBody(lgReadBody($response));
+        } else {
+            lgDone({});
+        }
+    } catch (e2) {
+        lgDone({});
+    }
+}

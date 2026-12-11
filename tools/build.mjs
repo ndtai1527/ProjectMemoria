@@ -1,0 +1,334 @@
+#!/usr/bin/env node
+/**
+ * Build LocketGold cho Shadowrocket.
+ *
+ *   node tools/build.mjs --base https://raw.githubusercontent.com/ductai/locketGold/main
+ *
+ * Tùy chọn:
+ *   --base <url>       Gốc HTTPS chứa repo (mặc định: GitHub raw của ductai/locketGold@main)
+ *   --duration <giây>  Độ dài video Gold (mặc định 60, kẹp 5..600)
+ *   --widget <id>      royal_gold | kitty_shin | lowg | citopia | daily | random
+ *   --revenuecat off   Bỏ hook RevenueCat (chỉ dùng Remote Config)
+ *   --out <dir>        Thư mục xuất (mặc định dist)
+ *   --quiet            Ít log
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+function parseArgs(argv) {
+  const out = { base: 'https://raw.githubusercontent.com/ductai/locketGold/main' };
+  for (let i = 0; i < argv.length; i++) {
+    const a = argv[i];
+    if (a === '--base') out.base = argv[++i];
+    else if (a === '--duration') out.duration = Number(argv[++i]);
+    else if (a === '--widget') out.widget = argv[++i];
+    else if (a === '--revenuecat') out.revenuecat = argv[++i];
+    else if (a === '--out') out.out = argv[++i];
+    else if (a === '--quiet') out.quiet = true;
+    else if (a === '--help' || a === '-h') out.help = true;
+    else throw new Error('Tham số lạ: ' + a);
+  }
+  return out;
+}
+
+const args = parseArgs(process.argv.slice(2));
+if (args.help) {
+  console.log(fs.readFileSync(fileURLToPath(import.meta.url), 'utf8').split('*/')[0]);
+  process.exit(0);
+}
+
+const log = (...a) => { if (!args.quiet) console.log(...a); };
+const fail = (msg) => { console.error('✖ ' + msg); process.exit(1); };
+
+/* ----------------------------- cấu hình ----------------------------- */
+
+const base = String(args.base || '').replace(/\/+$/, '');
+if (!/^https:\/\//.test(base)) fail('--base phải là URL https:// (Shadowrocket không tải được file local).');
+
+const duration = Math.min(600, Math.max(5, Math.round(Number(args.duration || 60))));
+const revenueCat = String(args.revenuecat || 'on').toLowerCase() !== 'off';
+const outDir = path.resolve(ROOT, args.out || 'dist');
+
+/* ------------------------------- data ------------------------------- */
+
+function readJson(rel) {
+  const p = path.join(ROOT, rel);
+  if (!fs.existsSync(p)) fail('Thiếu file: ' + rel);
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch (e) {
+    fail('JSON lỗi ở ' + rel + ': ' + e.message);
+  }
+}
+
+const filters = readJson('src/data/filters.json');
+const flags = readJson('src/data/flags.json');
+const captions = readJson('src/data/captions.json');
+const widget = readJson('src/data/widget.json');
+
+/* Mọi asset phải tồn tại thật — tránh filter hiện icon vỡ. */
+const missing = [];
+for (const f of filters.filters || []) {
+  if (!f.asset) missing.push(f.id + ' (thiếu asset)');
+  else if (!fs.existsSync(path.join(ROOT, 'assets', f.asset))) missing.push(f.id + ' -> assets/' + f.asset);
+}
+const widgetAssets = [
+  ...Object.values(widget.frames || {}),
+  ...Object.values(widget.daily || {}),
+  ...(widget.popup && widget.popup.asset ? [{ asset: widget.popup.asset }] : [])
+];
+for (const w of widgetAssets) {
+  if (w.asset && !fs.existsSync(path.join(ROOT, 'assets', w.asset))) missing.push('widget -> assets/' + w.asset);
+}
+if (missing.length) {
+  fail('Asset không tồn tại:\n  - ' + missing.join('\n  - ') + '\nChạy: node tools/gen-catalog.mjs');
+}
+
+/* Thay {{DUR}} đệ quy, chỉ trong string. */
+function withDuration(node) {
+  if (typeof node === 'string') return node.replace(/\{\{DUR\}\}/g, String(duration));
+  if (Array.isArray(node)) return node.map(withDuration);
+  if (node && typeof node === 'object') {
+    const out = {};
+    for (const k of Object.keys(node)) out[k] = withDuration(node[k]);
+    return out;
+  }
+  return node;
+}
+
+const widgetIds = Object.keys(widget.frames || {});
+const widgetChoice = args.widget || widget.default || 'royal_gold';
+const validWidgets = new Set([...widgetIds, 'daily', 'random']);
+if (!validWidgets.has(widgetChoice)) {
+  fail('--widget không hợp lệ. Chọn: ' + [...validWidgets].join(', '));
+}
+
+const data = {
+  filters,
+  flags: withDuration(flags),
+  captions,
+  widget
+};
+
+/* ------------------------------ engine ------------------------------ */
+
+const engineDir = path.join(ROOT, 'src/engine');
+const engineFiles = fs
+  .readdirSync(engineDir)
+  .filter((f) => /^\d+-.*\.js$/.test(f))
+  .sort();
+
+if (engineFiles.length < 7) fail('Thiếu file engine (cần 01..07): ' + engineFiles.join(', '));
+
+let engine = engineFiles
+  .map((f) => fs.readFileSync(path.join(engineDir, f), 'utf8').replace(/\s+$/, '') + '\n')
+  .join('\n');
+
+const buildId = Date.now().toString(36);
+const options = {
+  version: buildId,
+  assetBase: base + '/assets',
+  duration,
+  widgetFrame: widgetChoice,
+  revenueCat: revenueCat ? 'on' : 'off',
+  includeAiFilters: false
+};
+
+if (!engine.includes('/*@@OPTIONS@@*/')) fail('02-data.js thiếu marker /*@@OPTIONS@@*/');
+if (!engine.includes('/*@@DATA@@*/')) fail('02-data.js thiếu marker /*@@DATA@@*/');
+
+engine = engine
+  .replace('/*@@OPTIONS@@*/', JSON.stringify(options, null, 4))
+  .replace('/*@@DATA@@*/', JSON.stringify(data));
+
+const banner = `/*!
+ * LocketGold for Shadowrocket — build ${buildId}
+ * Video ${duration}s · ${filters.filters.length} filter · widget ${widgetChoice} · RevenueCat ${revenueCat ? 'on' : 'off'}
+ * Nguồn tham khảo: Xwuan-Tweaks, dinhtuan07/Hakaiz, phung232010-cloud/locket-vip.
+ * Chỉ dùng cá nhân. Không bán, không phân phối lại.
+ */`;
+
+const js = banner + '\n' + engine;
+const hash = crypto.createHash('sha256').update(js).digest('hex').slice(0, 10);
+const scriptUrl = `${base}/dist/LocketGold.js?v=${hash}`;
+
+fs.mkdirSync(outDir, { recursive: true });
+fs.writeFileSync(path.join(outDir, 'LocketGold.js'), js);
+
+/* ------------------------------- .conf ------------------------------ */
+
+const RULE_LINES = [
+  '# Chặn QUIC/UDP để Locket dùng TCP/HTTP (MITM mới bắt được)',
+  'AND,((DOMAIN,firebaseremoteconfig.googleapis.com),(PROTOCOL,UDP)),REJECT',
+  'AND,((DOMAIN,api.revenuecat.com),(PROTOCOL,UDP)),REJECT',
+  'AND,((DOMAIN,api.locketcamera.com),(PROTOCOL,UDP)),REJECT',
+  'AND,((DOMAIN-SUFFIX,locketcamera.com),(PROTOCOL,UDP)),REJECT',
+  '',
+  '# Tắt telemetry của Locket',
+  'DOMAIN-SUFFIX,sentry.io,REJECT',
+  '',
+  '# Mặc định đi thẳng: MITM vẫn hoạt động, không phá internet của bạn.',
+  '# Nếu cần toàn bộ traffic qua node, đổi thành: FINAL,PROXY',
+  'FINAL,DIRECT'
+];
+
+const HEADER_LINES = [
+  '# Xóa cache/ETag để không bị 304 Not Modified (304 = app dùng config cũ)',
+  ...['api.revenuecat.com', 'firebaseremoteconfig.googleapis.com', 'api.locketcamera.com']
+    .flatMap((host) => {
+      const esc = host.replace(/\./g, '\\.');
+      const pattern = host === 'api.revenuecat.com'
+        ? `^https?:\\/\\/${esc}\\/.+\\/(receipts|subscribers)`
+        : `^https?:\\/\\/${esc}\\/.+`;
+      return [
+        `${pattern} header-del if-none-match`,
+        `${pattern} header-del If-None-Match`,
+        `${pattern} header-del if-modified-since`,
+        `${pattern} header-del If-Modified-Since`,
+        `${pattern} header-del x-revenuecat-etag`,
+        `${pattern} header-del X-RevenueCat-ETag`,
+        `${pattern} header-del x-goog-if-none-match`
+      ];
+    })
+];
+
+const PB_PATTERN = String.raw`^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/generateFilteredImage`;
+const RC_PATTERN = String.raw`^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+`;
+const REV_PATTERN = String.raw`^https?:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$)`;
+const REV_REQ_PATTERN = String.raw`^https?:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers|product_entitlement_mapping)`;
+const API_PATTERN = String.raw`^https?:\/\/api\.locketcamera\.com\/.+`;
+const PROFILE_PATTERN = String.raw`^https?:\/\/api\.locketcamera\.com\/.*changeProfileInfo.*`;
+
+const scriptLines = [
+  '# --- Firebase Remote Config: Gold, video, filter, caption, widget, chặn QC ---',
+  `LG_RC_Request = type=http-request, pattern=${RC_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
+  `LG_RC_Response = type=http-response, pattern=${RC_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
+  '',
+  '# --- RevenueCat: chèn Gold vào subscriber ---'
+];
+if (revenueCat) {
+  scriptLines.push(
+    `LG_RevCat_Request = type=http-request, pattern=${REV_REQ_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
+    `LG_RevCat_Response = type=http-response, pattern=${REV_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`
+  );
+} else {
+  scriptLines.push('# (đã tắt bằng --revenuecat off)');
+}
+scriptLines.push(
+  '',
+  '# --- api.locketcamera.com: huy hiệu Gold, bỏ blur/khoá, mock changeProfileInfo ---',
+  `LG_Api_Response = type=http-response, pattern=${API_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=2097152, timeout=60`,
+  `LG_Profile_Request = type=http-request, pattern=${PROFILE_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
+  '',
+  '# --- generateFilteredImage: Photobooth/khung không cần AI — trả ảnh gốc ---',
+  `LG_PB_Request = type=http-request, pattern=${PB_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`
+);
+
+const MITM_HOSTS = [
+  'api.revenuecat.com',
+  'firebaseremoteconfig.googleapis.com',
+  'api.locketcamera.com',
+  '*.locketcamera.com',
+  'us-central1-locket-4252a.cloudfunctions.net'
+];
+
+const conf = `# ============================================================
+#  LocketGold — Shadowrocket config
+#  Build ${buildId} · video ${duration}s · ${filters.filters.length} filter
+#
+#  CÁCH DÙNG
+#   1. Host repo này trên HTTPS (GitHub raw / Pages / Worker).
+#   2. Shadowrocket → Config → + → dán URL file .conf → Download.
+#   3. Chọn config → Connect. Bật HTTPS Decrypt + cài & tin cậy CA.
+#   4. Global Routing = Config (hoặc Proxy nếu bạn muốn).
+#
+#  LƯU Ý: file .conf THAY THẾ config hiện tại. Nó không chứa node proxy,
+#  nên node/subscription của bạn vẫn giữ nguyên trong app.
+#  Cần toàn bộ traffic qua proxy? Đổi dòng cuối [Rule] thành FINAL,PROXY.
+# ============================================================
+
+[General]
+bypass-system = true
+skip-proxy = 127.0.0.1, 192.168.0.0/16, 10.0.0.0/8, 172.16.0.0/12, 100.64.0.0/10, 17.0.0.0/8, localhost, *.local, *.lan, captive.apple.com
+tun-excluded-routes = 10.0.0.0/8, 100.64.0.0/10, 127.0.0.0/8, 169.254.0.0/16, 172.16.0.0/12, 192.168.0.0/16, 224.0.0.0/4, 255.255.255.255/32
+dns-server = system
+fallback-dns-server = 1.1.1.1, 8.8.8.8
+ipv6 = false
+prefer-ipv6 = false
+icmp-auto-reply = true
+private-ip-answer = true
+
+[Host]
+firebaseremoteconfigrealtime.googleapis.com = 0.0.0.0
+
+[Rule]
+${RULE_LINES.join('\n')}
+
+[Header Rewrite]
+${HEADER_LINES.join('\n')}
+
+[Script]
+${scriptLines.join('\n')}
+
+[MITM]
+hostname = ${MITM_HOSTS.join(', ')}
+`;
+
+fs.writeFileSync(path.join(outDir, 'LocketGold.conf'), conf);
+
+/* ----------------------------- .sgmodule ---------------------------- */
+
+const module = `#!name=LocketGold
+#!desc=Locket Gold: video ${duration}s, Photobooth, khung viền, caption VI, widget, chặn QC. Chỉ dùng cá nhân.
+#!category=LocketGold
+
+[Rule]
+${RULE_LINES.filter((l) => !/^FINAL,/.test(l)).join('\n')}
+
+[Header Rewrite]
+${HEADER_LINES.join('\n')}
+
+[Script]
+${scriptLines.join('\n')}
+
+[MITM]
+hostname = %APPEND% ${MITM_HOSTS.join(', ')}
+`;
+
+fs.writeFileSync(path.join(outDir, 'LocketGold.sgmodule'), module);
+
+/* ------------------------------ manifest ---------------------------- */
+
+const manifest = {
+  build: buildId,
+  hash,
+  duration,
+  widget: widgetChoice,
+  revenueCat,
+  base,
+  scriptUrl,
+  assetBase: options.assetBase,
+  filters: filters.filters.length,
+  groups: filters.groups.length,
+  captions: captions.reduce((n, s) => n + (s.items ? s.items.length : 0), 0),
+  flags: Object.keys(data.flags).length,
+  files: ['LocketGold.js', 'LocketGold.conf', 'LocketGold.sgmodule']
+};
+fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
+
+log('✔ dist/LocketGold.js        ' + (js.length / 1024).toFixed(1) + ' KB');
+log('✔ dist/LocketGold.conf');
+log('✔ dist/LocketGold.sgmodule');
+log('');
+log('  base       : ' + base);
+log('  script     : ' + scriptUrl);
+log('  assets     : ' + options.assetBase);
+log('  video      : ' + duration + 's');
+log('  filters    : ' + filters.filters.length + ' (' + filters.groups.length + ' nhóm)');
+log('  captions   : ' + manifest.captions);
+log('  widget     : ' + widgetChoice);
+log('  revenuecat : ' + (revenueCat ? 'on' : 'off'));
