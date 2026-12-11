@@ -1,6 +1,6 @@
 # CHECKPOINT — ProjectMemoria (Shadowrocket)
 
-> Cập nhật: 2026-12-11 · Trạng thái: **đã đổi Remote Config sang schema đầy đủ (camelCase + `remoteFilters`) và thêm Worker ghép khung; chờ test máy thật + deploy Worker.**
+> Cập nhật: 2026-12-11 · Trạng thái: **schema filter đầy đủ (camelCase + `remoteFilters` + `celebrity_filter_config`) và Worker ghép khung đã deploy; build `mxiph6mu` đã bật Worker (`worker on`). Chờ test trên máy thật.**
 > Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main` (repo: https://github.com/ndtai1527/ProjectMemoria).
 
 ---
@@ -65,7 +65,7 @@ _legacy/           đồ cũ, đã .gitignore
 
 - [x] **Push GitHub public** `ndtai1527/ProjectMemoria` nhánh `main` — đã kiểm tra URL raw trả 200, JS remote khớp hash local.
 - [ ] **Test trên iPhone thật**: bảng chọn khung mới, video 60s, caption, badge, widget.
-- [ ] **Deploy Worker** Cloudflare (cần tài khoản + Workers Paid) rồi build kèm `--worker <url>`; xem `docs/WORKER.vi.md`.
+- [x] **Deploy Worker** Cloudflare — `https://projectmemoria-frame.ductai1527.workers.dev` (đã test `/health` 200, `/burn` trả JPEG), build `mxiph6mu` bật `worker on`. Xem `docs/WORKER.vi.md`.
 - [ ] Photobooth 4-cut đủ 4 tấm: Worker hiện chỉ vẽ 1 khung lên 1 ảnh.
 - [ ] Nếu Locket đổi API: cập nhật `05`/`06`/`07` và chạy lại test.
 - [ ] (Tuỳ chọn) Bật AI filter theo `docs/AI.vi.md`.

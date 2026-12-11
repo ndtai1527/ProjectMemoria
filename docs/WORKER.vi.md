@@ -3,6 +3,9 @@
 > Dùng cho bộ khung PNG tự chọn (Hello Kitty, Shin-chan, photobooth 4 ô…).
 > **Không AI**, không gửi ảnh đi đâu ngoài Worker của bạn (ảnh chỉ nằm trong RAM).
 
+**Đang dùng:** `https://projectmemoria-frame.ductai1527.workers.dev` (đã deploy,
+`PM_KEY` đã đặt; build `dist` hiện tại đã bật Worker).
+
 ## Vì sao cần Worker
 
 App Locket bản App Store **không tự vẽ** lớp PNG tải từ URL ngoài:
@@ -33,8 +36,8 @@ Nếu Worker lỗi/timeout, module tự trả ảnh gốc để app **không bá
 
 ## Deploy (một lần)
 
-Yêu cầu: Node ≥ 20, tài khoản Cloudflare (Workers Free cũng chạy được, nhưng
-ghép ảnh 1024×1024 tốn CPU — nếu bị `Error 1102` thì nâng Workers Paid $5/tháng).
+Yêu cầu: Node ≥ 20, tài khoản Cloudflare + **Workers Paid ($5/tháng)**. Ghép ảnh
+1024×1024 tốn ~1.2s CPU, Workers Free (10ms) sẽ lỗi `1102`.
 
 ```bash
 cd worker
