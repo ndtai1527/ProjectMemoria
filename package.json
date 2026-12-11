@@ -6,6 +6,7 @@
   "description": "Locket Gold cho Shadowrocket: video dài, Photobooth, khung viền, caption VI, widget. Chỉ dùng cá nhân.",
   "scripts": {
     "catalog": "node tools/gen-catalog.mjs",
+    "quotes": "node tools/gen-quotes.mjs",
     "build": "node tools/build.mjs",
     "test": "node tools/build.mjs --quiet && node --test test/",
     "check": "node tools/check.mjs"

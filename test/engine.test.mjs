@@ -84,6 +84,27 @@ test('Remote Config: patch Gold, giữ entry lạ, không phá key URL', () => {
   assert.equal(payload.headers['content-length'], undefined);
 });
 
+test('overlay_items: caption đủ, id không trùng, có quote', () => {
+  const payload = run({ url: RC_URL, response: { body: JSON.stringify({ state: 'NO_TEMPLATE', entries: {} }) } });
+  const out = json(payload);
+  const sections = JSON.parse(out.entries.overlay_items);
+  const items = sections.flatMap((s) => s.items || []);
+
+  assert.equal(items.length, MANIFEST.captions);
+  assert.equal(new Set(items.map((i) => i.overlay_id)).size, items.length);
+  assert.ok(sections.length >= 9);
+
+  const quotes = items.filter((i) => i.overlay_id.startsWith('caption:quote_'));
+  assert.ok(quotes.length >= 50, 'thiếu quote: ' + quotes.length);
+  for (const q of quotes) {
+    assert.equal(q.source, 'remote');
+    assert.equal(q.caption.type, 'static_content');
+    assert.ok(q.caption.text.length > 0);
+    assert.ok(q.caption.background.colors.length >= 2);
+    assert.ok(q.caption.localized_text.vn.length > 0);
+  }
+});
+
 test('Remote Config: body lỗi/không JSON được trả nguyên vẹn', () => {
   const broken = '<html>upstream error</html>';
   const payload = run({ url: RC_URL, response: { body: broken } });

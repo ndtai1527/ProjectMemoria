@@ -4407,5 +4407,1695 @@
         }
       }
     ]
+  },
+  {
+    "section": "💬 Quote & STT",
+    "items": [
+      {
+        "overlay_id": "caption:quote_01",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F7971E",
+              "#FFD200"
+            ]
+          },
+          "icon": {
+            "data": "☀️",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Yêu đời trước, yêu người sau",
+          "localized_text": {
+            "en": "Yêu đời trước, yêu người sau",
+            "vn": "Yêu đời trước, yêu người sau"
+          },
+          "text_color": "#4A2C00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_02",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#A8E6CF",
+              "#DCEDC1"
+            ]
+          },
+          "icon": {
+            "data": "🐢",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Chậm một chút cũng không sao",
+          "localized_text": {
+            "en": "Chậm một chút cũng không sao",
+            "vn": "Chậm một chút cũng không sao"
+          },
+          "text_color": "#1B4332",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_03",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#A8E6CF",
+              "#DCEDC1"
+            ]
+          },
+          "icon": {
+            "data": "🌱",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Đừng vội, mọi thứ rồi sẽ ổn",
+          "localized_text": {
+            "en": "Đừng vội, mọi thứ rồi sẽ ổn",
+            "vn": "Đừng vội, mọi thứ rồi sẽ ổn"
+          },
+          "text_color": "#1B4332",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_04",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#BF953F",
+              "#FCF6BA"
+            ]
+          },
+          "icon": {
+            "data": "✨",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Hôm nay sống, hôm nay vui",
+          "localized_text": {
+            "en": "Hôm nay sống, hôm nay vui",
+            "vn": "Hôm nay sống, hôm nay vui"
+          },
+          "text_color": "#5B3A00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_05",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#6DD5ED",
+              "#2193B0"
+            ]
+          },
+          "icon": {
+            "data": "🕊️",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Bình yên bắt đầu từ chính mình",
+          "localized_text": {
+            "en": "Bình yên bắt đầu từ chính mình",
+            "vn": "Bình yên bắt đầu từ chính mình"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_06",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFD3A5",
+              "#FD6585"
+            ]
+          },
+          "icon": {
+            "data": "🫶",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Cứ là chính mình thôi",
+          "localized_text": {
+            "en": "Cứ là chính mình thôi",
+            "vn": "Cứ là chính mình thôi"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_07",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#C3B1E1",
+              "#8E7CC3"
+            ]
+          },
+          "icon": {
+            "data": "🌼",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Không ai định nghĩa được bạn",
+          "localized_text": {
+            "en": "Không ai định nghĩa được bạn",
+            "vn": "Không ai định nghĩa được bạn"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_08",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFF6E5",
+              "#FFD9A0"
+            ]
+          },
+          "icon": {
+            "data": "☕",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Nghỉ một chút rồi đi tiếp",
+          "localized_text": {
+            "en": "Nghỉ một chút rồi đi tiếp",
+            "vn": "Nghỉ một chút rồi đi tiếp"
+          },
+          "text_color": "#5B3A1E",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_09",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#134E5E",
+              "#71B280"
+            ]
+          },
+          "icon": {
+            "data": "🍀",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Thành công là biết đủ",
+          "localized_text": {
+            "en": "Thành công là biết đủ",
+            "vn": "Thành công là biết đủ"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_10",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#134E5E",
+              "#71B280"
+            ]
+          },
+          "icon": {
+            "data": "🐌",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Đi chậm mà chắc",
+          "localized_text": {
+            "en": "Đi chậm mà chắc",
+            "vn": "Đi chậm mà chắc"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_11",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#2F80ED",
+              "#56CCF2"
+            ]
+          },
+          "icon": {
+            "data": "🚀",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Nỗ lực hôm nay, tự do ngày mai",
+          "localized_text": {
+            "en": "Nỗ lực hôm nay, tự do ngày mai",
+            "vn": "Nỗ lực hôm nay, tự do ngày mai"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_12",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#232526",
+              "#414345"
+            ]
+          },
+          "icon": {
+            "data": "🌟",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Ước mơ cần người bắt đầu",
+          "localized_text": {
+            "en": "Ước mơ cần người bắt đầu",
+            "vn": "Ước mơ cần người bắt đầu"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_13",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#232526",
+              "#414345"
+            ]
+          },
+          "icon": {
+            "data": "🌙",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Một mình cũng là một cách vui",
+          "localized_text": {
+            "en": "Một mình cũng là một cách vui",
+            "vn": "Một mình cũng là một cách vui"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_14",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#0F2027",
+              "#203A43",
+              "#2C5364"
+            ]
+          },
+          "icon": {
+            "data": "🌌",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Cô đơn nhưng không cô độc",
+          "localized_text": {
+            "en": "Cô đơn nhưng không cô độc",
+            "vn": "Cô đơn nhưng không cô độc"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_15",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#3E2723",
+              "#795548"
+            ]
+          },
+          "icon": {
+            "data": "💤",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Trái tim cần được nghỉ ngơi",
+          "localized_text": {
+            "en": "Trái tim cần được nghỉ ngơi",
+            "vn": "Trái tim cần được nghỉ ngơi"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_16",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#6DD5ED",
+              "#2193B0"
+            ]
+          },
+          "icon": {
+            "data": "🧘",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Hít thở sâu, thả lỏng vai",
+          "localized_text": {
+            "en": "Hít thở sâu, thả lỏng vai",
+            "vn": "Hít thở sâu, thả lỏng vai"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_17",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFD3A5",
+              "#FD6585"
+            ]
+          },
+          "icon": {
+            "data": "🌈",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Mọi chuyện rồi sẽ qua",
+          "localized_text": {
+            "en": "Mọi chuyện rồi sẽ qua",
+            "vn": "Mọi chuyện rồi sẽ qua"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_18",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F8BBD0",
+              "#F48FB1"
+            ]
+          },
+          "icon": {
+            "data": "🥲",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Khóc xong rồi mỉm cười",
+          "localized_text": {
+            "en": "Khóc xong rồi mỉm cười",
+            "vn": "Khóc xong rồi mỉm cười"
+          },
+          "text_color": "#5A1E33",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_19",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#3E2723",
+              "#795548"
+            ]
+          },
+          "icon": {
+            "data": "📖",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Vết thương cũng là một câu chuyện",
+          "localized_text": {
+            "en": "Vết thương cũng là một câu chuyện",
+            "vn": "Vết thương cũng là một câu chuyện"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_20",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#2F80ED",
+              "#56CCF2"
+            ]
+          },
+          "icon": {
+            "data": "🌊",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Mạnh mẽ không phải là không khóc",
+          "localized_text": {
+            "en": "Mạnh mẽ không phải là không khóc",
+            "vn": "Mạnh mẽ không phải là không khóc"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_21",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#BF953F",
+              "#FCF6BA"
+            ]
+          },
+          "icon": {
+            "data": "😌",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Tôi chọn vui vẻ hôm nay",
+          "localized_text": {
+            "en": "Tôi chọn vui vẻ hôm nay",
+            "vn": "Tôi chọn vui vẻ hôm nay"
+          },
+          "text_color": "#5B3A00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_22",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F7971E",
+              "#FFD200"
+            ]
+          },
+          "icon": {
+            "data": "🍋",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Niềm vui nhỏ, hạnh phúc lớn",
+          "localized_text": {
+            "en": "Niềm vui nhỏ, hạnh phúc lớn",
+            "vn": "Niềm vui nhỏ, hạnh phúc lớn"
+          },
+          "text_color": "#4A2C00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_23",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFF6E5",
+              "#FFD9A0"
+            ]
+          },
+          "icon": {
+            "data": "🙏",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Biết ơn điều nhỏ bé",
+          "localized_text": {
+            "en": "Biết ơn điều nhỏ bé",
+            "vn": "Biết ơn điều nhỏ bé"
+          },
+          "text_color": "#5B3A1E",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_24",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FF9A8B",
+              "#FF6A88",
+              "#FF99AC"
+            ]
+          },
+          "icon": {
+            "data": "🧳",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Đời là những chuyến đi",
+          "localized_text": {
+            "en": "Đời là những chuyến đi",
+            "vn": "Đời là những chuyến đi"
+          },
+          "text_color": "#5A0F2A",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_25",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FF9A8B",
+              "#FF6A88",
+              "#FF99AC"
+            ]
+          },
+          "icon": {
+            "data": "🛤️",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Đi đâu cũng được, miễn là đi",
+          "localized_text": {
+            "en": "Đi đâu cũng được, miễn là đi",
+            "vn": "Đi đâu cũng được, miễn là đi"
+          },
+          "text_color": "#5A0F2A",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_26",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFB88C",
+              "#FF7E5F"
+            ]
+          },
+          "icon": {
+            "data": "☀️",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Nắng lên rồi, ra ngoài thôi",
+          "localized_text": {
+            "en": "Nắng lên rồi, ra ngoài thôi",
+            "vn": "Nắng lên rồi, ra ngoài thôi"
+          },
+          "text_color": "#5B1A00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_27",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#6DD5ED",
+              "#2193B0"
+            ]
+          },
+          "icon": {
+            "data": "🌧️",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Mưa rồi cũng tạnh",
+          "localized_text": {
+            "en": "Mưa rồi cũng tạnh",
+            "vn": "Mưa rồi cũng tạnh"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_28",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#A8E6CF",
+              "#DCEDC1"
+            ]
+          },
+          "icon": {
+            "data": "🍃",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Gió mát, lòng nhẹ",
+          "localized_text": {
+            "en": "Gió mát, lòng nhẹ",
+            "vn": "Gió mát, lòng nhẹ"
+          },
+          "text_color": "#1B4332",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_29",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#3E2723",
+              "#795548"
+            ]
+          },
+          "icon": {
+            "data": "🎓",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Người ta gọi đó là trưởng thành",
+          "localized_text": {
+            "en": "Người ta gọi đó là trưởng thành",
+            "vn": "Người ta gọi đó là trưởng thành"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_30",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFD3A5",
+              "#FD6585"
+            ]
+          },
+          "icon": {
+            "data": "🧸",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Lớn rồi, đừng buồn chuyện nhỏ",
+          "localized_text": {
+            "en": "Lớn rồi, đừng buồn chuyện nhỏ",
+            "vn": "Lớn rồi, đừng buồn chuyện nhỏ"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_31",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F8BBD0",
+              "#F48FB1"
+            ]
+          },
+          "icon": {
+            "data": "💗",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Yêu người, nhưng đừng quên mình",
+          "localized_text": {
+            "en": "Yêu người, nhưng đừng quên mình",
+            "vn": "Yêu người, nhưng đừng quên mình"
+          },
+          "text_color": "#5A1E33",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_32",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFF6E5",
+              "#FFD9A0"
+            ]
+          },
+          "icon": {
+            "data": "🤍",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Thương mình một chút trước",
+          "localized_text": {
+            "en": "Thương mình một chút trước",
+            "vn": "Thương mình một chút trước"
+          },
+          "text_color": "#5B3A1E",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_33",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F8BBD0",
+              "#F48FB1"
+            ]
+          },
+          "icon": {
+            "data": "🌸",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Có những người đến để dạy ta",
+          "localized_text": {
+            "en": "Có những người đến để dạy ta",
+            "vn": "Có những người đến để dạy ta"
+          },
+          "text_color": "#5A1E33",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_34",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#C3B1E1",
+              "#8E7CC3"
+            ]
+          },
+          "icon": {
+            "data": "💫",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Rồi sẽ có người xứng đáng",
+          "localized_text": {
+            "en": "Rồi sẽ có người xứng đáng",
+            "vn": "Rồi sẽ có người xứng đáng"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_35",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFB88C",
+              "#FF7E5F"
+            ]
+          },
+          "icon": {
+            "data": "⏳",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Tình yêu không vội được",
+          "localized_text": {
+            "en": "Tình yêu không vội được",
+            "vn": "Tình yêu không vội được"
+          },
+          "text_color": "#5B1A00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_36",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F8BBD0",
+              "#F48FB1"
+            ]
+          },
+          "icon": {
+            "data": "💞",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Đúng người, đúng thời điểm",
+          "localized_text": {
+            "en": "Đúng người, đúng thời điểm",
+            "vn": "Đúng người, đúng thời điểm"
+          },
+          "text_color": "#5A1E33",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_37",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFF6E5",
+              "#FFD9A0"
+            ]
+          },
+          "icon": {
+            "data": "🏠",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Nhớ nhà, nhớ mẹ",
+          "localized_text": {
+            "en": "Nhớ nhà, nhớ mẹ",
+            "vn": "Nhớ nhà, nhớ mẹ"
+          },
+          "text_color": "#5B3A1E",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_38",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#3E2723",
+              "#795548"
+            ]
+          },
+          "icon": {
+            "data": "🕯️",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Gia đình là chốn về",
+          "localized_text": {
+            "en": "Gia đình là chốn về",
+            "vn": "Gia đình là chốn về"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_39",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#A8E6CF",
+              "#DCEDC1"
+            ]
+          },
+          "icon": {
+            "data": "🫂",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Bạn thân là liều thuốc",
+          "localized_text": {
+            "en": "Bạn thân là liều thuốc",
+            "vn": "Bạn thân là liều thuốc"
+          },
+          "text_color": "#1B4332",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_40",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#BF953F",
+              "#FCF6BA"
+            ]
+          },
+          "icon": {
+            "data": "😄",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Cười lên, đời ngắn lắm",
+          "localized_text": {
+            "en": "Cười lên, đời ngắn lắm",
+            "vn": "Cười lên, đời ngắn lắm"
+          },
+          "text_color": "#5B3A00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_41",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#BF953F",
+              "#FCF6BA"
+            ]
+          },
+          "icon": {
+            "data": "💸",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Tiền hết thì kiếm, vui mất khó tìm",
+          "localized_text": {
+            "en": "Tiền hết thì kiếm, vui mất khó tìm",
+            "vn": "Tiền hết thì kiếm, vui mất khó tìm"
+          },
+          "text_color": "#5B3A00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_42",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#232526",
+              "#414345"
+            ]
+          },
+          "icon": {
+            "data": "⏰",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Làm việc đi, deadline không đợi",
+          "localized_text": {
+            "en": "Làm việc đi, deadline không đợi",
+            "vn": "Làm việc đi, deadline không đợi"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_43",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#2F80ED",
+              "#56CCF2"
+            ]
+          },
+          "icon": {
+            "data": "💻",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Deadline là bạn thân",
+          "localized_text": {
+            "en": "Deadline là bạn thân",
+            "vn": "Deadline là bạn thân"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_44",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#232526",
+              "#414345"
+            ]
+          },
+          "icon": {
+            "data": "🔋",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Hết pin thì sạc, hết tiền thì thôi",
+          "localized_text": {
+            "en": "Hết pin thì sạc, hết tiền thì thôi",
+            "vn": "Hết pin thì sạc, hết tiền thì thôi"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_45",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFB88C",
+              "#FF7E5F"
+            ]
+          },
+          "icon": {
+            "data": "🍜",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Ăn trước rồi tính sau",
+          "localized_text": {
+            "en": "Ăn trước rồi tính sau",
+            "vn": "Ăn trước rồi tính sau"
+          },
+          "text_color": "#5B1A00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_46",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F8BBD0",
+              "#F48FB1"
+            ]
+          },
+          "icon": {
+            "data": "🧋",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Trà sữa chữa lành tâm hồn",
+          "localized_text": {
+            "en": "Trà sữa chữa lành tâm hồn",
+            "vn": "Trà sữa chữa lành tâm hồn"
+          },
+          "text_color": "#5A1E33",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_47",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#C3B1E1",
+              "#8E7CC3"
+            ]
+          },
+          "icon": {
+            "data": "🛌",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Cuối tuần là để ngủ",
+          "localized_text": {
+            "en": "Cuối tuần là để ngủ",
+            "vn": "Cuối tuần là để ngủ"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_48",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#0F2027",
+              "#203A43",
+              "#2C5364"
+            ]
+          },
+          "icon": {
+            "data": "😴",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Ngủ đủ giấc là một thành tựu",
+          "localized_text": {
+            "en": "Ngủ đủ giấc là một thành tựu",
+            "vn": "Ngủ đủ giấc là một thành tựu"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_49",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFF6E5",
+              "#FFD9A0"
+            ]
+          },
+          "icon": {
+            "data": "⏰",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Sáng dậy được đã là giỏi",
+          "localized_text": {
+            "en": "Sáng dậy được đã là giỏi",
+            "vn": "Sáng dậy được đã là giỏi"
+          },
+          "text_color": "#5B3A1E",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_50",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFB88C",
+              "#FF7E5F"
+            ]
+          },
+          "icon": {
+            "data": "🍚",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Hôm nay ăn gì cũng ngon",
+          "localized_text": {
+            "en": "Hôm nay ăn gì cũng ngon",
+            "vn": "Hôm nay ăn gì cũng ngon"
+          },
+          "text_color": "#5B1A00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_51",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#232526",
+              "#414345"
+            ]
+          },
+          "icon": {
+            "data": "🌙",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Ngủ sớm là yêu thương bản thân",
+          "localized_text": {
+            "en": "Ngủ sớm là yêu thương bản thân",
+            "vn": "Ngủ sớm là yêu thương bản thân"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_52",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#6DD5ED",
+              "#2193B0"
+            ]
+          },
+          "icon": {
+            "data": "🧠",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Suy nghĩ tích cực, đời tích cực",
+          "localized_text": {
+            "en": "Suy nghĩ tích cực, đời tích cực",
+            "vn": "Suy nghĩ tích cực, đời tích cực"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_53",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#BF953F",
+              "#FCF6BA"
+            ]
+          },
+          "icon": {
+            "data": "⚡",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Năng lượng tốt lan toả",
+          "localized_text": {
+            "en": "Năng lượng tốt lan toả",
+            "vn": "Năng lượng tốt lan toả"
+          },
+          "text_color": "#5B3A00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_54",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FF9A8B",
+              "#FF6A88",
+              "#FF99AC"
+            ]
+          },
+          "icon": {
+            "data": "🔥",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Đừng so sánh, cứ toả sáng",
+          "localized_text": {
+            "en": "Đừng so sánh, cứ toả sáng",
+            "vn": "Đừng so sánh, cứ toả sáng"
+          },
+          "text_color": "#5A0F2A",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_55",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#C3B1E1",
+              "#8E7CC3"
+            ]
+          },
+          "icon": {
+            "data": "🎨",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Không ai giống ai",
+          "localized_text": {
+            "en": "Không ai giống ai",
+            "vn": "Không ai giống ai"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_56",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F7971E",
+              "#FFD200"
+            ]
+          },
+          "icon": {
+            "data": "🌻",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Hạnh phúc không ở đâu xa",
+          "localized_text": {
+            "en": "Hạnh phúc không ở đâu xa",
+            "vn": "Hạnh phúc không ở đâu xa"
+          },
+          "text_color": "#4A2C00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_57",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#A8E6CF",
+              "#DCEDC1"
+            ]
+          },
+          "icon": {
+            "data": "📈",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Hôm nay tốt hơn hôm qua là đủ",
+          "localized_text": {
+            "en": "Hôm nay tốt hơn hôm qua là đủ",
+            "vn": "Hôm nay tốt hơn hôm qua là đủ"
+          },
+          "text_color": "#1B4332",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_58",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F8BBD0",
+              "#F48FB1"
+            ]
+          },
+          "icon": {
+            "data": "🌷",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Tôi đang học cách yêu chính mình",
+          "localized_text": {
+            "en": "Tôi đang học cách yêu chính mình",
+            "vn": "Tôi đang học cách yêu chính mình"
+          },
+          "text_color": "#5A1E33",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_59",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFF6E5",
+              "#FFD9A0"
+            ]
+          },
+          "icon": {
+            "data": "📸",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Vụn vặt cũng là kỷ niệm",
+          "localized_text": {
+            "en": "Vụn vặt cũng là kỷ niệm",
+            "vn": "Vụn vặt cũng là kỷ niệm"
+          },
+          "text_color": "#5B3A1E",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_60",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFD3A5",
+              "#FD6585"
+            ]
+          },
+          "icon": {
+            "data": "⏳",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Giữ lấy khoảnh khắc này",
+          "localized_text": {
+            "en": "Giữ lấy khoảnh khắc này",
+            "vn": "Giữ lấy khoảnh khắc này"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_61",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F7971E",
+              "#FFD200"
+            ]
+          },
+          "icon": {
+            "data": "☀️",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Make today count",
+          "localized_text": {
+            "en": "Make today count",
+            "vn": "Make today count"
+          },
+          "text_color": "#4A2C00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_62",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#A8E6CF",
+              "#DCEDC1"
+            ]
+          },
+          "icon": {
+            "data": "🌿",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Slow down and breathe",
+          "localized_text": {
+            "en": "Slow down and breathe",
+            "vn": "Slow down and breathe"
+          },
+          "text_color": "#1B4332",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_63",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFF6E5",
+              "#FFD9A0"
+            ]
+          },
+          "icon": {
+            "data": "🤍",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "You are enough",
+          "localized_text": {
+            "en": "You are enough",
+            "vn": "You are enough"
+          },
+          "text_color": "#5B3A1E",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_64",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#BF953F",
+              "#FCF6BA"
+            ]
+          },
+          "icon": {
+            "data": "✨",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Good vibes only",
+          "localized_text": {
+            "en": "Good vibes only",
+            "vn": "Good vibes only"
+          },
+          "text_color": "#5B3A00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_65",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#C3B1E1",
+              "#8E7CC3"
+            ]
+          },
+          "icon": {
+            "data": "🌼",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Little things matter",
+          "localized_text": {
+            "en": "Little things matter",
+            "vn": "Little things matter"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_66",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F8BBD0",
+              "#F48FB1"
+            ]
+          },
+          "icon": {
+            "data": "🌸",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Stay soft, stay strong",
+          "localized_text": {
+            "en": "Stay soft, stay strong",
+            "vn": "Stay soft, stay strong"
+          },
+          "text_color": "#5A1E33",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_67",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#F7971E",
+              "#FFD200"
+            ]
+          },
+          "icon": {
+            "data": "🍋",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Enjoy the little things",
+          "localized_text": {
+            "en": "Enjoy the little things",
+            "vn": "Enjoy the little things"
+          },
+          "text_color": "#4A2C00",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_68",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#FFD3A5",
+              "#FD6585"
+            ]
+          },
+          "icon": {
+            "data": "💗",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Be kind to yourself",
+          "localized_text": {
+            "en": "Be kind to yourself",
+            "vn": "Be kind to yourself"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_69",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#6DD5ED",
+              "#2193B0"
+            ]
+          },
+          "icon": {
+            "data": "📍",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Here and now",
+          "localized_text": {
+            "en": "Here and now",
+            "vn": "Here and now"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      },
+      {
+        "overlay_id": "caption:quote_70",
+        "source": "remote",
+        "caption": {
+          "background": {
+            "colors": [
+              "#134E5E",
+              "#71B280"
+            ]
+          },
+          "icon": {
+            "data": "🌱",
+            "type": "emoji"
+          },
+          "max_lines": 1,
+          "text": "Dream big, start small",
+          "localized_text": {
+            "en": "Dream big, start small",
+            "vn": "Dream big, start small"
+          },
+          "text_color": "#FFFFFFE6",
+          "type": "static_content"
+        }
+      }
+    ]
   }
 ]

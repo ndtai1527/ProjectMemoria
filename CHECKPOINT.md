@@ -13,11 +13,11 @@ assets/            frames/ (41), stickers/ (41), widget/ (5), widget/daily/ (7)
 src/engine/        01-lib → 02-data → 03-remoteconfig → 04-revenuecat
                    → 05-locketapi → 06-photobooth → 07-entry
 src/data/          filters.json (40 filter), flags.json (288 key),
-                   captions.json (217 caption / 9 nhóm), widget.json,
+                   captions.json (287 caption / 10 nhóm), quotes.json (70 quote), widget.json,
                    catalog-upstream.json (117 filter tham chiếu),
                    xwuan-entries.json (dictionary gốc)
-tools/             build.mjs, gen-catalog.mjs, merge-xwuan-flags.mjs, check.mjs
-test/              engine.test.mjs (14 test, pass 100%)
+tools/             build.mjs, gen-catalog.mjs, gen-quotes.mjs, merge-xwuan-flags.mjs, check.mjs
+test/              engine.test.mjs (15 test, pass 100%)
 dist/              LocketGold.js (~110KB), LocketGold.conf,
                    LocketGold.sgmodule, manifest.json
 docs/              INSTALL.vi.md, TROUBLESHOOT.vi.md, AI.vi.md
@@ -26,7 +26,7 @@ _legacy/           đồ cũ, đã .gitignore
 ```
 
 ### 1.2 Engine
-- Remote Config: 288 flag + camera catalog 40 filter + widget frame + popup + 217 caption.
+- Remote Config: 288 flag + camera catalog 40 filter + widget frame + popup + 287 caption/quote (217 gốc + 70 quote/STT).
 - RevenueCat: chèn Gold, map product → Gold, tạo `subscriber` nếu thiếu.
 - `api.locketcamera.com`: badge Gold, unblur, unlock, mock `changeProfileInfo`.
 - Photobooth/khung: request mock 200 + `outputUrl` = ảnh gốc **và** `{response:{...}}` (hỗ trợ cả 2 kiểu Shadowrocket).

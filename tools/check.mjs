@@ -81,9 +81,26 @@ for (const f of JSON.parse(read('src/data/filters.json')).filters) {
   if (!fs.existsSync(path.join(ROOT, 'assets', f.asset))) errors.push('Thiếu asset: ' + f.asset);
 }
 
+/* Caption / quote */
+const captions = JSON.parse(read('src/data/captions.json'));
+const capIds = new Set();
+let capCount = 0;
+let quoteCount = 0;
+for (const section of captions) {
+  for (const item of section.items || []) {
+    capCount++;
+    if (capIds.has(item.overlay_id)) errors.push('overlay_id trùng: ' + item.overlay_id);
+    capIds.add(item.overlay_id);
+    if (!item.caption || !item.caption.type) errors.push('caption thiếu type: ' + item.overlay_id);
+    if (String(item.overlay_id).startsWith('caption:quote_')) quoteCount++;
+  }
+}
+if (capCount !== manifest.captions) errors.push('manifest.captions lệch: ' + manifest.captions + ' vs ' + capCount);
+if (!quoteCount) errors.push('Thiếu quote trong captions.json (chạy: npm run quotes).');
+
 if (warn.length) console.warn('⚠ ' + [...new Set(warn)].join('\n⚠ '));
 if (errors.length) {
   console.error('✖ ' + errors.join('\n✖ '));
   process.exit(1);
 }
-console.log('✔ Check OK — ' + scripts.length + ' script, ' + manifest.filters + ' filter, build ' + manifest.build);
+console.log('✔ Check OK — ' + scripts.length + ' script, ' + manifest.filters + ' filter, ' + capCount + ' caption (' + quoteCount + ' quote), build ' + manifest.build);

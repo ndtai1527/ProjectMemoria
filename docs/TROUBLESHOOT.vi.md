@@ -75,6 +75,14 @@
 - Kiểm tra `filters.json` có `groups` và `picker`.
 - Nếu bạn tự sửa `filters.json`, chạy lại build (không sửa tay `dist/`).
 
+## 8b. Caption / quote không hiện hoặc thiếu
+
+- Caption nằm trong `entries.overlay_items` của Remote Config; phải có `LG_RC_Response` chạy.
+- Chạy `npm run quotes` rồi `npm run build` nếu vừa sửa `src/data/quotes.json`.
+- `npm test` kiểm tra `overlay_items` đủ số, `overlay_id` không trùng và có section quote.
+- App có thể giới hạn số caption hiển thị; bớt item trong `quotes.json` nếu cần.
+- Xoá app khỏi đa nhiệm rồi mở lại để RC nạp lại danh sách.
+
 ## 9. Lỗi chứng chỉ / SSL
 
 - Cài lại profile CA và bật trust.

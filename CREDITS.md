@@ -13,6 +13,7 @@ Project này là bản viết lại/hợp nhất cho mục đích cá nhân. Kh�
 ## Asset
 
 - Khung, photobooth, sticker, widget: tổng hợp từ asset công khai của các project trên.
+- Quote/STT trong `src/data/quotes.json` do project này biên soạn, không lấy nguyên văn từ nguồn khác.
 - Bản quyền hình ảnh/nhân vật (Hello Kitty, Shin-chan, Doraemon…) thuộc chủ sở hữu tương ứng.
 - Chỉ dùng cho mục đích cá nhân, không phân phối lại.
 

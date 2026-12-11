@@ -16,7 +16,7 @@ Module mở khoá **Locket Gold** trên iOS qua Shadowrocket: video dài, Photob
 | Camera roll video dài | ✅ | Flag RC |
 | Photobooth (4 ô + khung đơn) | ✅ | Mock `generateFilteredImage`, không cần AI |
 | Khung viền / sticker overlay | ✅ | 19 khung, ghép ở client |
-| Caption tiếng Việt | ✅ | 217 caption, 9 nhóm |
+| Caption & quote tiếng Việt | ✅ | 287 caption (217 gốc + 70 quote/STT), 10 nhóm |
 | Widget frame | ✅ | 4 frame + 7 frame theo thứ |
 | Filter camera màu | ✅ | Mở khoá bằng flag RC |
 | Chặn quảng cáo / Sentry | ✅ | Rule + flag |
@@ -45,9 +45,9 @@ Toàn bộ engine là **một file JS** (`dist/LocketGold.js`), được đăng 
 src/
   engine/     01-lib → 02-data → 03-remoteconfig → 04-revenuecat
               → 05-locketapi → 06-photobooth → 07-entry
-  data/       filters.json, flags.json, captions.json, widget.json
+  data/       filters.json, flags.json, captions.json, quotes.json, widget.json
 assets/       frames/, stickers/, widget/
-tools/        build.mjs, gen-catalog.mjs, check.mjs
+tools/        build.mjs, gen-catalog.mjs, gen-quotes.mjs, check.mjs
 dist/         LocketGold.js, LocketGold.conf, LocketGold.sgmodule
 ```
 
@@ -117,6 +117,19 @@ npm run check   # validate .conf, regex, MITM, asset
 
 Tên file nên theo tiền tố: `khung_`, `frame_`, `pb_`, `photobooth_`, `cmt_`, `stk_`.
 `stk_*` được đánh dấu AI và **không** được mock.
+
+### Thêm quote / caption
+
+1. Mở `src/data/quotes.json`, thêm dòng vào mảng `quotes`:
+   ```json
+   { "text": "Câu quote ngắn", "icon": "✨", "palette": "sun" }
+   ```
+   `palette` chọn trong `palettes` cùng file (màu nền + màu chữ). Giữ mỗi câu ≤ 60 ký tự để vừa 1 dòng.
+2. Chạy `npm run quotes` → cập nhật `src/data/captions.json` (section **💬 Quote & STT**).
+3. `npm run build`.
+
+Không sửa tay `captions.json` cho phần quote: chạy lại `npm run quotes` sẽ ghi đè section đó.
+Muốn thêm nhóm caption khác, sửa trực tiếp `src/data/captions.json` theo đúng cấu trúc item hiện có.
 
 ---
 
