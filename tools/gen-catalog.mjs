@@ -31,9 +31,9 @@ const META = {
   pb_single_denim_ripped: { name: 'Denim (đơn)', emoji: '👖', color: '#90CAF9' },
   pb_single_film_nostalgia: { name: 'Film Nostalgia (đơn)', emoji: '🎞️', color: '#D7C4A3' },
   pb_single_y2k_silver_holo: { name: 'Y2K Silver (đơn)', emoji: '💿', color: '#CFD8DC' },
-  photobooth_4cut: { name: 'Photobooth 4 ô', emoji: '📸', color: '#FFD6E0' },
-  photobooth_cute: { name: 'Photobooth Cute', emoji: '🥰', color: '#FFE4EC' },
-  photoboot: { name: 'Photobooth Classic', emoji: '📷', color: '#D7CCC8' },
+  pb_photobooth_4cut: { name: 'Photobooth 4 ô', emoji: '📸', color: '#FFD6E0' },
+  pb_photobooth_cute: { name: 'Photobooth Cute', emoji: '🥰', color: '#FFE4EC' },
+  pb_photobooth_classic: { name: 'Photobooth Classic', emoji: '📷', color: '#D7CCC8' },
 
   // ---- Khung viền ----
   frame_ba_khi: { name: 'Ba Khỉ', emoji: '🐵', color: '#FFE0B2' },

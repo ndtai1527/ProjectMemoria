@@ -41,40 +41,54 @@
   ```
 - Nếu vừa đổi host: build lại để asset URL đúng.
 
-## 4. Bảng filter trống / mất nút chọn filter
+## 4. Bảng filter trống / không có cửa sổ chọn khung
 
-- Nguyên nhân số 1: `picker_filters` hoặc `sheet_filters[].filter_ids` chứa **id tự chế**
-  (slug tên file PNG: `khung_*`, `pb_*`, `sinh_nh_*`, `cmt_*`, `frame_*`, `hom_nay_*`).
-  Locket chỉ hiểu id nằm trong catalog của chính app. Id lạ → nhóm rỗng, nếu rỗng hết
-  thì app ẩn luôn nút filter.
-- Bản này chỉ dùng **id có sẵn của Locket** trong `src/data/locket-catalog.json`
-  (32 id / 6 nhóm: `photobooth`, `photo_booth_4cut`, `korean_photobooth`,
-  `life4cuts`, `cutesy`, `flower_crown`, `princess`, `disco_lights`, `clown`,
-  `bob_cut`, `looks_maxxing`…). Locket tự tra id → asset + tự vẽ, nên module
-  **không** gửi URL ảnh và **không** tự chế định nghĩa filter.
-- Kiểm tra `unlocked_filters` và `camera_filter_sheet_selection_enabled` = `true`
-  trong `flags.json`.
-- Muốn thêm hiệu ứng: chỉ thêm id mà Locket đã biết, vào `groups[].filterIds` và
-  `picker` của `locket-catalog.json` (hai chỗ phải khớp, build sẽ báo lỗi nếu lệch).
-- Ảnh trong `assets/frames/` vẫn được giữ để backup, nhưng bảng filter **không**
-  tải chúng: app App Store không tự ghép overlay PNG tải từ URL ngoài. Muốn dùng
-  đúng bộ khung Hello Kitty/Shin-chan của mình thì phải có backend ghép ảnh
-  (Cloudflare Worker/Fly) rồi trả ảnh đã ghép.
-- Photobooth 4-cut cũng cần server ghép 4 ảnh + khung; script Shadowrocket không
-  xử lý ảnh được.
+- `camera_filter_config` phải ở **dạng đầy đủ** (camelCase + `remoteFilters`), đúng
+  như bản đang chạy được của B1sTeam:
+  - `showFilterButton`, `allowsCustomFilters`, `referenceImageAttachmentEnabled`,
+    `sheetEnabled`, `openSheetImmediately` (gửi kèm bản snake_case);
+  - `pickerFilters` + `picker_filters` (mảng id phẳng);
+  - `filterGroups` + `sheetFilters` (mỗi nhóm có `title {en, vi}`, `filterIds`, `filter_ids`);
+  - `remoteFilters`: **định nghĩa đầy đủ từng khung** (`uid, id, name, prompt, overlay,
+    imageUrl, overlayImageUrl, icon…`). App đọc danh sách từ đây.
+- **Bắt buộc thêm `celebrity_filter_config`** = `{"celebrityUid":"locket_admin_custom",
+  "cameraFilterConfig":<cùng object config>}`. Cả B1sTeam và Xwuan đều ghi key này;
+  thiếu nó app chỉ hiện 3 filter mặc định, không mở bảng chọn khung.
+- Bản tối giản chỉ-snake_case (chỉ id có sẵn của Locket, không `remoteFilters`)
+  **không hiện bảng chọn** trên app hiện tại — đừng quay lại dạng đó.
+- Id khung là id của module (`khung_*`, `pb_*`, `frame_*`, `cmt_*`) và phải có mặt
+  trong **cả ba**: `filters.json.picker`, `groups[].filterIds`, `remoteFilters`.
+  Build sẽ báo lỗi nếu picker ≠ hợp các nhóm; `npm run check` kiểm tra phần còn lại.
+- Kiểm tra `unlocked_filters`, `camera_filter_sheet_selection_enabled`,
+  `camera_filters_enabled`, `camera_filter_sheet_enabled`,
+  `camera_filter_picker_enabled` = `true` trong `flags.json`.
+- Ảnh khung phải tải được từ `assetBase` (mặc định jsDelivr). Icon vỡ / 404 →
+  xem mục 4b bên dưới về asset.
+- Muốn thêm khung: bỏ PNG vào `assets/frames/` → `npm run catalog` →
+  `npm run worker:frames` → `npm run build -- --worker <url>`.
 
-## 4b. Tên khung hiện thành caption dưới ảnh
+## 4b. Chụp xong không có viền / caption là tên khung
 
-- Triệu chứng: chụp xong, ảnh không có viền nhưng dòng caption của moment là **tên khung**.
-- Nguyên nhân: filter khai báo bằng **id tự chế** (kèm `remoteFilters`). Locket không
-  resolve được id → đi nhánh filter AI/server, gọi `generateFilteredImage` (module
-  trả ảnh gốc) và lấy `name` của filter gắn vào caption.
-- Cách sửa (đã áp dụng): chỉ dùng id có sẵn trong `src/data/locket-catalog.json`,
-  bỏ `remoteFilters`/`filterGroups`/`sheetFilters` camelCase, bỏ
-  `celebrity_filter_config`, `camera_frame_config`, `camera_frame_event`,
-  `photo_frame_event`.
-- Nếu vẫn còn: ghi lại `LocketGold.diag` (xem mục "Gỡ lỗi nâng cao") để biết app có gọi
-  `generateFilteredImage` với `filterId` nào; id đó chưa có trong catalog Locket.
+- Ảnh không viền + caption là tên khung = app đã gọi `generateFilteredImage`
+  nhưng server chỉ trả ảnh gốc (mock) — tức **chưa nối Worker** hoặc Worker lỗi.
+- Kiểm tra `LocketGold.diag`:
+  - `phase:"filter", reason:"worker"` → Worker đã trả ảnh ghép.
+  - `phase:"filter", reason:"worker_fail"` → Worker lỗi/timeout.
+  - `phase:"filter", reason:"mock"` → build chưa có `--worker` (hoặc `$httpClient`
+    không có trong Shadowrocket bản của bạn).
+- Dựng + nối Worker theo `docs/WORKER.vi.md`, build lại kèm
+  `--worker https://<worker>.workers.dev`.
+- Nếu caption tên khung vẫn xuất hiện dù ảnh đã có viền: đó là hành vi của app khi
+  filter đi qua nhánh server; có thể xoá caption đó trước khi gửi (xem mục 8b).
+
+## 4c. Asset khung 404 / icon vỡ
+
+- Mặc định build dùng **jsDelivr** cho ảnh (`cdn.jsdelivr.net/gh/<user>/<repo>@main/assets`)
+  vì raw.githubusercontent bị bóp băng thông ở VN → icon tải chậm/không tải.
+  Đổi bằng `npm run build -- --asset-base https://...`.
+- GitHub raw phân biệt hoa/thường → tên file phải khớp chính xác.
+- Repo private → raw/jsDelivr trả 404; đổi sang public hoặc host khác (Pages/R2).
+- Worker dùng chính `ASSET_BASE` này để tải PNG khung khi ghép ảnh.
 
 ## 5. Không thấy badge Gold
 
@@ -99,13 +113,15 @@
 ## 8. Danh sách filter trống hoặc thiếu nhóm
 
 - `camera_filter_config` do engine sinh; nếu JSON lỗi, app bỏ qua.
-- Bản này chỉ ghi **snake_case**: `sheet_filters` (mảng nhóm `{title:{en,vn}, filter_ids}`)
-  và `picker_filters` (mảng id phẳng) — đúng dạng đang chạy được.
+- Bản này ghi `pickerFilters`/`picker_filters`, `filterGroups`/`sheetFilters`,
+  `remoteFilters` (định nghĩa từng khung) + `celebrity_filter_config`.
+  Thiếu `remoteFilters` hoặc `celebrity_filter_config` → app không biết khung nào
+  để hiện. Chi tiết: mục 4.
 - Chạy `npm run check` để validate.
-- Kiểm tra `src/data/locket-catalog.json`: `picker` phải bằng hợp các `filterIds` của
-  `groups` (build sẽ báo lỗi nếu lệch).
-- Nếu chỉ thấy vài mục: id trong `picker` chưa có trong catalog của Locket, hoặc
-  app đang giữ cache cũ — xoá app khỏi đa nhiệm rồi mở lại.
+- Kiểm tra `src/data/filters.json`: `picker` phải bằng hợp các `filterIds` của
+  `groups` (build sẽ báo lỗi nếu lệch) và mỗi id phải có trong `filters`.
+- Nếu chỉ thấy vài mục: app đang giữ cache cũ — xoá app khỏi đa nhiệm rồi mở lại;
+  hoặc icon ảnh không tải được (xem mục 4c).
 - Nếu bạn tự sửa dữ liệu, chạy lại build (không sửa tay `dist/`).
 
 ## 8b. Caption / quote không hiện hoặc thiếu

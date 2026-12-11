@@ -16,20 +16,8 @@ var LG_CATALOG_INDEX = null;
 function lgCatalogIds() {
     if (LG_CATALOG_INDEX) return LG_CATALOG_INDEX;
     var idx = {};
-    var real = {};
-    var cat = (LG_DATA.locketCatalog && LG_DATA.locketCatalog.picker) || [];
-    var i;
-    for (i = 0; i < cat.length; i++) real[cat[i]] = true;
-    /*
-     * Vài id trong filters.json trùng tên filter thật của Locket
-     * (photobooth_4cut, photobooth_cute): không mock, để server Locket ghép ảnh.
-     */
-    real.photobooth_4cut = true;
-    real.photobooth_cute = true;
     var list = (LG_DATA.filters && LG_DATA.filters.filters) || [];
-    for (i = 0; i < list.length; i++) {
-        if (!real[list[i].id]) idx[list[i].id] = true;
-    }
+    for (var i = 0; i < list.length; i++) idx[list[i].id] = true;
     LG_CATALOG_INDEX = idx;
     return idx;
 }
@@ -235,6 +223,27 @@ function lgHandleGenerateFilterRequest() {
     }
 
     if (photoUrl && (mockable || !filterId)) {
+        /* Có Worker -> nhờ Worker vẽ khung thật; lỗi thì trả ảnh gốc như cũ. */
+        if (mockable && LG_OPTIONS.workerUrl) {
+            var forwarded = lgForwardToWorker(lgBodyText(rawBody), function (ok, workerBody) {
+                if (ok && workerBody) {
+                    lgWriteDiag({ phase: 'filter', reason: 'worker', filter: filterId || 'unknown' });
+                    lgDone({
+                        status: 200,
+                        headers: {
+                            'Content-Type': 'application/json; charset=utf-8',
+                            'Access-Control-Allow-Origin': '*'
+                        },
+                        body: workerBody
+                    });
+                    return;
+                }
+                lgWriteDiag({ phase: 'filter', reason: 'worker_fail', filter: filterId || 'unknown' });
+                lgDone(lgMockFilterResponse(photoUrl));
+            });
+            if (forwarded) return;
+        }
+
         lgWriteDiag({ phase: 'filter', reason: 'mock', filter: filterId || 'unknown' });
         return lgDone(lgMockFilterResponse(photoUrl));
     }

@@ -13,3 +13,8 @@ Thumbs.db
 
 # Bản build tạm (dist vẫn commit vì GitHub raw cần file thật)
 *.zip
+
+# Cloudflare Wrangler (local state / secrets)
+worker/.wrangler/
+worker/.dev.vars
+

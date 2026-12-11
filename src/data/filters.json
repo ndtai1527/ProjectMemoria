@@ -186,6 +186,30 @@
       "color": "#FFD6E0"
     },
     {
+      "id": "pb_photobooth_4cut",
+      "name": "Photobooth 4 ô",
+      "category": "photobooth",
+      "asset": "frames/pb_photobooth_4cut.png",
+      "emoji": "📸",
+      "color": "#FFD6E0"
+    },
+    {
+      "id": "pb_photobooth_classic",
+      "name": "Photobooth Classic",
+      "category": "photobooth",
+      "asset": "frames/pb_photobooth_classic.png",
+      "emoji": "📷",
+      "color": "#D7CCC8"
+    },
+    {
+      "id": "pb_photobooth_cute",
+      "name": "Photobooth Cute",
+      "category": "photobooth",
+      "asset": "frames/pb_photobooth_cute.png",
+      "emoji": "🥰",
+      "color": "#FFE4EC"
+    },
+    {
       "id": "pb_photobooth_hello_kitty",
       "name": "Hello Kitty",
       "category": "photobooth",
@@ -282,30 +306,6 @@
       "color": "#D7C4A3"
     },
     {
-      "id": "photoboot",
-      "name": "Photobooth Classic",
-      "category": "photobooth",
-      "asset": "frames/photoboot.png",
-      "emoji": "📷",
-      "color": "#D7CCC8"
-    },
-    {
-      "id": "photobooth_4cut",
-      "name": "Photobooth 4 ô",
-      "category": "photobooth",
-      "asset": "frames/photobooth_4cut.png",
-      "emoji": "📸",
-      "color": "#FFD6E0"
-    },
-    {
-      "id": "photobooth_cute",
-      "name": "Photobooth Cute",
-      "category": "photobooth",
-      "asset": "frames/photobooth_cute.png",
-      "emoji": "🥰",
-      "color": "#FFE4EC"
-    },
-    {
       "id": "sinh_nh_t_hello_kitty_ho_i_c",
       "name": "Sinh Nhật Hello Kitty",
       "category": "frames",
@@ -323,6 +323,35 @@
     }
   ],
   "groups": [
+    {
+      "id": "group_photobooth",
+      "title": {
+        "en": "Photobooth 📸",
+        "vi": "Photobooth 📸"
+      },
+      "filterIds": [
+        "pb_cortis_4cut",
+        "pb_cortis_v1",
+        "pb_cortis_v2",
+        "pb_denim_ripped_2x2",
+        "pb_ech_xanh",
+        "pb_galaxy",
+        "pb_holo_4cut",
+        "pb_meo_dang_yeu_4cut",
+        "pb_photobooth_4cut",
+        "pb_photobooth_classic",
+        "pb_photobooth_cute",
+        "pb_photobooth_hello_kitty",
+        "pb_ripped_paper_4cut",
+        "pb_scrapbook_ripped_4cut",
+        "pb_shinchan_4cut",
+        "pb_strawberry",
+        "pb_supperman_4cut",
+        "pb_trung_bac_thao",
+        "pb_vien_hello_kitty",
+        "pb_vintage"
+      ]
+    },
     {
       "id": "group_frames",
       "title": {
@@ -360,38 +389,29 @@
       "filterIds": [
         "hom_nay_an_gi"
       ]
-    },
-    {
-      "id": "group_photobooth",
-      "title": {
-        "en": "Photobooth 📸",
-        "vi": "Photobooth 📸"
-      },
-      "filterIds": [
-        "pb_cortis_4cut",
-        "pb_cortis_v1",
-        "pb_cortis_v2",
-        "pb_denim_ripped_2x2",
-        "pb_ech_xanh",
-        "pb_galaxy",
-        "pb_holo_4cut",
-        "pb_meo_dang_yeu_4cut",
-        "pb_photobooth_hello_kitty",
-        "pb_ripped_paper_4cut",
-        "pb_scrapbook_ripped_4cut",
-        "pb_shinchan_4cut",
-        "pb_strawberry",
-        "pb_supperman_4cut",
-        "pb_trung_bac_thao",
-        "pb_vien_hello_kitty",
-        "pb_vintage",
-        "photoboot",
-        "photobooth_4cut",
-        "photobooth_cute"
-      ]
     }
   ],
   "picker": [
+    "pb_cortis_4cut",
+    "pb_cortis_v1",
+    "pb_cortis_v2",
+    "pb_denim_ripped_2x2",
+    "pb_ech_xanh",
+    "pb_galaxy",
+    "pb_holo_4cut",
+    "pb_meo_dang_yeu_4cut",
+    "pb_photobooth_4cut",
+    "pb_photobooth_classic",
+    "pb_photobooth_cute",
+    "pb_photobooth_hello_kitty",
+    "pb_ripped_paper_4cut",
+    "pb_scrapbook_ripped_4cut",
+    "pb_shinchan_4cut",
+    "pb_strawberry",
+    "pb_supperman_4cut",
+    "pb_trung_bac_thao",
+    "pb_vien_hello_kitty",
+    "pb_vintage",
     "cmt_locket",
     "frame_ba_khi",
     "khung_anh_o_kitty_v_sao",
@@ -411,26 +431,6 @@
     "pb_single_y2k_silver_holo",
     "sinh_nh_t_hello_kitty_ho_i_c",
     "sticker_b_nh_lu_n_minh_tu",
-    "hom_nay_an_gi",
-    "pb_cortis_4cut",
-    "pb_cortis_v1",
-    "pb_cortis_v2",
-    "pb_denim_ripped_2x2",
-    "pb_ech_xanh",
-    "pb_galaxy",
-    "pb_holo_4cut",
-    "pb_meo_dang_yeu_4cut",
-    "pb_photobooth_hello_kitty",
-    "pb_ripped_paper_4cut",
-    "pb_scrapbook_ripped_4cut",
-    "pb_shinchan_4cut",
-    "pb_strawberry",
-    "pb_supperman_4cut",
-    "pb_trung_bac_thao",
-    "pb_vien_hello_kitty",
-    "pb_vintage",
-    "photoboot",
-    "photobooth_4cut",
-    "photobooth_cute"
+    "hom_nay_an_gi"
   ]
 }

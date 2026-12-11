@@ -101,16 +101,32 @@ for (const key of [
   if (!(key in flagsData)) errors.push('flags.json thiếu ' + key);
 }
 
-/* camera_filter_config phải tối giản: id Locket + snake_case, không remoteFilters */
-if (/remoteFilters|filterGroups|sheetFilters\b|pickerFilters\b/.test(jsCode)) {
-  errors.push('Engine còn key camelCase/remoteFilters trong camera_filter_config.');
+/* camera_filter_config: dạng đầy đủ đang chạy được (camelCase + remoteFilters) */
+const filtersData = JSON.parse(read('src/data/filters.json'));
+if (!/remoteFilters/.test(jsCode)) errors.push('Engine thiếu remoteFilters trong camera_filter_config.');
+if (!/pickerFilters/.test(jsCode)) errors.push('Engine thiếu pickerFilters.');
+if (!/filterGroups/.test(jsCode)) errors.push('Engine thiếu filterGroups.');
+if (!/entries\.celebrity_filter_config/.test(jsCode)) errors.push('Engine thiếu celebrity_filter_config (app sẽ không mở bảng chọn khung).');
+for (const k of ['camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
+  if (new RegExp('entries\\.' + k).test(jsCode)) errors.push('Engine ghi key không dùng: ' + k);
 }
-const catalog = JSON.parse(read('src/data/locket-catalog.json'));
-if (!catalog.picker.length) errors.push('locket-catalog.json rỗng.');
-for (const id of catalog.picker) {
-  if (!/^[a-z0-9_]+$/.test(id)) errors.push('Catalog có id không hợp lệ: ' + id);
+if (filtersData.filters.length !== manifest.catalog) errors.push('manifest.catalog lệch filters.json');
+if (filtersData.groups.length !== manifest.groups) errors.push('manifest.groups lệch filters.json');
+for (const g of filtersData.groups) {
+  if (!g.title || !g.title.en || !g.title.vi) errors.push('Nhóm ' + g.id + ' thiếu title {en, vi}.');
 }
-if (catalog.picker.length !== manifest.catalog) errors.push('manifest.catalog lệch: ' + manifest.catalog + ' vs ' + catalog.picker.length);
+if (manifest.worker && !/^https:\/\//.test(manifest.worker)) errors.push('manifest.worker không phải https.');
+
+/* Worker ghép khung: frames.ts phải khớp filters.json */
+const workerFrames = path.join(ROOT, 'worker/src/frames.ts');
+if (!fs.existsSync(workerFrames)) errors.push('Thiếu worker/src/frames.ts (chạy: npm run worker:frames).');
+else {
+  const txt = fs.readFileSync(workerFrames, 'utf8');
+  for (const f of filtersData.filters) {
+    if (!txt.includes(JSON.stringify(f.id) + ':')) errors.push('worker/src/frames.ts thiếu id ' + f.id);
+  }
+}
+if (manifest.worker && !/workerUrl/.test(jsCode)) errors.push('manifest có worker nhưng engine không đọc workerUrl.');
 
 /* Caption / quote */
 const captions = JSON.parse(read('src/data/captions.json'));
@@ -142,4 +158,4 @@ if (errors.length) {
   console.error('✖ ' + errors.join('\n✖ '));
   process.exit(1);
 }
-console.log('✔ Check OK — ' + scripts.length + ' script, ' + manifest.catalog + ' filter id Locket, ' + capCount + ' caption (' + quoteCount + ' quote), build ' + manifest.build);
+console.log('✔ Check OK — ' + scripts.length + ' script, ' + manifest.catalog + ' khung, ' + capCount + ' caption (' + quoteCount + ' quote), worker ' + (manifest.worker ? 'on' : 'off') + ', build ' + manifest.build);

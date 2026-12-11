@@ -113,6 +113,45 @@ function lgMockFilterResponse(outputUrl) {
     return direct;
 }
 
+/**
+ * Chuyển request generateFilteredImage sang Worker ghép khung.
+ *
+ * Shadowrocket chạy JS nhưng không decode/encode được ảnh, nên phần vẽ khung
+ * phải nằm ở Worker (Cloudflare). Worker nhận nguyên body request của Locket,
+ * tự lấy imageUrl + filterId, ghép khung và trả JSON đúng dạng app chờ.
+ *
+ * Trả true nếu đã gửi (kết quả về qua callback done(ok, body)).
+ */
+function lgForwardToWorker(rawBody, done) {
+    var base = LG_OPTIONS.workerUrl ? String(LG_OPTIONS.workerUrl).replace(/\/+$/, '') : '';
+    if (!base) return false;
+
+    var url = base + '/burn';
+    var headers = { 'Content-Type': 'application/json' };
+    if (LG_OPTIONS.workerKey) headers['X-PM-Key'] = String(LG_OPTIONS.workerKey);
+
+    if (typeof $httpClient !== 'undefined' && $httpClient && $httpClient.post) {
+        $httpClient.post({ url: url, headers: headers, body: rawBody }, function (err, resp, data) {
+            if (err || !data) return done(false, '');
+            var status = Number((resp && (resp.status || resp.statusCode)) || 0);
+            done(status === 200, String(data));
+        });
+        return true;
+    }
+
+    if (typeof $task !== 'undefined' && $task && $task.fetch) {
+        $task.fetch({ url: url, method: 'POST', headers: headers, body: rawBody }).then(
+            function (r) {
+                done(!!r && Number(r.status) === 200, r && r.body ? String(r.body) : '');
+            },
+            function () { done(false, ''); }
+        );
+        return true;
+    }
+
+    return false;
+}
+
 /** Ép mọi field URL trong response filter về ảnh dự phòng, xoá error. */
 function lgCleanFilterResponse(obj, fallbackUrl) {
     if (!obj || typeof obj !== 'object') return obj;

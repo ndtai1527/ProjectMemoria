@@ -1,0 +1,135 @@
+# Worker ghép khung (Cloudflare) — ProjectMemoria
+
+> Dùng cho bộ khung PNG tự chọn (Hello Kitty, Shin-chan, photobooth 4 ô…).
+> **Không AI**, không gửi ảnh đi đâu ngoài Worker của bạn (ảnh chỉ nằm trong RAM).
+
+## Vì sao cần Worker
+
+App Locket bản App Store **không tự vẽ** lớp PNG tải từ URL ngoài:
+
+- Bảng filter chỉ hiện id kèm định nghĩa trong `camera_filter_config`.
+- Khi chụp, app gọi `generateFilteredImage` và chờ server trả ảnh **đã ghép**.
+- Shadowrocket chạy JS nhưng không decode/encode được JPG/PNG → không tự ghép được.
+
+Ba repo độc lập (B1sTeam, Xwuan, tduck1412) đều ghép ảnh ở server. Bản này dùng
+đúng cách đó, nhưng Worker nằm trong tài khoản Cloudflare của bạn.
+
+## Luồng
+
+```
+Locket (chọn khung) ──► generateFilteredImage
+        │
+        ▼
+Shadowrocket (ProjectMemoria.js)
+        │  POST /burn  (nguyên body request, có imageUrl + filterId)
+        ▼
+Cloudflare Worker ──► tải ảnh chụp + PNG khung
+        │            cover-crop 1024×1024 → vẽ khung (alpha)
+        ▼
+JSON { result.outputUrl: "data:image/jpeg;base64,..." } ──► app lưu ảnh đã ghép
+```
+
+Nếu Worker lỗi/timeout, module tự trả ảnh gốc để app **không báo lỗi bộ lọc**.
+
+## Deploy (một lần)
+
+Yêu cầu: Node ≥ 20, tài khoản Cloudflare (Workers Free cũng chạy được, nhưng
+ghép ảnh 1024×1024 tốn CPU — nếu bị `Error 1102` thì nâng Workers Paid $5/tháng).
+
+```bash
+cd worker
+npm install
+npx wrangler login
+npx wrangler secret put PM_KEY        # tuỳ chọn: đặt khoá, ví dụ 32 ký tự ngẫu nhiên
+npx wrangler deploy
+```
+
+Kết quả có dạng:
+
+```
+https://projectmemoria-frame.<account>.workers.dev
+```
+
+Kiểm tra:
+
+```bash
+curl https://projectmemoria-frame.<account>.workers.dev/health
+# {"ok":true,"service":"projectmemoria-frame","version":"1.0.0","frames":40}
+```
+
+Xem trước ghép ảnh (không cần app):
+
+```
+https://projectmemoria-frame.<account>.workers.dev/burn?f=<filterId>&u=<URL ảnh https>
+```
+
+Trả thẳng file JPEG 1024×1024.
+
+## Nối vào module
+
+Build lại kèm URL Worker (và khoá nếu có):
+
+```bash
+npm run build -- \
+  --worker https://projectmemoria-frame.<account>.workers.dev \
+  --worker-key <PM_KEY>
+```
+
+Hoặc đặt biến môi trường để `npm test` (build lại `dist/`) không làm mất URL:
+
+```powershell
+$env:LG_WORKER = "https://projectmemoria-frame.<account>.workers.dev"
+$env:LG_WORKER_KEY = "<PM_KEY>"
+npm test
+npm run build
+```
+
+Rồi commit `dist/`, push, cập nhật config trong Shadowrocket (nút Update) và
+tắt hẳn Locket khỏi đa nhiệm để Remote Config nạp lại.
+
+Kiểm tra nhanh trong app: chọn 1 khung của bạn → chụp → ảnh phải có viền.
+Nếu ảnh sạch (không viền) mà caption là tên khung, xem `LocketGold.diag`:
+
+- `phase:"filter", reason:"worker"` → Worker đã trả ảnh ghép.
+- `phase:"filter", reason:"worker_fail"` → Worker lỗi; mở
+  `https://<worker>/health` và xem log `wrangler tail`.
+- `phase:"filter", reason:"mock"` → build chưa có URL Worker.
+
+## Cấu hình
+
+`wrangler.toml` → `[vars]`:
+
+| Biến | Ý nghĩa |
+|---|---|
+| `ASSET_BASE` | Gốc chứa `assets/` (mặc định jsDelivr của repo). Đổi sang R2/Pages nếu muốn. |
+| `PHOTO_UA` | User-Agent khi tải ảnh chụp từ CDN Locket. |
+
+Secret (không nằm trong file):
+
+| Secret | Ý nghĩa |
+|---|---|
+| `PM_KEY` | Khoá chung với module (`X-PM-Key`). Để trống = Worker mở công khai. |
+
+## CPU / chi phí
+
+Mỗi ảnh cần decode + crop/resize + composite + encode. Đo trên máy local
+(Photon WASM): ~1.2s CPU cho ảnh 1024×1024.
+
+- **Workers Free**: giới hạn 10ms CPU/request → chắc chắn lỗi `1102`.
+- **Workers Paid** ($5/tháng): 30s CPU mặc định → thoải mái. Đây là mức cần dùng.
+
+## Thêm khung mới
+
+1. Bỏ PNG vào `assets/frames/`.
+2. `npm run catalog` → sinh lại `src/data/filters.json` (id = tên file không đuôi).
+3. `npm run worker:frames` → sinh `worker/src/frames.ts`.
+4. `cd worker && npx wrangler deploy` (nếu chỉ thêm ảnh thì không cần deploy lại
+   Worker, vì Worker tải PNG theo URL do module gửi).
+5. `npm run build -- --worker <url>` → push `dist/`.
+
+## Giới hạn
+
+- Ảnh được cover-crop về vuông 1024×1024 (giống khung Locket).
+- Frame PNG phải là ảnh vuông hoặc sẽ bị scale về 1024×1024.
+- Photobooth 4 ô thật (ghép 4 tấm) chưa làm — hiện chỉ vẽ 1 khung lên 1 ảnh.
+- AI filter (`stk_*`) vẫn đi thẳng ra server Locket, không qua Worker.

@@ -1,6 +1,6 @@
 # CHECKPOINT — ProjectMemoria (Shadowrocket)
 
-> Cập nhật: 2026-12-11 · Trạng thái: **đã push GitHub public và kiểm tra URL raw; còn kiểm chứng trên máy thật.**
+> Cập nhật: 2026-12-11 · Trạng thái: **đã đổi Remote Config sang schema đầy đủ (camelCase + `remoteFilters`) và thêm Worker ghép khung; chờ test máy thật + deploy Worker.**
 > Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main` (repo: https://github.com/ndtai1527/ProjectMemoria).
 
 ---
@@ -9,27 +9,31 @@
 
 ### 1.1 Cấu trúc repo
 ```
-assets/            frames/ (41), stickers/ (41), widget/ (5), widget/daily/ (7)
+assets/            frames/ (40), stickers/ (41), widget/ (5), widget/daily/ (7)
 src/engine/        01-lib → 02-data → 03-remoteconfig → 04-revenuecat
                    → 05-locketapi → 06-photobooth → 07-entry
-src/data/          locket-catalog.json (32 id filter Locket), flags.json (296 key),
-                   filters.json (40 asset dự phòng), captions.json (287 caption / 10 nhóm),
+src/data/          filters.json (40 khung + 3 nhóm + picker), flags.json (296 key),
+                   captions.json (287 caption / 10 nhóm),
                    quotes.json (70 quote), widget.json,
                    extras.mjs (20 script mở rộng: YouTube, Spotify, ...)
-tools/             build.mjs, gen-catalog.mjs, gen-quotes.mjs, check.mjs
-test/              engine.test.mjs (16 test, pass 100%)
+worker/            Cloudflare Worker ghép khung (Photon WASM), src/frames.ts tự sinh
+tools/             build.mjs, gen-catalog.mjs, gen-quotes.mjs,
+                   gen-worker-frames.mjs, check.mjs
+test/              engine.test.mjs (19 test, pass 100%)
 dist/              ProjectMemoria.js (~140KB), ProjectMemoria.conf,
                    ProjectMemoria.sgmodule, manifest.json
-docs/              INSTALL.vi.md, TROUBLESHOOT.vi.md, AI.vi.md
+docs/              INSTALL.vi.md, TROUBLESHOOT.vi.md, AI.vi.md, WORKER.vi.md
 README.md, CHECKPOINT.md, package.json
 _legacy/           đồ cũ, đã .gitignore
 ```
 
 ### 1.2 Engine
-- Remote Config: 296 flag + camera catalog **32 id filter có sẵn của Locket, 6 nhóm** (`sheet_filters` + `picker_filters`, snake_case, không `remoteFilters`) + widget frame + popup + 287 caption/quote (217 gốc + 70 quote/STT).
+- Remote Config: 296 flag + `camera_filter_config` **schema đầy đủ như bản đang chạy được của B1sTeam**: `showFilterButton`/`allowsCustomFilters`/`referenceImageAttachmentEnabled`/`sheetEnabled`/`openSheetImmediately` (gửi kèm snake_case), `pickerFilters` + `picker_filters`, `filterGroups` + `sheetFilters`, và `remoteFilters` định nghĩa đầy đủ 40 khung (`uid,id,name,prompt,overlay,imageUrl,overlayImageUrl,icon…`).
+- Thêm `celebrity_filter_config` = `{celebrityUid:"locket_admin_custom", cameraFilterConfig:<cùng config>}` — key bắt buộc để app mở bảng chọn khung (B1sTeam + Xwuan đều dùng).
+- Id khung không còn trùng id Locket: `photobooth_4cut` → `pb_photobooth_4cut`, `photobooth_cute` → `pb_photobooth_cute`, `photoboot` → `pb_photobooth_classic`.
 - RevenueCat: chèn Gold, map product → Gold, tạo `subscriber` nếu thiếu.
 - `api.locketcamera.com`: badge Gold, unblur, unlock, mock `changeProfileInfo`.
-- Photobooth/khung: request mock 200 + `outputUrl` = ảnh gốc **và** `{response:{...}}` (hỗ trợ cả 2 kiểu Shadowrocket).
+- Photobooth/khung: có `--worker` → chuyển `generateFilteredImage` sang Worker (`POST /burn`), lỗi/timeout thì trả ảnh gốc; không có Worker thì mock 200 + `outputUrl` = ảnh gốc (cả `{status,headers,body}` và `{response:{...}}`).
 - Response fallback: nếu mock không chạy, vẫn dọn lỗi thành 200.
 - `stk_*` AI: passthrough, không gửi ảnh đi đâu.
 - An toàn: không `$done({})` ở response, gzip/bytes passthrough, decode UTF-8 thủ công, body Uint8Array.
@@ -37,23 +41,32 @@ _legacy/           đồ cũ, đã .gitignore
 - Dọn dẹp: bỏ credit/URL tác giả cũ khỏi bản build; `npm run quotes` tự loại caption trùng nội dung; `npm run check` báo lỗi nếu trùng.
 
 ### 1.3 Build / config
-- `npm run build` sinh JS + `.conf` + `.sgmodule` + manifest, tự kiểm tra asset tồn tại.
+- `npm run build` sinh JS + `.conf` + `.sgmodule` + manifest, tự kiểm tra asset tồn tại; `npm run build` cũng sinh `worker/src/frames.ts`.
 - `.conf`: General, Host, Rule (QUIC/Sentry + YouTube), Header Rewrite (ETag), URL Rewrite (chặn QC video), 27 script hook (7 LG + 20 mở rộng), Map Local, MITM 30 host.
 - Phần mở rộng merge từ config All In One (duyvinh09): YouTube Premium, Spotify, SoundCloud, AlightMotion, PicsArt, Wink, Truecaller, Lightroom, KineMaster, CamScanner, BeautyPlus, iTunes, Snow, Meitu, Sub-Store. Đã loại Locket + RevenueCat + VSCO (VSCO chạy trên host RevenueCat, sẽ tranh chấp với hook Gold).
 - `.sgmodule`: bản bổ sung, MITM `%APPEND%`, không có `FINAL`.
-- Options: `--base`, `--duration` (mặc định 60), `--widget`, `--revenuecat off`, `--mock-shape both|direct|wrapped`, `--out`, `--quiet`.
+- Options: `--base`, `--duration` (mặc định 60), `--widget`, `--revenuecat off`, `--mock-shape both|direct|wrapped`, `--worker <https URL>`, `--worker-key <secret>`, `--out`, `--quiet`.
 
-### 1.4 Kiểm thử
-- `npm test`: 16/16 pass (RC giữ key lạ, không phá URL; camera_frame_config/photo_frame_event; gzip; RevenueCat; photobooth JSON + Uint8Array; AI passthrough; API badge/402; request strip header; profile mock; passthrough).
-- `npm run check`: validate section, regex, trùng tên script, HTTPS, MITM, asset.
+### 1.4 Worker ghép khung
+- `worker/src/index.ts`: `GET /health`, `GET /frames`, `POST /burn` (body request Locket) và `GET /burn?f=<id>&u=<photoUrl>` (xem trước).
+- Tải ảnh + PNG khung (jsDelivr), cover-crop 1024×1024, vẽ khung bằng Photon (`@cf-wasm/photon`), trả JPEG base64 trong `result.outputUrl` đúng dạng Locket chờ.
+- Quét body đệ quy để lấy `imageUrl`/`input_url`… và id filter (kể cả `prompt`); không lưu ảnh.
+- `PM_KEY` (secret, tuỳ chọn) kiểm tra header `X-PM-Key`.
+- Đo local: decode + composite + encode ≈ 1.2s CPU → **cần Workers Paid** (Free 10ms sẽ lỗi 1102).
+- `worker/package.json`, `wrangler.toml`, `tsconfig.json`; `tsc --noEmit` pass.
+
+### 1.5 Kiểm thử
+- `npm test`: 19/19 pass (RC giữ key lạ, không phá URL; schema camera filter mới; gzip; RevenueCat; photobooth JSON + Uint8Array; AI passthrough; Worker forward + fallback; API badge/402; request strip header; profile mock; passthrough).
+- `npm run check`: validate section, regex, trùng tên script, HTTPS, MITM, asset, `worker/src/frames.ts` khớp `filters.json`.
 
 ---
 
 ## 2. Chưa làm
 
-- [x] **Push GitHub public** `ndtai1527/ProjectMemoria` nhánh `main` — đã kiểm tra 4 URL raw trả 200, JS remote khớp hash local.
-- [ ] **Test trên iPhone thật**: video 60s, photobooth, khung, caption, badge, widget.
-- [ ] Photobooth 4-cut đủ 4 tấm: cần backend ghép ảnh + khung (Cloudflare Worker); JS Shadowrocket không xử lý ảnh được.
+- [x] **Push GitHub public** `ndtai1527/ProjectMemoria` nhánh `main` — đã kiểm tra URL raw trả 200, JS remote khớp hash local.
+- [ ] **Test trên iPhone thật**: bảng chọn khung mới, video 60s, caption, badge, widget.
+- [ ] **Deploy Worker** Cloudflare (cần tài khoản + Workers Paid) rồi build kèm `--worker <url>`; xem `docs/WORKER.vi.md`.
+- [ ] Photobooth 4-cut đủ 4 tấm: Worker hiện chỉ vẽ 1 khung lên 1 ảnh.
 - [ ] Nếu Locket đổi API: cập nhật `05`/`06`/`07` và chạy lại test.
 - [ ] (Tuỳ chọn) Bật AI filter theo `docs/AI.vi.md`.
 - [ ] (Tuỳ chọn) Thêm ảnh preview filter nếu app yêu cầu field khác.
@@ -70,6 +83,9 @@ npm run check
 # Base mặc định đúng repo public:
 #   https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main
 npm run build
+
+# Có Worker ghép khung:
+npm run build -- --worker https://projectmemoria-frame.<account>.workers.dev --worker-key <PM_KEY>
 
 # Cập nhật code lên GitHub (remote đã trỏ đúng)
 git add -A
@@ -99,6 +115,8 @@ https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/assets/frames/kh
 | Host | GitHub raw |
 | Video | 60s (`--duration` để đổi) |
 | AI | Không bật; `stk_*` passthrough |
+| Khung tự chế | Worker Cloudflare (`--worker`), không có thì trả ảnh gốc |
+| Output Worker | JPEG 1024×1024, `result.outputUrl` data URL |
 | Mock shape | Trả cả `{status,headers,body}` và `{response:{...}}` |
 | RevenueCat | Bật (tắt bằng `--revenuecat off`) |
 | FINAL | `DIRECT` (đổi `PROXY` nếu cần) |

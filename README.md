@@ -33,11 +33,11 @@ Module mở khoá **Locket Gold** trên iOS qua Shadowrocket: video dài, Photob
 Locket app
    │  HTTPS (MITM)
    ├─ firebaseremoteconfig.googleapis.com ──► Remote Config patch
-   │     Gold, video 60s, catalog filter, widget, caption, tắt QC
+   │     Gold, video 60s, catalog khung, widget, caption, tắt QC
    ├─ api.revenuecat.com ───────────────────► chèn Gold vào subscriber
    ├─ api.locketcamera.com ─────────────────► badge, unblur, mock profile
-   └─ .../generateFilteredImage ────────────► mock 200 + ảnh gốc
-         (Photobooth/khung do app tự ghép, không tốn AI)
+   └─ .../generateFilteredImage ────────────► Worker ghép khung (tuỳ chọn)
+          id filter có sẵn của Locket đi thẳng; id khung tự chế → Worker
 ```
 
 Toàn bộ engine là **một file JS** (`dist/ProjectMemoria.js`), được đăng ký nhiều lần với các `pattern` khác nhau. Asset nằm trong `assets/`, URL được sinh lúc build.
@@ -46,10 +46,12 @@ Toàn bộ engine là **một file JS** (`dist/ProjectMemoria.js`), được đ�
 src/
   engine/     01-lib → 02-data → 03-remoteconfig → 04-revenuecat
               → 05-locketapi → 06-photobooth → 07-entry
-  data/       locket-catalog.json (id filter Locket), flags.json, captions.json,
-              quotes.json, widget.json, filters.json (asset dự phòng)
+  data/       filters.json (40 khung/asset), flags.json, captions.json,
+              quotes.json, widget.json
 assets/       frames/, stickers/, widget/
-tools/        build.mjs, gen-catalog.mjs, gen-quotes.mjs, check.mjs
+worker/       Cloudflare Worker ghép khung (tuỳ chọn) — xem docs/WORKER.vi.md
+tools/        build.mjs, gen-catalog.mjs, gen-quotes.mjs,
+              gen-worker-frames.mjs, check.mjs
 dist/         ProjectMemoria.js, ProjectMemoria.conf, ProjectMemoria.sgmodule
 ```
 
@@ -108,18 +110,30 @@ Kết quả trong `dist/`:
 Sau khi build, chạy:
 
 ```bash
-npm test        # 14 test engine trong vm
-npm run check   # validate .conf, regex, MITM, asset
+npm test        # 19 test engine trong vm
+npm run check   # validate .conf, regex, MITM, asset, worker
+```
+
+### Ghép khung bằng Worker (tuỳ chọn)
+
+App Store không tự vẽ PNG khung tải từ URL ngoài, nên muốn ảnh có viền thật
+thì cần Cloudflare Worker ghép ảnh. Xem [docs/WORKER.vi.md](docs/WORKER.vi.md).
+
+```bash
+cd worker && npm install && npx wrangler login && npx wrangler deploy
+npm run build -- --worker https://projectmemoria-frame.<account>.workers.dev
 ```
 
 ### Đổi catalog / thêm khung
 
 1. Thêm file vào `assets/frames/` (tên file = `id` filter).
 2. Chạy `npm run catalog` để sinh lại `src/data/filters.json` + `widget.json`.
-3. `npm run build`.
+3. Chạy `npm run worker:frames` để sinh `worker/src/frames.ts`.
+4. `npm run build` (kèm `--worker <url>` nếu dùng Worker).
 
-Tên file nên theo tiền tố: `khung_`, `frame_`, `pb_`, `photobooth_`, `cmt_`, `stk_`.
-`stk_*` được đánh dấu AI và **không** được mock.
+Tên file nên theo tiền tố: `khung_`, `frame_`, `pb_`, `sinh_nh_`, `sticker_b_`,
+`cmt_`, `hom_nay_an_gi`. Tránh trùng id filter có sẵn của Locket
+(`photobooth_4cut`, `photobooth_cute`, `cutesy`…).
 
 ### Thêm quote / caption
 
@@ -141,7 +155,8 @@ Muốn thêm nhóm caption khác, sửa trực tiếp `src/data/captions.json` t
 - **RevenueCat Trusted Entitlements:** sửa body làm SDK báo `verification = .failed`. Đây là thông tin, Locket hiện không chặn. Tầng chính vẫn là Remote Config. Nếu tương lai app chặn chữ ký, build với `--revenuecat off`.
 - **AI filter:** cần server thật (ảnh → ảnh, giữ khuôn mặt). Engine cố tình passthrough `stk_*`; đừng bật filter AI trong app. Xem [docs/AI.vi.md](docs/AI.vi.md) để biết cách mở lại.
 - **Video dài:** phụ thuộc phiên bản Locket. 60s đã chạy được trên một số bản; máy khác có thể cần `--duration` thấp hơn.
-- **Photobooth/khung:** app tự ghép overlay ở client. Nếu Locket đổi API (trả ảnh đã render sẵn), cần backend.
+- **Khung tự chế:** app App Store không tự vẽ overlay PNG từ URL ngoài. Muốn có viền thật phải dùng Worker ghép ảnh ([docs/WORKER.vi.md](docs/WORKER.vi.md)); Workers Free thường vượt CPU 10ms → cần Workers Paid ($5/tháng).
+- **Photobooth 4 ô:** Worker hiện chỉ vẽ 1 khung lên 1 ảnh, chưa ghép lưới 4 tấm.
 - **MITM:** chỉ áp dụng cho đúng các host trong `[MITM]`; không giải mã toàn bộ traffic.
 - **iOS/Shadowrocket:** không hỗ trợ Loon/Quantumult X/Surge (dù cú pháp gần giống).
 
@@ -150,7 +165,8 @@ Muốn thêm nhóm caption khác, sửa trực tiếp `src/data/captions.json` t
 ## Bảo mật & riêng tư
 
 - Không có token, không gọi server lạ. Mọi patch chạy trên máy.
-- Không upload ảnh/video đi đâu thêm.
+- Nếu bật Worker ghép khung: ảnh chụp chỉ đi qua Worker **của bạn** (RAM, không lưu); xem `docs/WORKER.vi.md`.
+- Không upload ảnh/video đi đâu khác.
 - Không chặn thanh toán thật; chỉ mở khoá tính năng phía client.
 - Rủi ro ToS của Locket do người dùng tự chịu.
 

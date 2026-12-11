@@ -10,6 +10,8 @@
  *   --duration <giây>  Độ dài video Gold (mặc định 60, kẹp 5..600)
  *   --widget <id>      royal_gold | kitty_shin | lowg | citopia | daily | random
  *   --revenuecat off   Bỏ hook RevenueCat (chỉ dùng Remote Config)
+ *   --worker <url>     Cloudflare Worker ghép khung (hoặc env LG_WORKER)
+ *   --worker-key <k>   Khoá chung với Worker (header X-PM-Key; hoặc env LG_WORKER_KEY)
  *   --out <dir>        Thư mục xuất (mặc định dist)
  *   --quiet            Ít log
  */
@@ -31,6 +33,8 @@ function parseArgs(argv) {
     else if (a === '--widget') out.widget = argv[++i];
     else if (a === '--revenuecat') out.revenuecat = argv[++i];
     else if (a === '--mock-shape') out.mockShape = argv[++i];
+    else if (a === '--worker') out.worker = argv[++i];
+    else if (a === '--worker-key') out.workerKey = argv[++i];
     else if (a === '--out') out.out = argv[++i];
     else if (a === '--quiet') out.quiet = true;
     else if (a === '--help' || a === '-h') out.help = true;
@@ -70,6 +74,16 @@ const duration = Math.min(600, Math.max(5, Math.round(Number(args.duration || 60
 const revenueCat = String(args.revenuecat || 'on').toLowerCase() !== 'off';
 const mockShape = String(args.mockShape || 'both').toLowerCase();
 if (!['both', 'direct', 'wrapped'].includes(mockShape)) fail('--mock-shape phải là both | direct | wrapped');
+
+/*
+ * Worker ghép khung (Cloudflare). Để trống = không ghép, chỉ trả ảnh gốc.
+ * Ví dụ: --worker https://projectmemoria-frame.<account>.workers.dev
+ * Có thể đặt qua biến môi trường LG_WORKER / LG_WORKER_KEY để `npm test`
+ * (build lại dist) không làm mất URL Worker.
+ */
+const workerUrl = String(args.worker || process.env.LG_WORKER || '').replace(/\/+$/, '');
+if (workerUrl && !/^https:\/\//.test(workerUrl)) fail('--worker phải là URL https://');
+const workerKey = String(args.workerKey || process.env.LG_WORKER_KEY || '');
 const outDir = path.resolve(ROOT, args.out || 'dist');
 
 /* ------------------------------- data ------------------------------- */
@@ -85,20 +99,22 @@ function readJson(rel) {
 }
 
 const filters = readJson('src/data/filters.json');
-const locketCatalog = readJson('src/data/locket-catalog.json');
 const flags = readJson('src/data/flags.json');
 const captions = readJson('src/data/captions.json');
 const widget = readJson('src/data/widget.json');
 
 /* Catalog phải tự nhất quán: picker là hợp của các nhóm, không id lạ. */
-const groupIds = new Set(locketCatalog.groups.flatMap((g) => g.filterIds));
-for (const id of locketCatalog.picker) {
+const groupIds = new Set((filters.groups || []).flatMap((g) => g.filterIds));
+for (const id of filters.picker || []) {
   if (!groupIds.has(id)) fail('picker có id không nằm trong nhóm nào: ' + id);
 }
 for (const id of groupIds) {
-  if (!locketCatalog.picker.includes(id)) fail('nhóm có id thiếu trong picker: ' + id);
+  if (!(filters.picker || []).includes(id)) fail('nhóm có id thiếu trong picker: ' + id);
 }
-if (!locketCatalog.picker.length) fail('src/data/locket-catalog.json: picker rỗng');
+if (!(filters.picker || []).length) fail('src/data/filters.json: picker rỗng');
+for (const g of filters.groups || []) {
+  if (!g.title || !g.title.en || !g.title.vi) fail('nhóm ' + g.id + ' thiếu title {en, vi}');
+}
 
 /* Mọi asset phải tồn tại thật — tránh filter hiện icon vỡ. */
 const missing = [];
@@ -139,7 +155,6 @@ if (!validWidgets.has(widgetChoice)) {
 
 const data = {
   filters,
-  locketCatalog,
   flags: withDuration(flags),
   captions,
   widget
@@ -167,6 +182,8 @@ const options = {
   widgetFrame: widgetChoice,
   revenueCat: revenueCat ? 'on' : 'off',
   mockShape: mockShape,
+  workerUrl: workerUrl,
+  workerKey: workerKey,
   includeAiFilters: false
 };
 
@@ -179,7 +196,7 @@ engine = engine
 
 const banner = `/*!
  * ProjectMemoria for Shadowrocket — build ${buildId}
- * Video ${duration}s · ${locketCatalog.picker.length} filter (id Locket) · widget ${widgetChoice} · RevenueCat ${revenueCat ? 'on' : 'off'}
+ * Video ${duration}s · ${filters.filters.length} khung · widget ${widgetChoice} · RevenueCat ${revenueCat ? 'on' : 'off'} · Worker ${workerUrl ? 'on' : 'off'}
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */`;
 
@@ -277,7 +294,7 @@ const MITM_HOSTS = [
 
 const conf = `# ============================================================
 #  ProjectMemoria — Shadowrocket config
-#  Build ${buildId} · video ${duration}s · ${locketCatalog.picker.length} filter id Locket
+#  Build ${buildId} · video ${duration}s · ${filters.filters.length} khung · Worker ${workerUrl ? 'on' : 'off'}
 #
 #  CÁCH DÙNG
 #   1. Host repo này trên HTTPS (GitHub raw / Pages / Worker).
@@ -364,8 +381,9 @@ const manifest = {
   base,
   scriptUrl,
   assetBase: options.assetBase,
-  catalog: locketCatalog.picker.length,
-  groups: locketCatalog.groups.length,
+  catalog: filters.filters.length,
+  groups: filters.groups.length,
+  worker: workerUrl || null,
   assets: filters.filters.length,
   captions: captions.reduce((n, s) => n + (s.items ? s.items.length : 0), 0),
   flags: Object.keys(data.flags).length,
@@ -381,8 +399,7 @@ log('  base       : ' + base);
 log('  script     : ' + scriptUrl);
 log('  assets     : ' + options.assetBase);
 log('  video      : ' + duration + 's');
-log('  filters    : ' + locketCatalog.picker.length + ' id Locket (' + locketCatalog.groups.length + ' nhóm)');
-log('  assets     : ' + filters.filters.length + ' ảnh trong assets/');
+log('  filters    : ' + filters.filters.length + ' khung (' + filters.groups.length + ' nhóm)');
 log('  captions   : ' + manifest.captions);
 log('  widget     : ' + widgetChoice);
 log('  revenuecat : ' + (revenueCat ? 'on' : 'off'));

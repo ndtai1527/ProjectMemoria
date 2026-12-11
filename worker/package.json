@@ -1,0 +1,20 @@
+{
+  "name": "projectmemoria-frame",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Cloudflare Worker ghép khung PNG (ProjectMemoria) — không AI",
+  "type": "module",
+  "scripts": {
+    "frames": "node ../tools/gen-worker-frames.mjs",
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "dependencies": {
+    "@cf-wasm/photon": "^0.4.0"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^4.20251201.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.0.0"
+  }
+}

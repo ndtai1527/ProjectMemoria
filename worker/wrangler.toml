@@ -1,0 +1,31 @@
+# ProjectMemoria — Worker ghép khung (Cloudflare Workers)
+#
+# Deploy:
+#   cd worker
+#   npm install
+#   npx wrangler login
+#   npx wrangler secret put PM_KEY     # tuỳ chọn: khoá chung với module
+#   npx wrangler deploy
+#
+# Sau khi có URL (https://projectmemoria-frame.<account>.workers.dev):
+#   npm run build -- --worker https://projectmemoria-frame.<account>.workers.dev --worker-key <PM_KEY>
+
+name = "projectmemoria-frame"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+# Photon (Rust → WASM) dùng để decode/crop/composite/encode ảnh.
+[[rules]]
+type = "CompiledWasm"
+globs = ["**/*.wasm"]
+fallthrough = true
+
+[vars]
+# Gốc chứa assets/ của repo (phải là https, phục vụ được ảnh PNG).
+ASSET_BASE = "https://cdn.jsdelivr.net/gh/ndtai1527/ProjectMemoria@main/assets"
+# User-Agent khi tải ảnh từ CDN Locket (một số CDN chặn UA lạ).
+PHOTO_UA = "Locket/3938"
+
+[observability]
+enabled = false
