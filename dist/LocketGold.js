@@ -1,5 +1,5 @@
 /*!
- * LocketGold for Shadowrocket — build mxihul73
+ * LocketGold for Shadowrocket — build mxihwj0l
  * Video 60s · 40 filter · widget royal_gold · RevenueCat on
  * Nguồn tham khảo: Xwuan-Tweaks, dinhtuan07/Hakaiz, phung232010-cloud/locket-vip.
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
@@ -225,7 +225,7 @@ function lgDeepGet(obj, path) {
  * ========================================================================= */
 
 var LG_OPTIONS = {
-    "version": "mxihul73",
+    "version": "mxihwj0l",
     "assetBase": "https://raw.githubusercontent.com/ductai/locketGold/main/assets",
     "duration": 60,
     "widgetFrame": "royal_gold",
@@ -635,6 +635,9 @@ function lgTransformNode(node, depth) {
         if (lgHas(node, 'blurred_image_url')) node.blurred_image_url = clearUrl;
         if (lgHas(node, 'preview_url') && node.is_blurred === true) node.preview_url = clearUrl;
     }
+
+    /* Mọi object có uid (user/friend/sender) đều mang badge Gold như bản Go. */
+    if (lgHas(node, 'uid')) lgApplyGoldBadge(node);
 
     for (var k in node) {
         if (!Object.prototype.hasOwnProperty.call(node, k)) continue;

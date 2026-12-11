@@ -60,6 +60,9 @@ function lgTransformNode(node, depth) {
         if (lgHas(node, 'preview_url') && node.is_blurred === true) node.preview_url = clearUrl;
     }
 
+    /* Mọi object có uid (user/friend/sender) đều mang badge Gold như bản Go. */
+    if (lgHas(node, 'uid')) lgApplyGoldBadge(node);
+
     for (var k in node) {
         if (!Object.prototype.hasOwnProperty.call(node, k)) continue;
         if (k === 'badge' || k === 'is_gold' || k === 'tier') continue;
