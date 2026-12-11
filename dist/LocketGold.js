@@ -1,5 +1,5 @@
 /*!
- * LocketGold for Shadowrocket — build mxihr8e2
+ * LocketGold for Shadowrocket — build mxihul73
  * Video 60s · 40 filter · widget royal_gold · RevenueCat on
  * Nguồn tham khảo: Xwuan-Tweaks, dinhtuan07/Hakaiz, phung232010-cloud/locket-vip.
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
@@ -225,11 +225,12 @@ function lgDeepGet(obj, path) {
  * ========================================================================= */
 
 var LG_OPTIONS = {
-    "version": "mxihr8e2",
+    "version": "mxihul73",
     "assetBase": "https://raw.githubusercontent.com/ductai/locketGold/main/assets",
     "duration": 60,
     "widgetFrame": "royal_gold",
     "revenueCat": "on",
+    "mockShape": "both",
     "includeAiFilters": false
 };
 
@@ -528,7 +529,7 @@ function lgRevIsSubscriberUrl(url) {
     return /\/v1\/(subscribers|receipts)(\/|$|\?)/.test(url);
 }
 
-function lgPatchRevenueCat(obj) {
+function lgPatchRevenueCat(obj, withSubscriber) {
     if (!obj || typeof obj !== 'object') return null;
 
     /* /product_entitlement_mapping: map mọi product của Locket -> Gold */
@@ -542,6 +543,8 @@ function lgPatchRevenueCat(obj) {
             }
         }
     }
+
+    if (!withSubscriber) return obj;
 
     if (!obj.subscriber || typeof obj.subscriber !== 'object') {
         /* Response subscriber rỗng vẫn phải tạo object để SDK đọc được Gold. */
@@ -663,16 +666,13 @@ function lgChangeProfileMock() {
         data: { badge: 'locket_gold', badge_tier: 'gold', is_gold: true, success: true },
         result: { badge: 'locket_gold', badge_tier: 'gold', is_gold: true, success: true }
     });
-    return {
-        status: 200,
-        headers: headers,
-        body: body,
-        response: {
-            status: 200,
-            headers: headers,
-            body: body
-        }
-    };
+    var direct = { status: 200, headers: headers, body: body };
+    var wrapped = { response: { status: 200, headers: headers, body: body } };
+    var shape = LG_OPTIONS.mockShape || 'both';
+    if (shape === 'direct') return direct;
+    if (shape === 'wrapped') return wrapped;
+    direct.response = wrapped.response;
+    return direct;
 }
 
 /* =========================================================================
@@ -771,22 +771,20 @@ function lgMockFilterResponse(outputUrl) {
         'Access-Control-Allow-Origin': '*'
     };
     var body = JSON.stringify(payload);
+    var direct = { status: 200, headers: headers, body: body };
+    var wrapped = { response: { status: 200, headers: headers, body: body } };
+    var shape = LG_OPTIONS.mockShape || 'both';
+    if (shape === 'direct') return direct;
+    if (shape === 'wrapped') return wrapped;
+
     /*
      * Shadowrocket nhận mock theo 2 kiểu tuỳ bản:
      *   - trực tiếp: { status, headers, body }   (Xwuan dùng, đã chạy thực tế)
      *   - bọc:       { response: { status, headers, body } } (Loon/Surge)
-     * Trả cả hai để chắc chắn bản nào cũng mock được.
+     * Mặc định trả cả hai; đổi bằng --mock-shape nếu cần.
      */
-    return {
-        status: 200,
-        headers: headers,
-        body: body,
-        response: {
-            status: 200,
-            headers: headers,
-            body: body
-        }
-    };
+    direct.response = wrapped.response;
+    return direct;
 }
 
 /** Ép mọi field URL trong response filter về ảnh dự phòng, xoá error. */
@@ -875,7 +873,7 @@ function lgBytesToArrayBuffer(bytes) {
 
 function lgStatus() {
     try {
-        return $response.status || $response.statusCode || 200;
+        return Number($response.status || $response.statusCode || 200) || 200;
     } catch (e) { return 200; }
 }
 
@@ -967,7 +965,7 @@ function lgHandleRevenueCat(url, body) {
     var obj = lgJson(body.text);
     if (!obj) return lgPassBody(body);
 
-    var changed = lgPatchRevenueCat(obj);
+    var changed = lgPatchRevenueCat(obj, lgRevIsSubscriberUrl(url));
     if (!changed) return lgPassBody(body);
 
     lgWriteDiag({ phase: 'rev', reason: 'patched' });
@@ -988,8 +986,11 @@ function lgHandleLocketApi(body) {
 
     lgPatchLocketApi(obj);
 
+    var status = lgStatus();
+    if (status === 402 || status === 403) status = 200;
+
     lgWriteDiag({ phase: 'api', reason: 'patched' });
-    return lgDone({ status: lgStatus(), headers: lgPatchedHeaders(), body: JSON.stringify(obj) });
+    return lgDone({ status: status, headers: lgPatchedHeaders(), body: JSON.stringify(obj) });
 }
 
 /** Fallback: nếu request-mock không chạy, dọn response lỗi thành 200 + ảnh gốc. */
@@ -1022,6 +1023,15 @@ function lgHandleGenerateFilterResponse(body) {
  * Chỉ chặn filter nằm trong catalog (hoặc tiền tố khung/photobooth) và
  * KHÔNG chặn filter AI (stk_*) — AI cần backend thật.
  */
+function lgRequestHeaders(alsoEncoding) {
+    try {
+        if (typeof $request !== 'undefined' && $request && $request.headers) {
+            return { headers: lgCleanRequestHeaders($request.headers, alsoEncoding) };
+        }
+    } catch (e) {}
+    return {};
+}
+
 function lgHandleGenerateFilterRequest() {
     var rawBody = '';
     try {
@@ -1034,7 +1044,7 @@ function lgHandleGenerateFilterRequest() {
 
     if (!mockable && filterId && /^stk_/i.test(filterId)) {
         lgWriteDiag({ phase: 'filter', reason: 'ai_passthrough', filter: filterId });
-        return lgDone({ headers: lgCleanRequestHeaders($request.headers, false) });
+        return lgDone(lgRequestHeaders(false));
     }
 
     if (photoUrl && (mockable || !filterId)) {
@@ -1043,14 +1053,13 @@ function lgHandleGenerateFilterRequest() {
     }
 
     lgWriteDiag({ phase: 'filter', reason: 'no_photo_url', filter: filterId || 'unknown' });
-    return lgDone({ headers: lgCleanRequestHeaders($request.headers, false) });
+    return lgDone(lgRequestHeaders(false));
 }
 
 function lgHandleStripRequest(url) {
     var alsoEncoding = lgIsRemoteConfig(url) || lgIsRevenueCat(url) || lgIsLocketApi(url);
-    var headers = lgCleanRequestHeaders($request.headers, alsoEncoding);
     lgWriteDiag({ phase: 'request', reason: 'stripped' });
-    return lgDone({ headers: headers });
+    return lgDone(lgRequestHeaders(alsoEncoding));
 }
 
 /* -------------------------------- MAIN -------------------------------- */

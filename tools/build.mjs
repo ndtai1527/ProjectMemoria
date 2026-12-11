@@ -27,6 +27,7 @@ function parseArgs(argv) {
     else if (a === '--duration') out.duration = Number(argv[++i]);
     else if (a === '--widget') out.widget = argv[++i];
     else if (a === '--revenuecat') out.revenuecat = argv[++i];
+    else if (a === '--mock-shape') out.mockShape = argv[++i];
     else if (a === '--out') out.out = argv[++i];
     else if (a === '--quiet') out.quiet = true;
     else if (a === '--help' || a === '-h') out.help = true;
@@ -51,6 +52,8 @@ if (!/^https:\/\//.test(base)) fail('--base phải là URL https:// (Shadowrocke
 
 const duration = Math.min(600, Math.max(5, Math.round(Number(args.duration || 60))));
 const revenueCat = String(args.revenuecat || 'on').toLowerCase() !== 'off';
+const mockShape = String(args.mockShape || 'both').toLowerCase();
+if (!['both', 'direct', 'wrapped'].includes(mockShape)) fail('--mock-shape phải là both | direct | wrapped');
 const outDir = path.resolve(ROOT, args.out || 'dist');
 
 /* ------------------------------- data ------------------------------- */
@@ -135,6 +138,7 @@ const options = {
   duration,
   widgetFrame: widgetChoice,
   revenueCat: revenueCat ? 'on' : 'off',
+  mockShape: mockShape,
   includeAiFilters: false
 };
 
@@ -198,7 +202,7 @@ const HEADER_LINES = [
 
 const PB_PATTERN = String.raw`^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/generateFilteredImage`;
 const RC_PATTERN = String.raw`^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+`;
-const REV_PATTERN = String.raw`^https?:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$)`;
+const REV_PATTERN = String.raw`^https?:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$|product_entitlement_mapping$)`;
 const REV_REQ_PATTERN = String.raw`^https?:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers|product_entitlement_mapping)`;
 const API_PATTERN = String.raw`^https?:\/\/api\.locketcamera\.com\/.+`;
 const PROFILE_PATTERN = String.raw`^https?:\/\/api\.locketcamera\.com\/.*changeProfileInfo.*`;
@@ -309,6 +313,7 @@ const manifest = {
   duration,
   widget: widgetChoice,
   revenueCat,
+  mockShape,
   base,
   scriptUrl,
   assetBase: options.assetBase,
@@ -332,3 +337,4 @@ log('  filters    : ' + filters.filters.length + ' (' + filters.groups.length + 
 log('  captions   : ' + manifest.captions);
 log('  widget     : ' + widgetChoice);
 log('  revenuecat : ' + (revenueCat ? 'on' : 'off'));
+log('  mock shape : ' + mockShape);

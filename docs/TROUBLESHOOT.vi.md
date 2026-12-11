@@ -33,6 +33,12 @@
 - Mở bằng trình duyệt: URL ảnh asset phải trả ảnh, không 404.
 - Kiểm tra `[Script]` có `LG_PB_Request` với pattern `generateFilteredImage`.
 - Kiểm tra `requires-body=true` cho script đó.
+- Thử đổi kiểu mock — một số bản Shadowrocket chỉ nhận 1 dạng:
+  ```bash
+  npm run build -- --mock-shape direct
+  # hoặc
+  npm run build -- --mock-shape wrapped
+  ```
 - Nếu vừa đổi host: build lại để asset URL đúng.
 
 ## 4. Khung hiện nhưng ảnh trắng / icon vỡ

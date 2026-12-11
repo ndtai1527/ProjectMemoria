@@ -90,14 +90,11 @@ function lgChangeProfileMock() {
         data: { badge: 'locket_gold', badge_tier: 'gold', is_gold: true, success: true },
         result: { badge: 'locket_gold', badge_tier: 'gold', is_gold: true, success: true }
     });
-    return {
-        status: 200,
-        headers: headers,
-        body: body,
-        response: {
-            status: 200,
-            headers: headers,
-            body: body
-        }
-    };
+    var direct = { status: 200, headers: headers, body: body };
+    var wrapped = { response: { status: 200, headers: headers, body: body } };
+    var shape = LG_OPTIONS.mockShape || 'both';
+    if (shape === 'direct') return direct;
+    if (shape === 'wrapped') return wrapped;
+    direct.response = wrapped.response;
+    return direct;
 }

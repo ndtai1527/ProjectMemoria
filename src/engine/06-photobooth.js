@@ -94,22 +94,20 @@ function lgMockFilterResponse(outputUrl) {
         'Access-Control-Allow-Origin': '*'
     };
     var body = JSON.stringify(payload);
+    var direct = { status: 200, headers: headers, body: body };
+    var wrapped = { response: { status: 200, headers: headers, body: body } };
+    var shape = LG_OPTIONS.mockShape || 'both';
+    if (shape === 'direct') return direct;
+    if (shape === 'wrapped') return wrapped;
+
     /*
      * Shadowrocket nhận mock theo 2 kiểu tuỳ bản:
      *   - trực tiếp: { status, headers, body }   (Xwuan dùng, đã chạy thực tế)
      *   - bọc:       { response: { status, headers, body } } (Loon/Surge)
-     * Trả cả hai để chắc chắn bản nào cũng mock được.
+     * Mặc định trả cả hai; đổi bằng --mock-shape nếu cần.
      */
-    return {
-        status: 200,
-        headers: headers,
-        body: body,
-        response: {
-            status: 200,
-            headers: headers,
-            body: body
-        }
-    };
+    direct.response = wrapped.response;
+    return direct;
 }
 
 /** Ép mọi field URL trong response filter về ảnh dự phòng, xoá error. */

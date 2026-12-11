@@ -18,12 +18,17 @@ const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist/manifest.json'
 const RC_URL = 'https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch';
 const REV_URL = 'https://api.revenuecat.com/v1/subscribers/locket-user';
 
-function run({ url, method = 'POST', requestBody, response }) {
+function run({ url, method = 'POST', requestBody, response, headers }) {
   let payload;
   const sandbox = {
     $done: (p) => { payload = p; },
     $persistentStore: { read: () => null, write: () => {} },
-    $request: { url, method, headers: { 'User-Agent': 'Locket/1.0', 'Accept-Encoding': 'gzip' }, body: requestBody },
+    $request: {
+      url,
+      method,
+      headers: headers === undefined ? { 'User-Agent': 'Locket/1.0', 'Accept-Encoding': 'gzip' } : headers,
+      body: requestBody
+    },
     console: { log() {}, error() {} }
   };
   if (response) sandbox.$response = { url, status: 200, headers: {}, ...response };
@@ -113,6 +118,7 @@ test('RevenueCat: product_entitlement_mapping được map về Gold', () => {
   });
   const out = json(payload);
   assert.deepEqual(out.product_entitlement_mapping.locket_1600_1y, ['Gold']);
+  assert.equal(out.subscriber, undefined);
 });
 
 test('Photobooth/khung: mock 200 + outputUrl = ảnh gốc (cả 2 kiểu mock)', () => {
@@ -162,6 +168,23 @@ test('api.locketcamera.com: gắn badge Gold + bỏ blur', () => {
   assert.equal(out.data.user.is_locked, false);
   assert.equal(out.data.badge, 'locket_gold');
   assert.equal(out.data.moments[0].requires_gold, false);
+});
+
+test('api.locketcamera.com: 402/403 được hạ về 200', () => {
+  const payload = run({
+    url: 'https://api.locketcamera.com/getFilters',
+    response: { status: 402, body: JSON.stringify({ result: { error: 'paywall', requires_gold: true, unlocked: false } }) }
+  });
+  assert.equal(payload.status, 200);
+  const out = json(payload);
+  assert.equal(out.result.requires_gold, false);
+  assert.equal(out.result.unlocked, true);
+});
+
+test('Request không có headers: không xoá sạch header', () => {
+  const payload = run({ url: 'https://firebaseremoteconfig.googleapis.com/x', headers: null });
+  assert.equal(payload.headers, undefined);
+  assert.equal(Object.keys(payload).length, 0);
 });
 
 test('changeProfileInfo: mock profile Gold', () => {

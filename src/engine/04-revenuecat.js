@@ -57,7 +57,7 @@ function lgRevIsSubscriberUrl(url) {
     return /\/v1\/(subscribers|receipts)(\/|$|\?)/.test(url);
 }
 
-function lgPatchRevenueCat(obj) {
+function lgPatchRevenueCat(obj, withSubscriber) {
     if (!obj || typeof obj !== 'object') return null;
 
     /* /product_entitlement_mapping: map mọi product của Locket -> Gold */
@@ -71,6 +71,8 @@ function lgPatchRevenueCat(obj) {
             }
         }
     }
+
+    if (!withSubscriber) return obj;
 
     if (!obj.subscriber || typeof obj.subscriber !== 'object') {
         /* Response subscriber rỗng vẫn phải tạo object để SDK đọc được Gold. */

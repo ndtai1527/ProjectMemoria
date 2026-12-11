@@ -87,6 +87,10 @@ npm run build -- --duration 40 --widget daily
 
 # Tắt RevenueCat (chỉ dùng Remote Config)
 npm run build -- --revenuecat off
+
+# Nếu photobooth không hiện: thử đổi kiểu mock (mặc định both)
+npm run build -- --mock-shape direct
+npm run build -- --mock-shape wrapped
 ```
 
 Kết quả trong `dist/`:

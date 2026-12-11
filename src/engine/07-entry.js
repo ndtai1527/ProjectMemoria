@@ -48,7 +48,7 @@ function lgBytesToArrayBuffer(bytes) {
 
 function lgStatus() {
     try {
-        return $response.status || $response.statusCode || 200;
+        return Number($response.status || $response.statusCode || 200) || 200;
     } catch (e) { return 200; }
 }
 
@@ -140,7 +140,7 @@ function lgHandleRevenueCat(url, body) {
     var obj = lgJson(body.text);
     if (!obj) return lgPassBody(body);
 
-    var changed = lgPatchRevenueCat(obj);
+    var changed = lgPatchRevenueCat(obj, lgRevIsSubscriberUrl(url));
     if (!changed) return lgPassBody(body);
 
     lgWriteDiag({ phase: 'rev', reason: 'patched' });
@@ -161,8 +161,11 @@ function lgHandleLocketApi(body) {
 
     lgPatchLocketApi(obj);
 
+    var status = lgStatus();
+    if (status === 402 || status === 403) status = 200;
+
     lgWriteDiag({ phase: 'api', reason: 'patched' });
-    return lgDone({ status: lgStatus(), headers: lgPatchedHeaders(), body: JSON.stringify(obj) });
+    return lgDone({ status: status, headers: lgPatchedHeaders(), body: JSON.stringify(obj) });
 }
 
 /** Fallback: nếu request-mock không chạy, dọn response lỗi thành 200 + ảnh gốc. */
@@ -195,6 +198,15 @@ function lgHandleGenerateFilterResponse(body) {
  * Chỉ chặn filter nằm trong catalog (hoặc tiền tố khung/photobooth) và
  * KHÔNG chặn filter AI (stk_*) — AI cần backend thật.
  */
+function lgRequestHeaders(alsoEncoding) {
+    try {
+        if (typeof $request !== 'undefined' && $request && $request.headers) {
+            return { headers: lgCleanRequestHeaders($request.headers, alsoEncoding) };
+        }
+    } catch (e) {}
+    return {};
+}
+
 function lgHandleGenerateFilterRequest() {
     var rawBody = '';
     try {
@@ -207,7 +219,7 @@ function lgHandleGenerateFilterRequest() {
 
     if (!mockable && filterId && /^stk_/i.test(filterId)) {
         lgWriteDiag({ phase: 'filter', reason: 'ai_passthrough', filter: filterId });
-        return lgDone({ headers: lgCleanRequestHeaders($request.headers, false) });
+        return lgDone(lgRequestHeaders(false));
     }
 
     if (photoUrl && (mockable || !filterId)) {
@@ -216,14 +228,13 @@ function lgHandleGenerateFilterRequest() {
     }
 
     lgWriteDiag({ phase: 'filter', reason: 'no_photo_url', filter: filterId || 'unknown' });
-    return lgDone({ headers: lgCleanRequestHeaders($request.headers, false) });
+    return lgDone(lgRequestHeaders(false));
 }
 
 function lgHandleStripRequest(url) {
     var alsoEncoding = lgIsRemoteConfig(url) || lgIsRevenueCat(url) || lgIsLocketApi(url);
-    var headers = lgCleanRequestHeaders($request.headers, alsoEncoding);
     lgWriteDiag({ phase: 'request', reason: 'stripped' });
-    return lgDone({ headers: headers });
+    return lgDone(lgRequestHeaders(alsoEncoding));
 }
 
 /* -------------------------------- MAIN -------------------------------- */
