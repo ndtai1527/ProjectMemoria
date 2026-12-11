@@ -17,18 +17,21 @@ var LG_FILTER_CACHE = null;
  *
  *   - 5 boolean gửi CẢ camelCase lẫn snake_case;
  *   - pickerFilters + picker_filters (mảng id phẳng);
- *   - filterGroups + sheetFilters: mỗi nhóm {id, title {en,vi}, filterIds, filter_ids};
- *   - remoteFilters: ĐỊNH NGHĨA ĐẦY ĐỦ từng khung (uid/id/name/prompt/overlay/
- *     imageUrl/overlayImageUrl/icon/...). App đọc danh sách từ đây nên id tự chế
- *     vẫn hiện trong bảng chọn.
+ *   - filterGroups / filter_groups / sheetFilters / sheet_filters: mỗi nhóm
+ *     {id, title {en,vi}, filterIds, filter_ids};
+ *   - remoteFilters / remote_filters / filters: ĐỊNH NGHĨA ĐẦY ĐỦ từng khung
+ *     (uid/id/name/prompt/overlay/imageUrl/overlayImageUrl/icon/...). App đọc
+ *     danh sách từ đây nên id tự chế vẫn hiện trong bảng chọn.
+ *
+ * Vì không biết bản Locket trên máy đọc tên key nào (B1sTeam chỉ gửi camelCase,
+ * Xwuan gửi cả hai), bản này gửi HỢP của hai bên — thừa key không hại, thiếu thì
+ * app rơi về 3 filter mặc định.
  *
  * Ngoài ra phải ghi thêm `celebrity_filter_config` = {celebrityUid,
  * cameraFilterConfig: <cùng object>} — cả B1sTeam và Xwuan đều làm vậy; thiếu
- * key này app không mở bảng chọn khung (chỉ hiện 3 filter mặc định).
+ * key này app không mở bảng chọn khung.
  *
- * Bản snake_case tối giản (chỉ id có sẵn của Locket) đã thử và app KHÔNG hiện
- * bảng chọn, nên giữ schema đầy đủ này. Phần ghép ảnh do Worker làm
- * (app App Store không tự vẽ overlay PNG tải từ URL ngoài).
+ * Phần ghép ảnh do Worker làm (app App Store không tự vẽ overlay PNG tải từ URL ngoài).
  */
 function lgBuildFilterEntries() {
     if (LG_FILTER_CACHE) return LG_FILTER_CACHE;
@@ -132,8 +135,12 @@ function lgBuildCameraConfig() {
         pickerFilters: picker,
         picker_filters: picker,
         filterGroups: groups,
+        filter_groups: groups,
         sheetFilters: groups,
-        remoteFilters: entries
+        sheet_filters: groups,
+        remoteFilters: entries,
+        remote_filters: entries,
+        filters: entries
     };
 }
 

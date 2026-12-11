@@ -101,11 +101,13 @@ for (const key of [
   if (!(key in flagsData)) errors.push('flags.json thiếu ' + key);
 }
 
-/* camera_filter_config: dạng đầy đủ đang chạy được (camelCase + remoteFilters) */
+/* camera_filter_config: schema hợp nhất B1sTeam + Xwuan (camelCase + snake_case) */
 const filtersData = JSON.parse(read('src/data/filters.json'));
 if (!/remoteFilters/.test(jsCode)) errors.push('Engine thiếu remoteFilters trong camera_filter_config.');
+if (!/remote_filters/.test(jsCode)) errors.push('Engine thiếu remote_filters (alias cho bản Locket mới).');
 if (!/pickerFilters/.test(jsCode)) errors.push('Engine thiếu pickerFilters.');
 if (!/filterGroups/.test(jsCode)) errors.push('Engine thiếu filterGroups.');
+if (!/filter_groups/.test(jsCode)) errors.push('Engine thiếu filter_groups (alias cho bản Locket mới).');
 if (!/entries\.celebrity_filter_config/.test(jsCode)) errors.push('Engine thiếu celebrity_filter_config (app sẽ không mở bảng chọn khung).');
 for (const k of ['camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
   if (new RegExp('entries\\.' + k).test(jsCode)) errors.push('Engine ghi key không dùng: ' + k);

@@ -28,7 +28,7 @@ _legacy/           đồ cũ, đã .gitignore
 ```
 
 ### 1.2 Engine
-- Remote Config: 296 flag + `camera_filter_config` **schema đầy đủ như bản đang chạy được của B1sTeam**: `showFilterButton`/`allowsCustomFilters`/`referenceImageAttachmentEnabled`/`sheetEnabled`/`openSheetImmediately` (gửi kèm snake_case), `pickerFilters` + `picker_filters`, `filterGroups` + `sheetFilters`, và `remoteFilters` định nghĩa đầy đủ 40 khung (`uid,id,name,prompt,overlay,imageUrl,overlayImageUrl,icon…`).
+- Remote Config: 296 flag + `camera_filter_config` **schema hợp nhất B1sTeam + Xwuan**: `showFilterButton`/`allowsCustomFilters`/`referenceImageAttachmentEnabled`/`sheetEnabled`/`openSheetImmediately` (kèm snake_case), `pickerFilters` + `picker_filters`, `filterGroups` + `filter_groups` + `sheetFilters` + `sheet_filters`, và `remoteFilters` + `remote_filters` + `filters` định nghĩa đầy đủ 40 khung (`uid,id,name,prompt,overlay,imageUrl,overlayImageUrl,icon…`).
 - Thêm `celebrity_filter_config` = `{celebrityUid:"locket_admin_custom", cameraFilterConfig:<cùng config>}` — key bắt buộc để app mở bảng chọn khung (B1sTeam + Xwuan đều dùng).
 - Id khung không còn trùng id Locket: `photobooth_4cut` → `pb_photobooth_4cut`, `photobooth_cute` → `pb_photobooth_cute`, `photoboot` → `pb_photobooth_classic`.
 - RevenueCat: chèn Gold, map product → Gold, tạo `subscriber` nếu thiếu.

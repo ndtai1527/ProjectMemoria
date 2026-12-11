@@ -43,19 +43,22 @@
 
 ## 4. Bảng filter trống / không có cửa sổ chọn khung
 
-- `camera_filter_config` phải ở **dạng đầy đủ** (camelCase + `remoteFilters`), đúng
-  như bản đang chạy được của B1sTeam:
+- `camera_filter_config` phải ở **dạng hợp nhất** (camelCase **và** snake_case), đúng
+  như bản đang chạy được của B1sTeam + Xwuan:
   - `showFilterButton`, `allowsCustomFilters`, `referenceImageAttachmentEnabled`,
     `sheetEnabled`, `openSheetImmediately` (gửi kèm bản snake_case);
   - `pickerFilters` + `picker_filters` (mảng id phẳng);
-  - `filterGroups` + `sheetFilters` (mỗi nhóm có `title {en, vi}`, `filterIds`, `filter_ids`);
-  - `remoteFilters`: **định nghĩa đầy đủ từng khung** (`uid, id, name, prompt, overlay,
-    imageUrl, overlayImageUrl, icon…`). App đọc danh sách từ đây.
+  - `filterGroups` + `filter_groups` + `sheetFilters` + `sheet_filters` (mỗi nhóm có
+    `title {en, vi}`, `filterIds`, `filter_ids`);
+  - `remoteFilters` + `remote_filters` + `filters`: **định nghĩa đầy đủ từng khung**
+    (`uid, id, name, prompt, overlay, imageUrl, overlayImageUrl, icon…`). App đọc
+    danh sách từ đây.
+  - Gửi thừa alias không hại; thiếu alias mà app bản mới đọc → chỉ hiện 3 filter mặc định.
 - **Bắt buộc thêm `celebrity_filter_config`** = `{"celebrityUid":"locket_admin_custom",
   "cameraFilterConfig":<cùng object config>}`. Cả B1sTeam và Xwuan đều ghi key này;
-  thiếu nó app chỉ hiện 3 filter mặc định, không mở bảng chọn khung.
-- Bản tối giản chỉ-snake_case (chỉ id có sẵn của Locket, không `remoteFilters`)
-  **không hiện bảng chọn** trên app hiện tại — đừng quay lại dạng đó.
+  thiếu nó app cũng chỉ hiện 3 filter mặc định.
+- Bản tối giản chỉ-snake_case **không có `remoteFilters`** (chỉ id có sẵn của Locket)
+  **không hiện bảng chọn** — đừng quay lại dạng đó.
 - Id khung là id của module (`khung_*`, `pb_*`, `frame_*`, `cmt_*`) và phải có mặt
   trong **cả ba**: `filters.json.picker`, `groups[].filterIds`, `remoteFilters`.
   Build sẽ báo lỗi nếu picker ≠ hợp các nhóm; `npm run check` kiểm tra phần còn lại.
@@ -113,8 +116,9 @@
 ## 8. Danh sách filter trống hoặc thiếu nhóm
 
 - `camera_filter_config` do engine sinh; nếu JSON lỗi, app bỏ qua.
-- Bản này ghi `pickerFilters`/`picker_filters`, `filterGroups`/`sheetFilters`,
-  `remoteFilters` (định nghĩa từng khung) + `celebrity_filter_config`.
+- Bản này ghi `pickerFilters`/`picker_filters`, `filterGroups`/`filter_groups`,
+  `sheetFilters`/`sheet_filters`, `remoteFilters`/`remote_filters`/`filters`
+  (định nghĩa từng khung) + `celebrity_filter_config`.
   Thiếu `remoteFilters` hoặc `celebrity_filter_config` → app không biết khung nào
   để hiện. Chi tiết: mục 4.
 - Chạy `npm run check` để validate.

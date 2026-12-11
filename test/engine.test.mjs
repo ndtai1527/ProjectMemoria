@@ -85,11 +85,13 @@ test('camera_filter_config: schema đầy đủ đang chạy được (camelCase
   const camera = JSON.parse(out.entries.camera_filter_config);
   const FILTERS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/filters.json'), 'utf8'));
 
-  /* Đúng bộ key của bản B1sTeam đang chạy được. */
+  /* Hợp key của B1sTeam + Xwuan: gửi cả camelCase lẫn snake_case. */
   assert.deepEqual(Object.keys(camera).sort(), [
     'allowsCustomFilters',
     'allows_custom_filters',
     'filterGroups',
+    'filter_groups',
+    'filters',
     'openSheetImmediately',
     'open_sheet_immediately',
     'pickerFilters',
@@ -97,9 +99,11 @@ test('camera_filter_config: schema đầy đủ đang chạy được (camelCase
     'referenceImageAttachmentEnabled',
     'reference_image_attachment_enabled',
     'remoteFilters',
+    'remote_filters',
     'sheetEnabled',
     'sheetFilters',
     'sheet_enabled',
+    'sheet_filters',
     'showFilterButton',
     'show_filter_button'
   ]);
@@ -107,6 +111,10 @@ test('camera_filter_config: schema đầy đủ đang chạy được (camelCase
   assert.equal(camera.show_filter_button, true);
   assert.deepEqual(camera.pickerFilters, camera.picker_filters);
   assert.deepEqual(camera.filterGroups, camera.sheetFilters);
+  assert.deepEqual(camera.filterGroups, camera.filter_groups);
+  assert.deepEqual(camera.filterGroups, camera.sheet_filters);
+  assert.deepEqual(camera.remoteFilters, camera.remote_filters);
+  assert.deepEqual(camera.remoteFilters, camera.filters);
 
   /* remoteFilters: định nghĩa đầy đủ cho từng khung (đây là thứ app đọc để vẽ sheet). */
   assert.equal(camera.remoteFilters.length, FILTERS.filters.length);
