@@ -13,7 +13,7 @@ const warn = [];
 
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
-for (const f of ['dist/LocketGold.js', 'dist/LocketGold.conf', 'dist/LocketGold.sgmodule', 'dist/manifest.json']) {
+for (const f of ['dist/ProjectMemoria.js', 'dist/ProjectMemoria.conf', 'dist/ProjectMemoria.sgmodule', 'dist/manifest.json']) {
   if (!fs.existsSync(path.join(ROOT, f))) errors.push('Thiếu ' + f);
 }
 if (errors.length) {
@@ -21,10 +21,10 @@ if (errors.length) {
   process.exit(1);
 }
 
-const js = read('dist/LocketGold.js');
+const js = read('dist/ProjectMemoria.js');
 const jsCode = js.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
-const conf = read('dist/LocketGold.conf');
-const mod = read('dist/LocketGold.sgmodule');
+const conf = read('dist/ProjectMemoria.conf');
+const mod = read('dist/ProjectMemoria.sgmodule');
 const manifest = JSON.parse(read('dist/manifest.json'));
 
 /* JS runtime */

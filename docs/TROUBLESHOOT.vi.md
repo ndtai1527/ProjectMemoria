@@ -1,4 +1,4 @@
-# Xử lý sự cố — LocketGold
+# Xử lý sự cố — ProjectMemoria
 
 ## 1. Không có gì thay đổi sau khi cài
 
@@ -6,7 +6,7 @@
 |---|---|
 | Chưa bật HTTPS Decrypt | Shadowrocket → Settings → bật HTTPS Decrypt |
 | Chưa tin cậy CA | iOS Settings → General → About → Certificate Trust Settings |
-| Chọn sai config | Tab Config → dấu ✓ phải nằm ở LocketGold |
+| Chọn sai config | Tab Config → dấu ✓ phải nằm ở ProjectMemoria |
 | Chưa Connect | Home → Connect; icon VPN phải hiện |
 | Global Routing = Direct + rule chặn | Đổi sang **Config** hoặc **Proxy** |
 | App dùng cache | Tắt hẳn Locket, mở lại; đợi 5 giây |
@@ -17,7 +17,7 @@
 ## 2. Video vẫn 15 giây
 
 1. Kiểm tra build đúng: `dist/manifest.json` → `duration`.
-2. Kiểm tra `[Script]` có `LG_RC_Response` và URL script mở được.
+2. Kiểm tra `[Script]` có `PM_RC_Response` và URL script mở được.
 3. Xoá cache 304: config đã có `[Header Rewrite]`; nếu bạn tự sửa, giữ các dòng `header-del if-none-match`.
 4. Thử tắt app, bật máy bay 2 giây rồi bật lại (đổi mạng để RC refresh).
 5. Một số bản Locket giới hạn cứng thấp hơn; build lại:
@@ -31,7 +31,7 @@
 
 - Kiểm tra filter đang chọn **không phải** `stk_*`. AI filter không được hỗ trợ.
 - Mở bằng trình duyệt: URL ảnh asset phải trả ảnh, không 404.
-- Kiểm tra `[Script]` có `LG_PB_Request` với pattern `generateFilteredImage`.
+- Kiểm tra `[Script]` có `PM_PB_Request` với pattern `generateFilteredImage`.
 - Kiểm tra `requires-body=true` cho script đó.
 - Thử đổi kiểu mock — một số bản Shadowrocket chỉ nhận 1 dạng:
   ```bash
@@ -77,7 +77,7 @@
 
 ## 8b. Caption / quote không hiện hoặc thiếu
 
-- Caption nằm trong `entries.overlay_items` của Remote Config; phải có `LG_RC_Response` chạy.
+- Caption nằm trong `entries.overlay_items` của Remote Config; phải có `PM_RC_Response` chạy.
 - Chạy `npm run quotes` rồi `npm run build` nếu vừa sửa `src/data/quotes.json`.
 - `npm test` kiểm tra `overlay_items` đủ số, `overlay_id` không trùng và có section quote.
 - App có thể giới hạn số caption hiển thị; bớt item trong `quotes.json` nếu cần.
@@ -92,7 +92,7 @@
 ## 10. Muốn quay lại như cũ
 
 1. Config → chọn config cũ / Default.
-2. Xoá module LocketGold.
+2. Xoá module ProjectMemoria.
 3. Tắt HTTPS Decrypt nếu không cần.
 4. Xoá profile CA (tuỳ chọn).
 5. Xoá app Locket và cài lại nếu app đã cache config quá lâu.
@@ -101,7 +101,7 @@
 
 ## Gỡ lỗi nâng cao
 
-Engine ghi chẩn đoán vào `$persistentStore` key `LocketGold.diag` (JSON):
+Engine ghi chẩn đoán vào `$persistentStore` key `ProjectMemoria.diag` (JSON):
 
 ```
 { version, lastAt, events, phase, reason, rcKeys, filters, widget, ... }
@@ -110,7 +110,7 @@ Engine ghi chẩn đoán vào `$persistentStore` key `LocketGold.diag` (JSON):
 Không có UI xem trực tiếp. Có thể tạo một script cron tạm thời để đọc và `$notify`, hoặc thêm tạm vào cuối engine:
 
 ```js
-$notify('LocketGold', 'diag', $persistentStore.read('LocketGold.diag') || 'empty');
+$notify('ProjectMemoria', 'diag', $persistentStore.read('ProjectMemoria.diag') || 'empty');
 ```
 
 Nhớ bỏ đoạn debug sau khi xong (không commit).

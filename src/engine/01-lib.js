@@ -1,10 +1,10 @@
 /* =========================================================================
- * LocketGold — thư viện dùng chung
+ * ProjectMemoria — thư viện dùng chung
  * Chạy trong runtime JavaScriptCore của Shadowrocket: KHÔNG có TextDecoder,
  * KHÔNG có Node API, KHÔNG console.log. Viết ES5 để chắc chắn tương thích.
  * ========================================================================= */
 
-var LG_STORE_KEY = 'LocketGold.diag';
+var LG_STORE_KEY = 'ProjectMemoria.diag';
 var LG_MAX_FILTERS = 200;
 
 function lgNow() {

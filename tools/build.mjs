@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /**
- * Build LocketGold cho Shadowrocket.
+ * Build ProjectMemoria cho Shadowrocket.
  *
- *   node tools/build.mjs --base https://raw.githubusercontent.com/ndtai1527/locketGold/main
+ *   node tools/build.mjs --base https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main
  *
  * Tùy chọn:
- *   --base <url>       Gốc HTTPS chứa repo (mặc định: GitHub raw của ductai/locketGold@main)
+ *   --base <url>       Gốc HTTPS chứa repo (mặc định: GitHub raw của ndtai1527/ProjectMemoria@main)
  *   --duration <giây>  Độ dài video Gold (mặc định 60, kẹp 5..600)
  *   --widget <id>      royal_gold | kitty_shin | lowg | citopia | daily | random
  *   --revenuecat off   Bỏ hook RevenueCat (chỉ dùng Remote Config)
@@ -20,7 +20,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
 function parseArgs(argv) {
-  const out = { base: 'https://raw.githubusercontent.com/ndtai1527/locketGold/main' };
+  const out = { base: 'https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main' };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--base') out.base = argv[++i];
@@ -150,17 +150,17 @@ engine = engine
   .replace('/*@@DATA@@*/', JSON.stringify(data));
 
 const banner = `/*!
- * LocketGold for Shadowrocket — build ${buildId}
+ * ProjectMemoria for Shadowrocket — build ${buildId}
  * Video ${duration}s · ${filters.filters.length} filter · widget ${widgetChoice} · RevenueCat ${revenueCat ? 'on' : 'off'}
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */`;
 
 const js = banner + '\n' + engine;
 const hash = crypto.createHash('sha256').update(js).digest('hex').slice(0, 10);
-const scriptUrl = `${base}/dist/LocketGold.js?v=${hash}`;
+const scriptUrl = `${base}/dist/ProjectMemoria.js?v=${hash}`;
 
 fs.mkdirSync(outDir, { recursive: true });
-fs.writeFileSync(path.join(outDir, 'LocketGold.js'), js);
+fs.writeFileSync(path.join(outDir, 'ProjectMemoria.js'), js);
 
 /* ------------------------------- .conf ------------------------------ */
 
@@ -209,15 +209,15 @@ const API_REQ_PATTERN = String.raw`^https?:\/\/api\.locketcamera\.com\/(?!genera
 
 const scriptLines = [
   '# --- Firebase Remote Config: Gold, video, filter, caption, widget, chặn QC ---',
-  `LG_RC_Request = type=http-request, pattern=${RC_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
-  `LG_RC_Response = type=http-response, pattern=${RC_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
+  `PM_RC_Request = type=http-request, pattern=${RC_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
+  `PM_RC_Response = type=http-response, pattern=${RC_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
   '',
   '# --- RevenueCat: chèn Gold vào subscriber ---'
 ];
 if (revenueCat) {
   scriptLines.push(
-    `LG_RevCat_Request = type=http-request, pattern=${REV_REQ_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
-    `LG_RevCat_Response = type=http-response, pattern=${REV_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`
+    `PM_RevCat_Request = type=http-request, pattern=${REV_REQ_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
+    `PM_RevCat_Response = type=http-response, pattern=${REV_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`
   );
 } else {
   scriptLines.push('# (đã tắt bằng --revenuecat off)');
@@ -225,11 +225,11 @@ if (revenueCat) {
 scriptLines.push(
   '',
   '# --- api.locketcamera.com: huy hiệu Gold, bỏ blur/khoá, mock changeProfileInfo ---',
-  `LG_Api_Response = type=http-response, pattern=${API_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
-  `LG_Api_Request = type=http-request, pattern=${API_REQ_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
+  `PM_Api_Response = type=http-response, pattern=${API_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`,
+  `PM_Api_Request = type=http-request, pattern=${API_REQ_PATTERN}, script-path=${scriptUrl}, requires-body=false, timeout=60`,
   '',
   '# --- generateFilteredImage: Photobooth/khung không cần AI — trả ảnh gốc ---',
-  `LG_PB_Request = type=http-request, pattern=${PB_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`
+  `PM_PB_Request = type=http-request, pattern=${PB_PATTERN}, script-path=${scriptUrl}, requires-body=true, max-size=-1, timeout=60`
 );
 
 const MITM_HOSTS = [
@@ -241,7 +241,7 @@ const MITM_HOSTS = [
 ];
 
 const conf = `# ============================================================
-#  LocketGold — Shadowrocket config
+#  ProjectMemoria — Shadowrocket config
 #  Build ${buildId} · video ${duration}s · ${filters.filters.length} filter
 #
 #  CÁCH DÙNG
@@ -282,13 +282,13 @@ ${scriptLines.join('\n')}
 hostname = ${MITM_HOSTS.join(', ')}
 `;
 
-fs.writeFileSync(path.join(outDir, 'LocketGold.conf'), conf);
+fs.writeFileSync(path.join(outDir, 'ProjectMemoria.conf'), conf);
 
 /* ----------------------------- .sgmodule ---------------------------- */
 
-const module = `#!name=LocketGold
+const module = `#!name=ProjectMemoria
 #!desc=Locket Gold: video ${duration}s, Photobooth, khung viền, caption VI, widget, chặn QC. Chỉ dùng cá nhân.
-#!category=LocketGold
+#!category=ProjectMemoria
 
 [Rule]
 ${RULE_LINES.filter((l) => !/^FINAL,/.test(l)).join('\n')}
@@ -303,7 +303,7 @@ ${scriptLines.join('\n')}
 hostname = %APPEND% ${MITM_HOSTS.join(', ')}
 `;
 
-fs.writeFileSync(path.join(outDir, 'LocketGold.sgmodule'), module);
+fs.writeFileSync(path.join(outDir, 'ProjectMemoria.sgmodule'), module);
 
 /* ------------------------------ manifest ---------------------------- */
 
@@ -321,13 +321,13 @@ const manifest = {
   groups: filters.groups.length,
   captions: captions.reduce((n, s) => n + (s.items ? s.items.length : 0), 0),
   flags: Object.keys(data.flags).length,
-  files: ['LocketGold.js', 'LocketGold.conf', 'LocketGold.sgmodule']
+  files: ['ProjectMemoria.js', 'ProjectMemoria.conf', 'ProjectMemoria.sgmodule']
 };
 fs.writeFileSync(path.join(outDir, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
-log('✔ dist/LocketGold.js        ' + (js.length / 1024).toFixed(1) + ' KB');
-log('✔ dist/LocketGold.conf');
-log('✔ dist/LocketGold.sgmodule');
+log('✔ dist/ProjectMemoria.js        ' + (js.length / 1024).toFixed(1) + ' KB');
+log('✔ dist/ProjectMemoria.conf');
+log('✔ dist/ProjectMemoria.sgmodule');
 log('');
 log('  base       : ' + base);
 log('  script     : ' + scriptUrl);

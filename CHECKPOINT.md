@@ -1,7 +1,7 @@
-# CHECKPOINT — LocketGold (Shadowrocket)
+# CHECKPOINT — ProjectMemoria (Shadowrocket)
 
 > Cập nhật: 2026-12-11 · Trạng thái: **đã push GitHub public và kiểm tra URL raw; còn kiểm chứng trên máy thật.**
-> Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/locketGold/main` (repo: https://github.com/ndtai1527/locketGold).
+> Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main` (repo: https://github.com/ndtai1527/ProjectMemoria).
 
 ---
 
@@ -16,8 +16,8 @@ src/data/          filters.json (40 filter), flags.json (288 key),
                    captions.json (287 caption / 10 nhóm), quotes.json (70 quote), widget.json
 tools/             build.mjs, gen-catalog.mjs, gen-quotes.mjs, check.mjs
 test/              engine.test.mjs (15 test, pass 100%)
-dist/              LocketGold.js (~140KB), LocketGold.conf,
-                   LocketGold.sgmodule, manifest.json
+dist/              ProjectMemoria.js (~140KB), ProjectMemoria.conf,
+                   ProjectMemoria.sgmodule, manifest.json
 docs/              INSTALL.vi.md, TROUBLESHOOT.vi.md, AI.vi.md
 README.md, CHECKPOINT.md, package.json
 _legacy/           đồ cũ, đã .gitignore
@@ -48,7 +48,7 @@ _legacy/           đồ cũ, đã .gitignore
 
 ## 2. Chưa làm
 
-- [x] **Push GitHub public** `ndtai1527/locketGold` nhánh `main` — đã kiểm tra 4 URL raw trả 200, JS remote khớp hash local.
+- [x] **Push GitHub public** `ndtai1527/ProjectMemoria` nhánh `main` — đã kiểm tra 4 URL raw trả 200, JS remote khớp hash local.
 - [ ] **Test trên iPhone thật**: video 60s, photobooth, khung, caption, badge, widget.
 - [ ] Nếu Locket đổi API: cập nhật `05`/`06`/`07` và chạy lại test.
 - [ ] (Tuỳ chọn) Bật AI filter theo `docs/AI.vi.md`.
@@ -59,12 +59,12 @@ _legacy/           đồ cũ, đã .gitignore
 ## 3. Lệnh tiếp tục
 
 ```powershell
-cd C:\Users\ductai\Documents\locketGold
+cd C:\Users\ductai\Documents\ProjectMemoria
 npm test
 npm run check
 
 # Base mặc định đúng repo public:
-#   https://raw.githubusercontent.com/ndtai1527/locketGold/main
+#   https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main
 npm run build
 
 # Cập nhật code lên GitHub (remote đã trỏ đúng)
@@ -73,14 +73,14 @@ git commit -m "build: ..."
 git push
 ```
 
-Repo: https://github.com/ndtai1527/locketGold — remote `origin` đã trỏ sẵn.
+Repo: https://github.com/ndtai1527/ProjectMemoria — remote `origin` đã trỏ sẵn.
 
 Sau khi push, kiểm tra 3 URL:
 
 ```
-https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.conf
-https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js
-https://raw.githubusercontent.com/ndtai1527/locketGold/main/assets/frames/khung_anh_o_kitty_v_sao.png
+https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.conf
+https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.js
+https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/assets/frames/khung_anh_o_kitty_v_sao.png
 ```
 
 > Shadowrocket chỉ tải được URL HTTPS công khai → repo phải **public** (hoặc host riêng).

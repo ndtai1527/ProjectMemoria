@@ -1,4 +1,4 @@
-# LocketGold — Shadowrocket
+# ProjectMemoria — Shadowrocket
 
 Module mở khoá **Locket Gold** trên iOS qua Shadowrocket: video dài, Photobooth, khung viền, caption tiếng Việt, widget, huy hiệu Gold, chặn quảng cáo/telemetry.
 
@@ -39,7 +39,7 @@ Locket app
          (Photobooth/khung do app tự ghép, không tốn AI)
 ```
 
-Toàn bộ engine là **một file JS** (`dist/LocketGold.js`), được đăng ký nhiều lần với các `pattern` khác nhau. Asset nằm trong `assets/`, URL được sinh lúc build.
+Toàn bộ engine là **một file JS** (`dist/ProjectMemoria.js`), được đăng ký nhiều lần với các `pattern` khác nhau. Asset nằm trong `assets/`, URL được sinh lúc build.
 
 ```
 src/
@@ -48,18 +48,18 @@ src/
   data/       filters.json, flags.json, captions.json, quotes.json, widget.json
 assets/       frames/, stickers/, widget/
 tools/        build.mjs, gen-catalog.mjs, gen-quotes.mjs, check.mjs
-dist/         LocketGold.js, LocketGold.conf, LocketGold.sgmodule
+dist/         ProjectMemoria.js, ProjectMemoria.conf, ProjectMemoria.sgmodule
 ```
 
 ---
 
 ## Cài đặt nhanh
 
-Repo đã host public tại **https://github.com/ndtai1527/locketGold** (nhánh `main`).
+Repo đã host public tại **https://github.com/ndtai1527/ProjectMemoria** (nhánh `main`).
 
 1. Mở thử 2 URL sau bằng trình duyệt (phải trả nội dung, không 404):
-   - `https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.conf`
-   - `https://raw.githubusercontent.com/ndtai1527/locketGold/main/assets/frames/khung_anh_o_kitty_v_sao.png`
+   - `https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.conf`
+   - `https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/assets/frames/khung_anh_o_kitty_v_sao.png`
 2. Shadowrocket → **Config** → `+` → dán URL `.conf` → **Download** → chọn config → **Connect**.
 3. Bật **HTTPS Decrypt**, cài & tin cậy chứng chỉ CA của Shadowrocket.
 4. Đặt **Global Routing = Config** (hoặc Proxy nếu bạn muốn toàn bộ traffic qua node).
@@ -77,11 +77,11 @@ Lỗi thường gặp: [docs/TROUBLESHOOT.vi.md](docs/TROUBLESHOOT.vi.md).
 Yêu cầu Node ≥ 20.
 
 ```bash
-# Mặc định: GitHub raw ndtai1527/locketGold@main, video 60s
+# Mặc định: GitHub raw ndtai1527/ProjectMemoria@main, video 60s
 npm run build
 
 # Đổi user/repo hoặc host khác (Cloudflare Pages, Worker…)
-npm run build -- --base https://raw.githubusercontent.com/ndtai1527/locketGold/main
+npm run build -- --base https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main
 
 # Video 40s, widget theo thứ
 npm run build -- --duration 40 --widget daily
@@ -98,9 +98,9 @@ Kết quả trong `dist/`:
 
 | File | Dùng cho |
 |---|---|
-| `LocketGold.conf` | Config đầy đủ — **khuyên dùng** |
-| `LocketGold.sgmodule` | Module bổ sung (không thay config) |
-| `LocketGold.js` | Engine, host cùng repo |
+| `ProjectMemoria.conf` | Config đầy đủ — **khuyên dùng** |
+| `ProjectMemoria.sgmodule` | Module bổ sung (không thay config) |
+| `ProjectMemoria.js` | Engine, host cùng repo |
 | `manifest.json` | Build ID, hash, số filter, URL |
 
 Sau khi build, chạy:
@@ -156,7 +156,7 @@ Muốn thêm nhóm caption khác, sửa trực tiếp `src/data/captions.json` t
 
 ## Cấu trúc config
 
-`dist/LocketGold.conf` gồm:
+`dist/ProjectMemoria.conf` gồm:
 
 - `[General]` — DNS, bypass LAN, tắt IPv6.
 - `[Host]` — chặn `firebaseremoteconfigrealtime`.

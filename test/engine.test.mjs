@@ -1,5 +1,5 @@
 /**
- * Test engine đã build trong dist/LocketGold.js bằng vm — mô phỏng runtime
+ * Test engine đã build trong dist/ProjectMemoria.js bằng vm — mô phỏng runtime
  * Shadowrocket ($request, $response, $done, $persistentStore).
  *
  * Chạy: npm test   (tự build trước)
@@ -12,7 +12,7 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const CODE = fs.readFileSync(path.join(ROOT, 'dist/LocketGold.js'), 'utf8');
+const CODE = fs.readFileSync(path.join(ROOT, 'dist/ProjectMemoria.js'), 'utf8');
 const MANIFEST = JSON.parse(fs.readFileSync(path.join(ROOT, 'dist/manifest.json'), 'utf8'));
 
 const RC_URL = 'https://firebaseremoteconfig.googleapis.com/v1/projects/locket-4252a/namespaces/firebase:fetch';

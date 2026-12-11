@@ -1,6 +1,6 @@
-#!name=LocketGold
+#!name=ProjectMemoria
 #!desc=Locket Gold: video 60s, Photobooth, khung viền, caption VI, widget, chặn QC. Chỉ dùng cá nhân.
-#!category=LocketGold
+#!category=ProjectMemoria
 
 [Rule]
 # Chặn QUIC/UDP để Locket dùng TCP/HTTP (MITM mới bắt được)
@@ -41,19 +41,19 @@ DOMAIN-SUFFIX,sentry.io,REJECT
 
 [Script]
 # --- Firebase Remote Config: Gold, video, filter, caption, widget, chặn QC ---
-LG_RC_Request = type=http-request, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js?v=3e8c3b1bb5, requires-body=false, timeout=60
-LG_RC_Response = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js?v=3e8c3b1bb5, requires-body=true, max-size=-1, timeout=60
+PM_RC_Request = type=http-request, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.js?v=b21722301d, requires-body=false, timeout=60
+PM_RC_Response = type=http-response, pattern=^https?:\/\/firebaseremoteconfig\.googleapis\.com\/v1\/projects\/locket-4252a\/.+, script-path=https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.js?v=b21722301d, requires-body=true, max-size=-1, timeout=60
 
 # --- RevenueCat: chèn Gold vào subscriber ---
-LG_RevCat_Request = type=http-request, pattern=^https?:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers|product_entitlement_mapping), script-path=https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js?v=3e8c3b1bb5, requires-body=false, timeout=60
-LG_RevCat_Response = type=http-response, pattern=^https?:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$|product_entitlement_mapping$), script-path=https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js?v=3e8c3b1bb5, requires-body=true, max-size=-1, timeout=60
+PM_RevCat_Request = type=http-request, pattern=^https?:\/\/api\.revenuecat\.com\/.+\/(receipts|subscribers|product_entitlement_mapping), script-path=https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.js?v=b21722301d, requires-body=false, timeout=60
+PM_RevCat_Response = type=http-response, pattern=^https?:\/\/api\.revenuecat\.com\/.+\/(receipts$|subscribers\/[^/]+$|product_entitlement_mapping$), script-path=https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.js?v=b21722301d, requires-body=true, max-size=-1, timeout=60
 
 # --- api.locketcamera.com: huy hiệu Gold, bỏ blur/khoá, mock changeProfileInfo ---
-LG_Api_Response = type=http-response, pattern=^https?:\/\/api\.locketcamera\.com\/.+, script-path=https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js?v=3e8c3b1bb5, requires-body=true, max-size=-1, timeout=60
-LG_Api_Request = type=http-request, pattern=^https?:\/\/api\.locketcamera\.com\/(?!generateFilteredImage).+, script-path=https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js?v=3e8c3b1bb5, requires-body=false, timeout=60
+PM_Api_Response = type=http-response, pattern=^https?:\/\/api\.locketcamera\.com\/.+, script-path=https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.js?v=b21722301d, requires-body=true, max-size=-1, timeout=60
+PM_Api_Request = type=http-request, pattern=^https?:\/\/api\.locketcamera\.com\/(?!generateFilteredImage).+, script-path=https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.js?v=b21722301d, requires-body=false, timeout=60
 
 # --- generateFilteredImage: Photobooth/khung không cần AI — trả ảnh gốc ---
-LG_PB_Request = type=http-request, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/generateFilteredImage, script-path=https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js?v=3e8c3b1bb5, requires-body=true, max-size=-1, timeout=60
+PM_PB_Request = type=http-request, pattern=^https?:\/\/(us-central1-locket-4252a\.cloudfunctions\.net|api\.locketcamera\.com)\/generateFilteredImage, script-path=https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.js?v=b21722301d, requires-body=true, max-size=-1, timeout=60
 
 [MITM]
 hostname = %APPEND% api.revenuecat.com, firebaseremoteconfig.googleapis.com, api.locketcamera.com, *.locketcamera.com, us-central1-locket-4252a.cloudfunctions.net

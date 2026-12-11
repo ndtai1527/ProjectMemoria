@@ -1,20 +1,20 @@
 {
-  "build": "mxiixnxr",
-  "hash": "3e8c3b1bb5",
+  "build": "mxij1wvr",
+  "hash": "b21722301d",
   "duration": 60,
   "widget": "royal_gold",
   "revenueCat": true,
   "mockShape": "both",
-  "base": "https://raw.githubusercontent.com/ndtai1527/locketGold/main",
-  "scriptUrl": "https://raw.githubusercontent.com/ndtai1527/locketGold/main/dist/LocketGold.js?v=3e8c3b1bb5",
-  "assetBase": "https://raw.githubusercontent.com/ndtai1527/locketGold/main/assets",
+  "base": "https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main",
+  "scriptUrl": "https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/dist/ProjectMemoria.js?v=b21722301d",
+  "assetBase": "https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/assets",
   "filters": 40,
   "groups": 3,
   "captions": 287,
   "flags": 288,
   "files": [
-    "LocketGold.js",
-    "LocketGold.conf",
-    "LocketGold.sgmodule"
+    "ProjectMemoria.js",
+    "ProjectMemoria.conf",
+    "ProjectMemoria.sgmodule"
   ]
 }

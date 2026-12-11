@@ -1,9 +1,9 @@
 {
-  "name": "locketgold-shadowrocket",
+  "name": "projectmemoria-shadowrocket",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Locket Gold cho Shadowrocket: video dài, Photobooth, khung viền, caption VI, widget. Chỉ dùng cá nhân.",
+  "description": "ProjectMemoria cho Shadowrocket: mở khoá Locket Gold, video dài, Photobooth, khung viền, caption VI, widget. Chỉ dùng cá nhân.",
   "scripts": {
     "catalog": "node tools/gen-catalog.mjs",
     "quotes": "node tools/gen-quotes.mjs",

@@ -1,15 +1,15 @@
 /*!
- * LocketGold for Shadowrocket — build mxiixnxr
+ * ProjectMemoria for Shadowrocket — build mxij1wvr
  * Video 60s · 40 filter · widget royal_gold · RevenueCat on
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */
 /* =========================================================================
- * LocketGold — thư viện dùng chung
+ * ProjectMemoria — thư viện dùng chung
  * Chạy trong runtime JavaScriptCore của Shadowrocket: KHÔNG có TextDecoder,
  * KHÔNG có Node API, KHÔNG console.log. Viết ES5 để chắc chắn tương thích.
  * ========================================================================= */
 
-var LG_STORE_KEY = 'LocketGold.diag';
+var LG_STORE_KEY = 'ProjectMemoria.diag';
 var LG_MAX_FILTERS = 200;
 
 function lgNow() {
@@ -224,8 +224,8 @@ function lgDeepGet(obj, path) {
  * ========================================================================= */
 
 var LG_OPTIONS = {
-    "version": "mxiixnxr",
-    "assetBase": "https://raw.githubusercontent.com/ndtai1527/locketGold/main/assets",
+    "version": "mxij1wvr",
+    "assetBase": "https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main/assets",
     "duration": 60,
     "widgetFrame": "royal_gold",
     "revenueCat": "on",
