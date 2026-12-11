@@ -3,7 +3,7 @@
 Module mở khoá **Locket Gold** trên iOS qua Shadowrocket: video dài, Photobooth, khung viền, caption tiếng Việt, widget, huy hiệu Gold, chặn quảng cáo/telemetry.
 
 > **Chỉ dùng cá nhân.** Không bán, không chia sẻ công khai, không dùng thương mại.
-> Đây là project hợp nhất, viết lại từ [Xwuan19/Xwuan-Tweaks](https://github.com/Xwuan19/Xwuan-Tweaks) và [phung232010-cloud/locket-vip](https://github.com/phung232010-cloud/locket-vip). Xem [CREDITS.md](CREDITS.md).
+> Dự án cá nhân, không liên kết với Locket hay bất kỳ chủ sở hữu thương hiệu nào.
 
 ---
 
@@ -137,7 +137,7 @@ Muốn thêm nhóm caption khác, sửa trực tiếp `src/data/captions.json` t
 
 - **RevenueCat Trusted Entitlements:** sửa body làm SDK báo `verification = .failed`. Đây là thông tin, Locket hiện không chặn. Tầng chính vẫn là Remote Config. Nếu tương lai app chặn chữ ký, build với `--revenuecat off`.
 - **AI filter:** cần server thật (ảnh → ảnh, giữ khuôn mặt). Engine cố tình passthrough `stk_*`; đừng bật filter AI trong app. Xem [docs/AI.vi.md](docs/AI.vi.md) để biết cách mở lại.
-- **Video dài:** phụ thuộc phiên bản Locket. 60s là mức Xwuan đã kiểm chứng; một số bản có thể cần `--duration` thấp hơn.
+- **Video dài:** phụ thuộc phiên bản Locket. 60s đã chạy được trên một số bản; máy khác có thể cần `--duration` thấp hơn.
 - **Photobooth/khung:** app tự ghép overlay ở client. Nếu Locket đổi API (trả ảnh đã render sẵn), cần backend.
 - **MITM:** chỉ áp dụng cho đúng các host trong `[MITM]`; không giải mã toàn bộ traffic.
 - **iOS/Shadowrocket:** không hỗ trợ Loon/Quantumult X/Surge (dù cú pháp gần giống).
@@ -166,6 +166,8 @@ Muốn thêm nhóm caption khác, sửa trực tiếp `src/data/captions.json` t
 
 ---
 
-## Credits
+## Miễn trừ
 
-Xem [CREDITS.md](CREDITS.md).
+Dự án chạy hoàn toàn trên máy, không liên kết với Locket, Apple hay chủ sở hữu thương hiệu nào.
+Assets (khung, sticker, widget) chỉ dùng cho mục đích cá nhân; bạn tự chịu trách nhiệm khi sử dụng.
+Rủi ro điều khoản dịch vụ (ToS) của Locket do người dùng tự chịu.

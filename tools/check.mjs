@@ -32,8 +32,8 @@ if (/TextDecoder|TextEncoder/.test(jsCode)) errors.push('Engine dùng TextDecode
 if (/\$persistentStore\.write\([^,]+,\s*[^)]+\)/.test(jsCode) && /\$persistentStore\.write\(\s*[A-Za-z_$][\w$]*\s*,/.test(jsCode)) {
   warn.push('Kiểm tra lại thứ tự $persistentStore.write(value, key).');
 }
-if (/mhiep20077\.workers\.dev|Xwuan19\/Xwuan-Tweaks\/main\/assets/.test(jsCode)) {
-  errors.push('Engine còn URL asset cũ/đã chết.');
+if (/https?:\/\/[^"'\s]+\/assets\//.test(jsCode) && !jsCode.includes(manifest.assetBase)) {
+  errors.push('Asset URL trong engine không khớp base lúc build.');
 }
 
 /* .conf */
@@ -84,6 +84,8 @@ for (const f of JSON.parse(read('src/data/filters.json')).filters) {
 /* Caption / quote */
 const captions = JSON.parse(read('src/data/captions.json'));
 const capIds = new Set();
+const capTexts = new Set();
+const dupTexts = [];
 let capCount = 0;
 let quoteCount = 0;
 for (const section of captions) {
@@ -92,9 +94,15 @@ for (const section of captions) {
     if (capIds.has(item.overlay_id)) errors.push('overlay_id trùng: ' + item.overlay_id);
     capIds.add(item.overlay_id);
     if (!item.caption || !item.caption.type) errors.push('caption thiếu type: ' + item.overlay_id);
+    const text = String((item.caption && item.caption.text) || '').trim().toLowerCase();
+    if (text) {
+      if (capTexts.has(text)) dupTexts.push(item.overlay_id);
+      capTexts.add(text);
+    }
     if (String(item.overlay_id).startsWith('caption:quote_')) quoteCount++;
   }
 }
+if (dupTexts.length) errors.push('caption trùng nội dung: ' + dupTexts.join(', '));
 if (capCount !== manifest.captions) errors.push('manifest.captions lệch: ' + manifest.captions + ' vs ' + capCount);
 if (!quoteCount) errors.push('Thiếu quote trong captions.json (chạy: npm run quotes).');
 

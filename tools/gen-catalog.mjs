@@ -8,8 +8,7 @@ import path from 'node:path';
 const FRAME_DIR = 'assets/frames';
 const files = fs
   .readdirSync(FRAME_DIR)
-  .filter((f) => /\.(png|jpe?g|webp)$/i.test(f))
-  .filter((f) => f !== 'gold_scam_notice.jpg');
+  .filter((f) => /\.(png|jpe?g|webp)$/i.test(f));
 
 /** Metadata hiển thị. id = tên file không đuôi. */
 const META = {

@@ -152,7 +152,6 @@ engine = engine
 const banner = `/*!
  * LocketGold for Shadowrocket — build ${buildId}
  * Video ${duration}s · ${filters.filters.length} filter · widget ${widgetChoice} · RevenueCat ${revenueCat ? 'on' : 'off'}
- * Nguồn tham khảo: Xwuan-Tweaks, dinhtuan07/Hakaiz, phung232010-cloud/locket-vip.
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */`;
 

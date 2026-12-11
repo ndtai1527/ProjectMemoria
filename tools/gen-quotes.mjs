@@ -60,17 +60,32 @@ const cleaned = captions
 
 cleaned.push({ section: SECTION, items });
 
-/* Kiểm tra trùng overlay_id toàn bộ. */
+/* Bỏ caption trùng nội dung (giữ bản xuất hiện trước) + kiểm tra overlay_id. */
 const ids = new Set();
+const texts = new Set();
+let dropped = 0;
 for (const s of cleaned) {
-  for (const it of s.items) {
+  const kept = [];
+  for (const it of s.items || []) {
     if (ids.has(it.overlay_id)) fail('overlay_id trùng: ' + it.overlay_id);
     ids.add(it.overlay_id);
+
+    const key = String((it.caption && it.caption.text) || '').trim().toLowerCase();
+    if (key) {
+      if (texts.has(key)) {
+        dropped++;
+        continue;
+      }
+      texts.add(key);
+    }
+    kept.push(it);
   }
+  s.items = kept;
 }
 
 fs.writeFileSync(CAPTIONS_FILE, JSON.stringify(cleaned, null, 2) + '\n');
 
 const total = cleaned.reduce((n, s) => n + s.items.length, 0);
 console.log('✔ ' + items.length + ' quote → ' + SECTION);
+if (dropped) console.log('  bỏ ' + dropped + ' caption trùng nội dung');
 console.log('  sections: ' + cleaned.length + ' · items: ' + total + ' · file: src/data/captions.json');

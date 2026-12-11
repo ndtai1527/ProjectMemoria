@@ -58,7 +58,7 @@ Worker phải trả cùng shape:
 
 ## Bật lại catalog AI
 
-1. Thêm filter từ `src/data/catalog-upstream.json` (các id `stk_*`) vào `src/data/filters.json`.
+1. Tự thêm filter AI (`stk_*`) vào `src/data/filters.json` theo đúng cấu trúc filter hiện có.
 2. Đảm bảo asset tương ứng có trong `assets/stickers/`.
 3. Đặt `ai: true` cho các filter đó (hiện `lgBuildFilters` luôn `overlay: true` — cần sửa thành `overlay: !f.ai`).
 4. Trong `06-photobooth.js`, `lgIsMockableFilter` phải trả `false` cho `ai: true`.

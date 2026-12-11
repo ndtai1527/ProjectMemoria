@@ -13,15 +13,13 @@ assets/            frames/ (41), stickers/ (41), widget/ (5), widget/daily/ (7)
 src/engine/        01-lib → 02-data → 03-remoteconfig → 04-revenuecat
                    → 05-locketapi → 06-photobooth → 07-entry
 src/data/          filters.json (40 filter), flags.json (288 key),
-                   captions.json (287 caption / 10 nhóm), quotes.json (70 quote), widget.json,
-                   catalog-upstream.json (117 filter tham chiếu),
-                   xwuan-entries.json (dictionary gốc)
-tools/             build.mjs, gen-catalog.mjs, gen-quotes.mjs, merge-xwuan-flags.mjs, check.mjs
+                   captions.json (287 caption / 10 nhóm), quotes.json (70 quote), widget.json
+tools/             build.mjs, gen-catalog.mjs, gen-quotes.mjs, check.mjs
 test/              engine.test.mjs (15 test, pass 100%)
-dist/              LocketGold.js (~110KB), LocketGold.conf,
+dist/              LocketGold.js (~140KB), LocketGold.conf,
                    LocketGold.sgmodule, manifest.json
 docs/              INSTALL.vi.md, TROUBLESHOOT.vi.md, AI.vi.md
-README.md, CREDITS.md, CHECKPOINT.md, package.json
+README.md, CHECKPOINT.md, package.json
 _legacy/           đồ cũ, đã .gitignore
 ```
 
@@ -34,6 +32,7 @@ _legacy/           đồ cũ, đã .gitignore
 - `stk_*` AI: passthrough, không gửi ảnh đi đâu.
 - An toàn: không `$done({})` ở response, gzip/bytes passthrough, decode UTF-8 thủ công, body Uint8Array.
 - Đã sửa: `is_gold` cho user object, category filter đúng `Frames`/`Photobooth`.
+- Dọn dẹp: bỏ credit/URL tác giả cũ khỏi bản build; `npm run quotes` tự loại caption trùng nội dung; `npm run check` báo lỗi nếu trùng.
 
 ### 1.3 Build / config
 - `npm run build` sinh JS + `.conf` + `.sgmodule` + manifest, tự kiểm tra asset tồn tại.

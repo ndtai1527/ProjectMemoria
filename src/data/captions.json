@@ -171,10 +171,10 @@
             "type": "emoji"
           },
           "max_lines": 1,
-          "text": "Giáng sinh an lành",
+          "text": "Chúc mừng Giáng sinh",
           "localized_text": {
-            "en": "Giáng sinh an lành",
-            "vn": "Giáng sinh an lành"
+            "en": "Merry Christmas",
+            "vn": "Chúc mừng Giáng sinh"
           },
           "text_color": "#FFFFFF",
           "type": "static_content"
@@ -219,10 +219,10 @@
             "type": "emoji"
           },
           "max_lines": 1,
-          "text": "Xin chào 2027!",
+          "text": "Năm mới rực rỡ",
           "localized_text": {
-            "en": "Xin chào 2027!",
-            "vn": "Xin chào 2027!"
+            "en": "Happy New Year",
+            "vn": "Năm mới rực rỡ"
           },
           "text_color": "#FFFFFF",
           "type": "static_content"

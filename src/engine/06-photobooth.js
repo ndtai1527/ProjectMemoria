@@ -102,7 +102,7 @@ function lgMockFilterResponse(outputUrl) {
 
     /*
      * Shadowrocket nhận mock theo 2 kiểu tuỳ bản:
-     *   - trực tiếp: { status, headers, body }   (Xwuan dùng, đã chạy thực tế)
+     *   - trực tiếp: { status, headers, body }
      *   - bọc:       { response: { status, headers, body } } (Loon/Surge)
      * Mặc định trả cả hai; đổi bằng --mock-shape nếu cần.
      */
