@@ -219,6 +219,9 @@ const RULE_LINES = [
   '# Tắt telemetry của Locket',
   'DOMAIN-SUFFIX,sentry.io,REJECT',
   '',
+  '# Chặn kênh realtime: ép app dùng fetch thường để module vá được',
+  'DOMAIN,firebaseremoteconfigrealtime.googleapis.com,REJECT',
+  '',
   '# --- Phần mở rộng tổng hợp: chặn quảng cáo YouTube ---',
   ...EXTRA.rules,
   '',
@@ -359,9 +362,6 @@ ${EXTRA.urlRewrite.join('\n')}
 
 [Script]
 ${scriptLines.join('\n')}
-
-[Map Local]
-${EXTRA.mapLocal.join('\n')}
 
 [MITM]
 hostname = %APPEND% ${MITM_HOSTS.join(', ')}
