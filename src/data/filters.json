@@ -1,5 +1,14 @@
 {
   "version": 1,
+  "locketAliases": {
+    "photobooth": "pb_photobooth_classic",
+    "photo_booth_4cut": "pb_photobooth_4cut",
+    "korean_photobooth": "pb_cortis_4cut",
+    "photobooth_bw": "pb_trung_bac_thao",
+    "photobooth_retro": "pb_vintage",
+    "vintage_photobooth": "pb_single_film_nostalgia",
+    "life4cuts": "pb_holo_4cut"
+  },
   "filters": [
     {
       "id": "cmt_locket",

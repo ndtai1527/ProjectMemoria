@@ -10,142 +10,68 @@
  * Nếu body không phải JSON hoặc gzip -> trả nguyên body, không làm hỏng app.
  * ========================================================================= */
 
-var LG_FILTER_CACHE = null;
-
 /**
- * camera_filter_config — dạng ĐANG CHẠY ĐƯỢC (đối chiếu B1sTeam + Xwuan + HexDen):
+ * camera_filter_config — bám ĐÚNG dạng HexDen (đã kiểm chứng mở được bảng chọn):
  *
- *   - 5 boolean gửi CẢ camelCase lẫn snake_case;
- *   - pickerFilters + picker_filters (mảng id phẳng);
- *   - filterGroups / filter_groups / sheetFilters / sheet_filters: mỗi nhóm
- *     {id, title {en,vi,vn}, filterIds, filter_ids};
- *   - remoteFilters / remote_filters / filters: ĐỊNH NGHĨA ĐẦY ĐỦ từng khung
- *     (uid/id/name/prompt/overlay/imageUrl/overlayImageUrl/icon/...). App đọc
- *     danh sách từ đây nên id tự chế vẫn hiện trong bảng chọn.
+ *   - snake_case, KHÔNG có `remoteFilters` / `celebrity_filter_config`;
+ *   - `sheet_filters`: mảng nhóm {title {en,vi,vn}, filter_ids};
+ *   - `picker_filters`: mảng id phẳng (hợp các nhóm);
+ *   - bộ key "đã mua": is_subscriber / all_filters_free / can_use_all_filters /
+ *     free_filters ["all"] / allow_saving_all / holiday_filters_* + unlocked.
  *
- * Vì không biết bản Locket trên máy đọc tên key nào (B1sTeam chỉ gửi camelCase,
- * Xwuan gửi cả hai), bản này gửi HỢP của hai bên — thừa key không hại, thiếu thì
- * app rơi về 3 filter mặc định.
+ * B1sTeam/Xwuan gửi thêm camelCase + `remoteFilters` (định nghĩa từng khung) và
+ * app của họ vẫn chạy — nhưng trên app hiện tại, gửi kèm `remoteFilters` làm cả
+ * config bị bỏ qua (chỉ còn 3 filter mặc định). Vì vậy bản này chỉ gửi đúng
+ * các key HexDen dùng; ảnh/thumbnail khung do Worker lo.
  *
- * Thêm bộ key của HexDen (`is_subscriber`, `all_filters_free`,
- * `can_use_all_filters`, `free_filters: ["all"]`, `allow_saving_all`,
- * `holiday_filters_*`): HexDen không gửi `remoteFilters` mà vẫn mở được bảng
- * chọn, nên đây là phần quyết định trạng thái "đã mua" của từng khung.
- *
- * Ngoài ra phải ghi thêm `celebrity_filter_config` = {celebrityUid,
- * cameraFilterConfig: <cùng object>} — cả B1sTeam và Xwuan đều làm vậy; thiếu
- * key này app không mở bảng chọn khung.
- *
- * Phần ghép ảnh do Worker làm (app App Store không tự vẽ overlay PNG tải từ URL ngoài).
+ * Nhóm đầu tiên dùng id THẬT của Locket (photobooth / photo_booth_4cut /
+ * korean_photobooth / …) — đúng danh sách HexDen đang chạy được. Worker ánh xạ
+ * các id đó sang PNG của mình (xem `locketAliases` trong filters.json). Các nhóm
+ * sau là id tự chế (khung_*, pb_*, cmt_*); nếu app bản mới bỏ qua id tự chế thì
+ * vẫn còn nhóm id thật ở đầu.
  */
-function lgBuildFilterEntries() {
-    if (LG_FILTER_CACHE) return LG_FILTER_CACHE;
-    var src = (LG_DATA.filters && LG_DATA.filters.filters) || [];
-    var out = [];
-    for (var i = 0; i < src.length; i++) {
-        var f = src[i];
-        var url = lgAssetUrl(f.asset);
-        var isPb = f.category === 'photobooth';
-        var symbol = isPb ? 'square.grid.2x2' : 'heart.fill';
-        out.push({
-            uid: f.id,
-            id: f.id,
-            name: f.name || f.id,
-            category: isPb ? 'Photobooth' : 'Frames',
-            /* prompt = chính id; giữ đúng như bản đang chạy (không phải prompt AI) */
-            prompt: f.id,
-            style: 'cutout',
-            type: 'normal',
-            filterType: 'cutout',
-            overlay: true,
-            imageUrl: url,
-            iconUrl: url,
-            overlayImageUrl: url,
-            overlayImageURL: url,
-            tintColor: f.color,
-            colors: [f.color, f.color],
-            captureButtonColors: [f.color, f.color],
-            icon: {
-                url: url,
-                iconUrl: url,
-                remoteImage: url,
-                sfSymbol: symbol,
-                symbol: symbol,
-                emoji: f.emoji || ''
-            },
-            outputUrl: null,
-            productUrl: null,
-            textColor: '#FFFFFF',
-            referenceImages: [],
-            requires_gold: false,
-            requiresGold: false,
-            is_gold: false,
-            isGold: false,
-            unlocked: true,
-            is_unlocked: true,
-            isUnlocked: true,
-            free: true,
-            allowsTryFilter: true,
-            allows_try_filter: true,
-            tryButtonEnabled: true,
-            try_button_enabled: true
-        });
+/* Id thật của Locket cho photobooth — app chắc chắn biết các id này. */
+var LG_REAL_PHOTOBOOTH_IDS = (function () {
+    var map = (LG_DATA.filters && LG_DATA.filters.locketAliases) || {};
+    var ids = [];
+    for (var k in map) {
+        if (Object.prototype.hasOwnProperty.call(map, k)) ids.push(k);
     }
-    LG_FILTER_CACHE = out;
-    return out;
-}
+    return ids;
+})();
 
 function lgBuildFilterGroups() {
     var src = (LG_DATA.filters && LG_DATA.filters.groups) || [];
     var out = [];
+
+    /* Nhóm id thật đặt ĐẦU: nếu app bỏ qua id tự chế thì vẫn có bảng chọn dùng được. */
+    out.push({
+        title: { en: 'Photobooth', vi: 'Photobooth', vn: 'Photobooth' },
+        filter_ids: LG_REAL_PHOTOBOOTH_IDS.slice()
+    });
+
     for (var i = 0; i < src.length; i++) {
         var g = src[i];
         var t = g.title || {};
         /* HexDen dùng `vn`, B1sTeam dùng `vi` -> gửi cả hai. */
-        var title = { en: t.en || g.id, vi: t.vi || t.en || g.id, vn: t.vi || t.en || g.id };
         out.push({
-            id: g.id,
-            title: title,
-            filterIds: g.filterIds.slice(),
-            filter_ids: g.filterIds.slice(),
-            requires_gold: false,
-            requiresGold: false,
-            is_gold: false,
-            isGold: false,
-            unlocked: true,
-            is_unlocked: true,
-            isUnlocked: true,
-            free: true
+            title: { en: t.en || g.id, vi: t.vi || t.en || g.id, vn: t.vi || t.en || g.id },
+            filter_ids: g.filterIds.slice()
         });
     }
     return out;
 }
 
 function lgBuildCameraConfig() {
-    var entries = lgBuildFilterEntries();
     var groups = lgBuildFilterGroups();
     var picker = [];
     for (var i = 0; i < groups.length; i++) picker = picker.concat(groups[i].filter_ids);
 
-    /*
-     * Bộ key lấy từ 3 bản đang chạy được:
-     *   - HexDen: các key "đã mua" (is_subscriber / all_filters_free /
-     *     can_use_all_filters / free_filters / allow_saving_all) — thiếu chúng
-     *     bảng chọn coi mọi khung là khoá và chỉ hiện vài filter mặc định.
-     *   - B1sTeam: camelCase + remoteFilters (định nghĩa từng khung).
-     *   - Xwuan: gửi thêm snake_case (filter_groups / sheet_filters / …) cho
-     *     bản app đọc tên snake_case.
-     */
+    /* Đúng bộ key HexDen đang chạy được — không remoteFilters, không camelCase. */
     return {
-        showFilterButton: true,
-        show_filter_button: true,
-        allowsCustomFilters: true,
         allows_custom_filters: true,
-        referenceImageAttachmentEnabled: true,
-        reference_image_attachment_enabled: true,
-        sheetEnabled: true,
+        show_filter_button: true,
         sheet_enabled: true,
-        openSheetImmediately: false,
         open_sheet_immediately: false,
         can_use_all_filters: true,
         all_filters_free: true,
@@ -155,15 +81,8 @@ function lgBuildCameraConfig() {
         free_filters: ['all'],
         holiday_filters_enabled: true,
         holiday_filters_free: true,
-        pickerFilters: picker,
-        picker_filters: picker,
-        filterGroups: groups,
-        filter_groups: groups,
-        sheetFilters: groups,
         sheet_filters: groups,
-        remoteFilters: entries,
-        remote_filters: entries,
-        filters: entries
+        picker_filters: picker
     };
 }
 
@@ -261,22 +180,15 @@ function lgPatchRemoteConfig(obj) {
     }
 
     /*
-     * Chỉ ghi camera_filter_config (+ celebrity_filter_config bọc cùng config).
+     * Chỉ ghi camera_filter_config, đúng dạng HexDen (đã kiểm chứng trên máy thật).
+     * KHÔNG ghi celebrity_filter_config / remoteFilters: gửi kèm chúng làm app
+     * hiện tại bỏ qua cả config (chỉ còn 3 filter mặc định).
      * KHÔNG ghi camera_frame_config / camera_frame_event / photo_frame_event:
      *   - bản cấu hình đang chạy được không có các key này;
      *   - photo_frame_event/camera_frame_event là sự kiện khung ảnh của Locket
      *     (ngữ nghĩa khác), thêm sai schema dễ bị app biến thành caption chữ.
-     *
-     * celebrity_filter_config là phần B1sTeam/Xwuan đều dùng: app đọc config
-     * filter qua nhánh "celebrity" (celebrityUid + cameraFilterConfig). Thiếu nó
-     * thì bảng chọn khung không hiện dù camera_filter_config đúng.
      */
-    var cameraConfig = lgBuildCameraConfig();
-    entries.camera_filter_config = JSON.stringify(cameraConfig);
-    entries.celebrity_filter_config = JSON.stringify({
-        celebrityUid: 'locket_admin_custom',
-        cameraFilterConfig: cameraConfig
-    });
+    entries.camera_filter_config = JSON.stringify(lgBuildCameraConfig());
 
     var widget = lgBuildWidgetEntry();
     if (widget) entries.widget_frame_event = widget;

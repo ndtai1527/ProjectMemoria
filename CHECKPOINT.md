@@ -1,6 +1,6 @@
 # CHECKPOINT — ProjectMemoria (Shadowrocket)
 
-> Cập nhật: 2026-12-11 · Trạng thái: **schema filter đầy đủ (camelCase + `remoteFilters` + `celebrity_filter_config`) và Worker ghép khung đã deploy; build `mxiph6mu` đã bật Worker (`worker on`). Chờ test trên máy thật.**
+> Cập nhật: 2026-12-11 · Trạng thái: **Remote Config dùng đúng dạng HexDen (snake_case, không `remoteFilters`/`celebrity`) — bản đã kiểm chứng mở được bảng chọn; nhóm đầu dùng id thật của Locket, Worker vẽ PNG của mình. Build `mxiqhci0`.**
 > Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main` (repo: https://github.com/ndtai1527/ProjectMemoria).
 
 ---
@@ -28,9 +28,9 @@ _legacy/           đồ cũ, đã .gitignore
 ```
 
 ### 1.2 Engine
-- Remote Config: 296 flag + `camera_filter_config` **schema hợp nhất B1sTeam + Xwuan**: `showFilterButton`/`allowsCustomFilters`/`referenceImageAttachmentEnabled`/`sheetEnabled`/`openSheetImmediately` (kèm snake_case), `pickerFilters` + `picker_filters`, `filterGroups` + `filter_groups` + `sheetFilters` + `sheet_filters`, và `remoteFilters` + `remote_filters` + `filters` định nghĩa đầy đủ 40 khung (`uid,id,name,prompt,overlay,imageUrl,overlayImageUrl,icon…`).
-- Thêm `celebrity_filter_config` = `{celebrityUid:"locket_admin_custom", cameraFilterConfig:<cùng config>}` — key bắt buộc để app mở bảng chọn khung (B1sTeam + Xwuan đều dùng).
-- Id khung không còn trùng id Locket: `photobooth_4cut` → `pb_photobooth_4cut`, `photobooth_cute` → `pb_photobooth_cute`, `photoboot` → `pb_photobooth_classic`.
+- Remote Config: `camera_filter_config` **đúng dạng HexDen** (bản đã kiểm chứng mở được bảng chọn): snake_case, `sheet_filters` + `picker_filters`, bộ key "đã mua" (`is_subscriber`, `all_filters_free`, `can_use_all_filters`, `unlocked`, `allow_saving_all`, `free_filters:["all"]`, `holiday_filters_*`). **Không** gửi `remoteFilters` / camelCase / `celebrity_filter_config` — gửi kèm làm app bỏ qua cả config (chỉ còn 3 filter mặc định).
+- Nhóm đầu dùng đúng 7 id thật của HexDen (`photobooth`, `photo_booth_4cut`, `korean_photobooth`, `photobooth_bw`, `photobooth_retro`, `vintage_photobooth`, `life4cuts`); bảng `filters.json → locketAliases` là nguồn duy nhất cho engine + `worker/src/frames.ts`. Các nhóm sau là id tự chế (`khung_*`, `pb_*`, `cmt_*`, `frame_*`).
+- Id asset không trùng id Locket: `pb_photobooth_4cut`, `pb_photobooth_cute`, `pb_photobooth_classic`.
 - RevenueCat: chèn Gold, map product → Gold, tạo `subscriber` nếu thiếu.
 - `api.locketcamera.com`: badge Gold, unblur, unlock, mock `changeProfileInfo`.
 - Photobooth/khung: có `--worker` → chuyển `generateFilteredImage` sang Worker (`POST /burn`), lỗi/timeout thì trả ảnh gốc; không có Worker thì mock 200 + `outputUrl` = ảnh gốc (cả `{status,headers,body}` và `{response:{...}}`).

@@ -11,6 +11,14 @@
 var LG_PHOTO_KEYS = ['imageUrl', 'image_url', 'inputUrl', 'input_url', 'url', 'downloadUrl', 'download_url', 'photoUrl', 'photo_url'];
 var LG_FILTER_KEYS = ['filterId', 'filter_id', 'filterUid', 'filter_uid', 'filter'];
 
+/*
+ * Id THẬT của Locket -> asset PNG của mình (`locketAliases` trong
+ * src/data/filters.json, dùng chung với tools/gen-worker-frames.mjs).
+ * App chỉ chắc chắn render các id photobooth thật, nên nhóm đầu của bảng chọn
+ * dùng id thật rồi Worker vẽ khung của mình.
+ */
+var LG_FILTER_ALIASES = (LG_DATA.filters && LG_DATA.filters.locketAliases) || {};
+
 var LG_PHOTO_REGEX = /https?:\/\/[^\s"'<>\\]+\.(jpg|jpeg|png|webp|heic)[^\s"'<>\\]*|https?:\/\/firebasestorage\.googleapis\.com\/[^\s"'<>\\]+|https?:\/\/[^\s"'<>\\]*locket[^\s"'<>\\]*/i;
 
 function lgFirstString(obj, keys) {
@@ -71,6 +79,7 @@ function lgIsMockableFilter(filterId, catalogIds) {
     if (!filterId) return false;
     if (catalogIds && catalogIds[filterId]) return true;
     var id = String(filterId).toLowerCase();
+    if (LG_FILTER_ALIASES[id]) return true;
     return /^(khung_|sinh_nh_|sticker_b_|cmt_locket|hom_nay_an_gi|custom_)/.test(id);
 }
 

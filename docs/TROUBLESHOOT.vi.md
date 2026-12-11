@@ -43,32 +43,38 @@
 
 ## 4. Bảng filter trống / không có cửa sổ chọn khung
 
-- `camera_filter_config` phải ở **dạng hợp nhất** (camelCase **và** snake_case), đúng
-  như bản đang chạy được của B1sTeam + Xwuan:
-  - `showFilterButton`, `allowsCustomFilters`, `referenceImageAttachmentEnabled`,
-    `sheetEnabled`, `openSheetImmediately` (gửi kèm bản snake_case);
-  - `pickerFilters` + `picker_filters` (mảng id phẳng);
-  - `filterGroups` + `filter_groups` + `sheetFilters` + `sheet_filters` (mỗi nhóm có
-    `title {en, vi}`, `filterIds`, `filter_ids`);
-  - `remoteFilters` + `remote_filters` + `filters`: **định nghĩa đầy đủ từng khung**
-    (`uid, id, name, prompt, overlay, imageUrl, overlayImageUrl, icon…`). App đọc
-    danh sách từ đây.
-  - Gửi thừa alias không hại; thiếu alias mà app bản mới đọc → chỉ hiện 3 filter mặc định.
-- **Bắt buộc thêm `celebrity_filter_config`** = `{"celebrityUid":"locket_admin_custom",
-  "cameraFilterConfig":<cùng object config>}`. Cả B1sTeam và Xwuan đều ghi key này;
-  thiếu nó app cũng chỉ hiện 3 filter mặc định.
-- Bản tối giản chỉ-snake_case **không có `remoteFilters`** (chỉ id có sẵn của Locket)
-  **không hiện bảng chọn** — đừng quay lại dạng đó.
-- Id khung là id của module (`khung_*`, `pb_*`, `frame_*`, `cmt_*`) và phải có mặt
-  trong **cả ba**: `filters.json.picker`, `groups[].filterIds`, `remoteFilters`.
-  Build sẽ báo lỗi nếu picker ≠ hợp các nhóm; `npm run check` kiểm tra phần còn lại.
+Bản hiện tại **bám đúng dạng HexDen** — bản đã kiểm chứng mở được bảng chọn trên
+app hiện tại:
+
+- snake_case: `show_filter_button`, `allows_custom_filters`, `sheet_enabled`,
+  `open_sheet_immediately`;
+- bộ key "đã mua": `is_subscriber`, `all_filters_free`, `can_use_all_filters`,
+  `unlocked`, `allow_saving_all`, `free_filters: ["all"]`, `holiday_filters_*`;
+- `sheet_filters`: mảng nhóm `{title {en, vi, vn}, filter_ids}`;
+- `picker_filters`: mảng id phẳng (hợp các nhóm).
+
+**Tuyệt đối không gửi kèm** `remoteFilters` / `camelCase` / `celebrity_filter_config`.
+Trên app hiện tại, gửi kèm `remoteFilters` làm **cả config bị bỏ qua** → chỉ còn
+3 filter mặc định (đã thử nhiều lần: `15a734c`, `4afbcd8`, `mxiph6mu`). B1sTeam /
+Xwuan vẫn chạy được với `remoteFilters`, nhưng đó là app bản khác.
+
+- Nhóm **đầu tiên** dùng đúng danh sách id thật của HexDen: `photobooth`,
+  `photo_booth_4cut`, `korean_photobooth`, `photobooth_bw`, `photobooth_retro`,
+  `vintage_photobooth`, `life4cuts`. App chắc chắn render các id này; module ánh xạ
+  chúng sang PNG của mình và Worker vẽ khung. Bảng ánh xạ nằm ở
+  `filters.json → locketAliases`, dùng chung cho engine (`LG_FILTER_ALIASES`) và
+  `tools/gen-worker-frames.mjs`.
+- Các nhóm sau là id tự chế (`khung_*`, `pb_*`, `cmt_*`, `frame_*`). Nếu app bản
+  mới bỏ qua id tự chế thì vẫn còn nhóm id thật ở đầu.
+- Id khung phải có mặt trong `filters.json.picker` và `groups[].filterIds`
+  (build báo lỗi nếu lệch).
 - Kiểm tra `unlocked_filters`, `camera_filter_sheet_selection_enabled`,
   `camera_filters_enabled`, `camera_filter_sheet_enabled`,
   `camera_filter_picker_enabled` = `true` trong `flags.json`.
 - Ảnh khung phải tải được từ `assetBase` (mặc định jsDelivr). Icon vỡ / 404 →
   xem mục 4b bên dưới về asset.
 - Muốn thêm khung: bỏ PNG vào `assets/frames/` → `npm run catalog` →
-  `npm run worker:frames` → `npm run build -- --worker <url>`.
+  `npm run worker:frames` → `npm run build -- --worker <url>` → deploy Worker.
 
 ## 4b. Chụp xong không có viền / caption là tên khung
 
@@ -116,11 +122,10 @@
 ## 8. Danh sách filter trống hoặc thiếu nhóm
 
 - `camera_filter_config` do engine sinh; nếu JSON lỗi, app bỏ qua.
-- Bản này ghi `pickerFilters`/`picker_filters`, `filterGroups`/`filter_groups`,
-  `sheetFilters`/`sheet_filters`, `remoteFilters`/`remote_filters`/`filters`
-  (định nghĩa từng khung) + `celebrity_filter_config`.
-  Thiếu `remoteFilters` hoặc `celebrity_filter_config` → app không biết khung nào
-  để hiện. Chi tiết: mục 4.
+- Bản này ghi `sheet_filters` + `picker_filters` (dạng HexDen) + bộ key
+  "đã mua" (`is_subscriber`, `all_filters_free`, …).
+  Không ghi `remoteFilters` / `celebrity_filter_config` — gửi kèm là app bỏ cả
+  config. Chi tiết: mục 4.
 - Chạy `npm run check` để validate.
 - Kiểm tra `src/data/filters.json`: `picker` phải bằng hợp các `filterIds` của
   `groups` (build sẽ báo lỗi nếu lệch) và mỗi id phải có trong `filters`.

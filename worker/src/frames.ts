@@ -41,4 +41,11 @@ export const FRAMES: Record<string, string> = {
   "pb_vintage": "frames/pb_vintage.png",
   "sinh_nh_t_hello_kitty_ho_i_c": "frames/sinh_nh_t_hello_kitty_ho_i_c.png",
   "sticker_b_nh_lu_n_minh_tu": "frames/sticker_b_nh_lu_n_minh_tu.png",
+  "photobooth": "frames/pb_photobooth_classic.png",
+  "photo_booth_4cut": "frames/pb_photobooth_4cut.png",
+  "korean_photobooth": "frames/pb_cortis_4cut.png",
+  "photobooth_bw": "frames/pb_trung_bac_thao.png",
+  "photobooth_retro": "frames/pb_vintage.png",
+  "vintage_photobooth": "frames/pb_single_film_nostalgia.png",
+  "life4cuts": "frames/pb_holo_4cut.png",
 };

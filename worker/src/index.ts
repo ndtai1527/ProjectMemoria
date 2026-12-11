@@ -106,7 +106,14 @@ function extract(raw: string): { photoUrl: string; filterId: string } {
   return { photoUrl, filterId };
 }
 
-async function fetchBytes(url: string, env: Env): Promise<Uint8Array> {
+/* jsDelivr đôi khi trả 429 -> thử lại rồi fallback sang raw GitHub. */
+function fallbackUrl(url: string): string {
+  const m = url.match(/^https:\/\/cdn\.jsdelivr\.net\/gh\/([^/]+)\/([^@]+)@([^/]+)\/(.+)$/);
+  if (!m) return "";
+  return "https://raw.githubusercontent.com/" + m[1] + "/" + m[2] + "/" + m[3] + "/" + m[4];
+}
+
+async function fetchOnce(url: string, env: Env): Promise<Uint8Array> {
   const r = await fetch(url, {
     headers: {
       "User-Agent": env.PHOTO_UA || "Locket/3938",
@@ -118,6 +125,27 @@ async function fetchBytes(url: string, env: Env): Promise<Uint8Array> {
   const buf = await r.arrayBuffer();
   if (buf.byteLength > MAX_BYTES) throw new Error("ảnh quá lớn: " + buf.byteLength);
   return new Uint8Array(buf);
+}
+
+async function fetchBytes(url: string, env: Env): Promise<Uint8Array> {
+  let lastErr: unknown = null;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      return await fetchOnce(url, env);
+    } catch (e) {
+      lastErr = e;
+      await new Promise((res) => setTimeout(res, 250));
+    }
+  }
+  const alt = fallbackUrl(url);
+  if (alt) {
+    try {
+      return await fetchOnce(alt, env);
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
 }
 
 /** Cover-crop vuông 1024×1024. */
