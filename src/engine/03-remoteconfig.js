@@ -16,9 +16,11 @@ var LG_FILTER_CACHE = null;
  * camera_filter_config — bản tối giản, đúng dạng đang chạy được.
  *
  * Vì sao KHÔNG dùng remoteFilters tự chế: Locket phân giải filter theo id trong
- * catalog sẵn có của app (id -> asset + cách vẽ khung ở client). Id lạ kèm định
- * nghĩa tự chế bị app xếp vào nhánh filter AI/server: nó gọi generateFilteredImage
- * (module trả ảnh gốc) và chỉ gắn *tên filter* vào caption của moment. Vì vậy:
+ * catalog sẵn có của app (id -> asset + cách vẽ khung ở client). Id tự chế
+ * (khung_nh_..., pb_cortis_..., frame_...) khiến app không tìm thấy filter:
+ *   - nhóm trong sheet rỗng (hoặc mất luôn nút filter),
+ *   - ảnh chụp không có viền, chỉ còn tên filter gắn vào caption.
+ * Vì vậy:
  *   - chỉ dùng id có sẵn (src/data/locket-catalog.json)
  *   - chỉ snake_case: sheet_filters (nhóm) + picker_filters (mảng id phẳng)
  *   - KHÔNG remoteFilters / filterGroups / sheetFilters camelCase

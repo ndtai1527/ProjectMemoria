@@ -16,12 +16,20 @@ var LG_CATALOG_INDEX = null;
 function lgCatalogIds() {
     if (LG_CATALOG_INDEX) return LG_CATALOG_INDEX;
     var idx = {};
-    var list = (LG_DATA.filters && LG_DATA.filters.filters) || [];
+    var real = {};
+    var cat = (LG_DATA.locketCatalog && LG_DATA.locketCatalog.picker) || [];
     var i;
-    for (i = 0; i < list.length; i++) idx[list[i].id] = true;
-    /* Filter dùng id có sẵn của Locket cũng phải được mock (trả ảnh gốc). */
-    var picker = (LG_DATA.locketCatalog && LG_DATA.locketCatalog.picker) || [];
-    for (i = 0; i < picker.length; i++) idx[picker[i]] = true;
+    for (i = 0; i < cat.length; i++) real[cat[i]] = true;
+    /*
+     * Vài id trong filters.json trùng tên filter thật của Locket
+     * (photobooth_4cut, photobooth_cute): không mock, để server Locket ghép ảnh.
+     */
+    real.photobooth_4cut = true;
+    real.photobooth_cute = true;
+    var list = (LG_DATA.filters && LG_DATA.filters.filters) || [];
+    for (i = 0; i < list.length; i++) {
+        if (!real[list[i].id]) idx[list[i].id] = true;
+    }
     LG_CATALOG_INDEX = idx;
     return idx;
 }

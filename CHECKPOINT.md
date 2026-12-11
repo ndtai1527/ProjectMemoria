@@ -12,7 +12,7 @@
 assets/            frames/ (41), stickers/ (41), widget/ (5), widget/daily/ (7)
 src/engine/        01-lib → 02-data → 03-remoteconfig → 04-revenuecat
                    → 05-locketapi → 06-photobooth → 07-entry
-src/data/          locket-catalog.json (24 id filter Locket), flags.json (296 key),
+src/data/          locket-catalog.json (32 id filter Locket), flags.json (296 key),
                    filters.json (40 asset dự phòng), captions.json (287 caption / 10 nhóm),
                    quotes.json (70 quote), widget.json,
                    extras.mjs (20 script mở rộng: YouTube, Spotify, ...)
@@ -26,7 +26,7 @@ _legacy/           đồ cũ, đã .gitignore
 ```
 
 ### 1.2 Engine
-- Remote Config: 296 flag + camera catalog **24 id filter có sẵn của Locket** (`sheet_filters` + `picker_filters`, snake_case, không `remoteFilters`) + widget frame + popup + 287 caption/quote (217 gốc + 70 quote/STT).
+- Remote Config: 296 flag + camera catalog **32 id filter có sẵn của Locket, 6 nhóm** (`sheet_filters` + `picker_filters`, snake_case, không `remoteFilters`) + widget frame + popup + 287 caption/quote (217 gốc + 70 quote/STT).
 - RevenueCat: chèn Gold, map product → Gold, tạo `subscriber` nếu thiếu.
 - `api.locketcamera.com`: badge Gold, unblur, unlock, mock `changeProfileInfo`.
 - Photobooth/khung: request mock 200 + `outputUrl` = ảnh gốc **và** `{response:{...}}` (hỗ trợ cả 2 kiểu Shadowrocket).

@@ -119,14 +119,22 @@ test('camera_filter_config: tối giản snake_case, chỉ id có sẵn của Lo
     assert.ok(g.filter_ids.length > 0);
   }
 
-  /* Khung/photobooth phải là id Locket đã biết, không phải id tự chế. */
+  /*
+   * Mọi id phải là id filter CÓ SẴN của Locket. Id tự chế (slug tên file PNG:
+   * khung_*, pb_*, sinh_nh_*, sticker_*, cmt_*, hom_nay_*, frame_*) khiến app
+   * không resolve được -> nhóm rỗng, mất cả nút filter.
+   */
+  const CATALOG = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/locket-catalog.json'), 'utf8'));
+  const catalogIds = new Set(CATALOG.picker);
+  assert.equal(camera.picker_filters.length, catalogIds.size);
   for (const id of camera.picker_filters) {
-    assert.match(
-      id,
-      /^(khung_|pb_single_|cmt_|sticker_|sinh_nh_|photobooth|photo_booth_4cut|korean_photobooth|vintage_photobooth|life4cuts)/,
-      'id lạ: ' + id
-    );
+    assert.ok(catalogIds.has(id), 'picker có id ngoài locket-catalog.json: ' + id);
+    assert.doesNotMatch(id, /^(khung_|pb_|sinh_nh_|cmt_|hom_nay_|frame_|photoboot$)/, 'id tự chế: ' + id);
+    assert.doesNotMatch(id, /^(stk_|ai_)/, 'không bật filter AI trong picker: ' + id);
   }
+  assert.ok(camera.picker_filters.includes('photobooth'), 'thiếu photobooth');
+  assert.ok(camera.picker_filters.includes('life4cuts'), 'thiếu life4cuts');
+  assert.ok(camera.picker_filters.length >= 20, 'picker quá ít: ' + camera.picker_filters.length);
 
   /* Các key từng làm app lệch nhánh render -> không được ghi nữa. */
   for (const k of ['celebrity_filter_config', 'camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
@@ -215,6 +223,16 @@ test('Photobooth: body dạng Uint8Array vẫn mock được', () => {
   });
   assert.equal(payload.status, 200);
   assert.equal(json(payload).result.outputUrl, photo);
+});
+
+test('Filter id có sẵn của Locket (photobooth_bw): KHÔNG mock, đi tiếp', () => {
+  const photo = 'https://firebasestorage.googleapis.com/v0/b/locket.appspot.com/o/p.jpg';
+  const payload = run({
+    url: 'https://us-central1-locket-4252a.cloudfunctions.net/generateFilteredImage',
+    requestBody: JSON.stringify({ data: { imageUrl: photo, filterId: 'photobooth_bw' } })
+  });
+  assert.equal(payload.status, undefined);
+  assert.equal(payload.body, undefined);
 });
 
 test('Filter AI (stk_*): không mock, chỉ đi tiếp', () => {

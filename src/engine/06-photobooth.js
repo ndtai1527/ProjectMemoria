@@ -1,12 +1,11 @@
 /* =========================================================================
- * generateFilteredImage — Photobooth / khung viền không cần AI.
+ * generateFilteredImage — chỉ dùng cho filter TỰ CHẾ (ảnh trong assets/).
  *
- * Cơ chế: Locket gọi server để render ảnh đã ghép. Với filter dạng overlay
- * (khung, photobooth 4 ô), app tự ghép lớp viền ở client. Vì vậy chỉ cần trả
- * HTTP 200 kèm outputUrl = chính ảnh gốc, Locket sẽ render khung bình thường.
- *
- * Đây là lý do module chạy được mọi filter khung/photobooth mà không tốn
- * một đồng credit AI nào.
+ * Filter có id của Locket thì không can thiệp: để server Locket trả ảnh đã
+ * ghép thật. Với filter tự chế, app App Store không tự ghép overlay PNG từ
+ * URL ngoài, nên mock 200 + outputUrl = ảnh gốc ít nhất giúp ảnh không lỗi
+ * ("Không thể áp dụng bộ lọc"). Muốn có viền thật cho ảnh tự chọn thì cần
+ * backend ghép ảnh.
  * ========================================================================= */
 
 var LG_PHOTO_KEYS = ['imageUrl', 'image_url', 'inputUrl', 'input_url', 'url', 'downloadUrl', 'download_url', 'photoUrl', 'photo_url'];
@@ -63,12 +62,16 @@ function lgExtractFilterId(rawBody) {
     }
     return '';
 }
-/** Mọi filter trong catalog của module đều là overlay -> mock được. */
+/**
+ * Chỉ mock filter TỰ CHẾ của module (ảnh trong assets/). Filter id có sẵn của
+ * Locket (photobooth, cutesy, flower_crown...) phải đi tiếp để server Locket
+ * ghép ảnh thật — mock sẽ trả ảnh gốc và làm mất hiệu ứng.
+ */
 function lgIsMockableFilter(filterId, catalogIds) {
     if (!filterId) return false;
     if (catalogIds && catalogIds[filterId]) return true;
     var id = String(filterId).toLowerCase();
-    return /^(khung_|frame_|pb_|photobooth|sinh_nh_|sticker_|cmt_|custom_|hom_nay_)/.test(id);
+    return /^(khung_|sinh_nh_|sticker_b_|cmt_locket|hom_nay_an_gi|custom_)/.test(id);
 }
 
 function lgMockFilterResponse(outputUrl) {

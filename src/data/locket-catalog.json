@@ -1,29 +1,6 @@
 {
   "groups": [
     {
-      "id": "group_frames",
-      "title": { "en": "Frames 🖼️", "vn": "Khung viền 🖼️" },
-      "filterIds": [
-        "cmt_locket",
-        "khung_anh_o_kitty_v_sao",
-        "khung_hello_kitty_h_ng_pastel",
-        "khung_hello_kitty_pastel_ng_t_ng_o",
-        "khung_kh_ng_gian_xanh_pastel",
-        "khung_nh_hoa_pastel_vi_n_xanh_m_nh",
-        "khung_nh_n_pastel_vi_n_ren",
-        "khung_nh_pastel_vi_n_s_h_i_c_u",
-        "khung_nh_shin_chan_vi_n_m_nh",
-        "khung_nh_vu_ng_m_ng_nh_n_b_c",
-        "khung_vu_ng_ng_i_sao_h_ng_pastel",
-        "khung_xanh_v_tay_sao_v_ng",
-        "pb_single_denim_ripped",
-        "pb_single_film_nostalgia",
-        "pb_single_y2k_silver_holo",
-        "sinh_nh_t_hello_kitty_ho_i_c",
-        "sticker_b_nh_lu_n_minh_tu"
-      ]
-    },
-    {
       "id": "group_photobooth",
       "title": { "en": "Photobooth 📸", "vn": "Photobooth 📸" },
       "filterIds": [
@@ -35,32 +12,95 @@
         "vintage_photobooth",
         "life4cuts"
       ]
+    },
+    {
+      "id": "group_cute",
+      "title": { "en": "Cute ✨", "vn": "Dễ thương ✨" },
+      "filterIds": [
+        "cutesy",
+        "flower_crown",
+        "love_bug",
+        "sticker_face",
+        "princess"
+      ]
+    },
+    {
+      "id": "group_celebrate",
+      "title": { "en": "Celebrate 🎉", "vn": "Tiệc tùng 🎉" },
+      "filterIds": [
+        "disco_lights",
+        "slimed",
+        "cash_money",
+        "happy_birthday"
+      ]
+    },
+    {
+      "id": "group_costume",
+      "title": { "en": "Costumes 🎭", "vn": "Hóa trang 🎭" },
+      "filterIds": [
+        "wedding",
+        "cowboy_cowgirl",
+        "giraffe",
+        "clown"
+      ]
+    },
+    {
+      "id": "group_hair",
+      "title": { "en": "Looks 💇", "vn": "Kiểu tóc 💇" },
+      "filterIds": [
+        "bob_cut",
+        "buns",
+        "mohawk",
+        "tatted",
+        "braces",
+        "blonde_bleached",
+        "beard"
+      ]
+    },
+    {
+      "id": "group_goofy",
+      "title": { "en": "Goofy 😂", "vn": "Hài hước 😂" },
+      "filterIds": [
+        "okay_wig",
+        "influencer",
+        "looks_maxxing",
+        "toothless",
+        "bye_brows"
+      ]
     }
   ],
   "picker": [
-    "cmt_locket",
-    "khung_anh_o_kitty_v_sao",
-    "khung_hello_kitty_h_ng_pastel",
-    "khung_hello_kitty_pastel_ng_t_ng_o",
-    "khung_kh_ng_gian_xanh_pastel",
-    "khung_nh_hoa_pastel_vi_n_xanh_m_nh",
-    "khung_nh_n_pastel_vi_n_ren",
-    "khung_nh_pastel_vi_n_s_h_i_c_u",
-    "khung_nh_shin_chan_vi_n_m_nh",
-    "khung_nh_vu_ng_m_ng_nh_n_b_c",
-    "khung_vu_ng_ng_i_sao_h_ng_pastel",
-    "khung_xanh_v_tay_sao_v_ng",
-    "pb_single_denim_ripped",
-    "pb_single_film_nostalgia",
-    "pb_single_y2k_silver_holo",
-    "sinh_nh_t_hello_kitty_ho_i_c",
-    "sticker_b_nh_lu_n_minh_tu",
     "photobooth",
     "photo_booth_4cut",
     "korean_photobooth",
     "photobooth_bw",
     "photobooth_retro",
     "vintage_photobooth",
-    "life4cuts"
+    "life4cuts",
+    "cutesy",
+    "flower_crown",
+    "love_bug",
+    "sticker_face",
+    "princess",
+    "disco_lights",
+    "slimed",
+    "cash_money",
+    "happy_birthday",
+    "wedding",
+    "cowboy_cowgirl",
+    "giraffe",
+    "clown",
+    "bob_cut",
+    "buns",
+    "mohawk",
+    "tatted",
+    "braces",
+    "blonde_bleached",
+    "beard",
+    "okay_wig",
+    "influencer",
+    "looks_maxxing",
+    "toothless",
+    "bye_brows"
   ]
 }

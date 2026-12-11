@@ -41,40 +41,38 @@
   ```
 - Nếu vừa đổi host: build lại để asset URL đúng.
 
-## 4. Khung hiện nhưng ảnh trắng / icon vỡ / thiếu khung
+## 4. Bảng filter trống / mất nút chọn filter
 
-- Asset 404 → sai base URL hoặc chưa push `assets/`.
-- Mặc định build dùng **jsDelivr** cho ảnh (`cdn.jsdelivr.net/gh/<user>/<repo>@main/assets`)
-  vì raw.githubusercontent bị bóp băng thông ở VN → icon tải chậm/không tải, filter hiện thiếu.
-  Đổi bằng `npm run build -- --asset-base https://...`.
-- GitHub raw phân biệt hoa/thường → tên file phải khớp chính xác.
-- Repo private → raw trả 404; đổi sang public hoặc host khác (Pages/Worker).
-- Build kiểm tra asset tồn tại; nếu bạn thêm file mới, chạy `npm run catalog` rồi build.
-- Khung/sticker dùng **id filter có sẵn của Locket** trong `src/data/locket-catalog.json`
-  (ví dụ `khung_nh_shin_chan_vi_n_m_nh`, `photobooth`, `life4cuts`). Locket tự tra id →
-  asset + tự vẽ khung ở client, nên module **không** gửi URL ảnh và **không** tự chế
-  định nghĩa filter trong `camera_filter_config`.
+- Nguyên nhân số 1: `picker_filters` hoặc `sheet_filters[].filter_ids` chứa **id tự chế**
+  (slug tên file PNG: `khung_*`, `pb_*`, `sinh_nh_*`, `cmt_*`, `frame_*`, `hom_nay_*`).
+  Locket chỉ hiểu id nằm trong catalog của chính app. Id lạ → nhóm rỗng, nếu rỗng hết
+  thì app ẩn luôn nút filter.
+- Bản này chỉ dùng **id có sẵn của Locket** trong `src/data/locket-catalog.json`
+  (32 id / 6 nhóm: `photobooth`, `photo_booth_4cut`, `korean_photobooth`,
+  `life4cuts`, `cutesy`, `flower_crown`, `princess`, `disco_lights`, `clown`,
+  `bob_cut`, `looks_maxxing`…). Locket tự tra id → asset + tự vẽ, nên module
+  **không** gửi URL ảnh và **không** tự chế định nghĩa filter.
 - Kiểm tra `unlocked_filters` và `camera_filter_sheet_selection_enabled` = `true`
   trong `flags.json`.
-- Muốn thêm khung: chỉ thêm id mà Locket đã biết, vào `groups[].filterIds` và
-  `picker` của `locket-catalog.json`, rồi build lại.
-- Ảnh trong `assets/frames/` vẫn được giữ để tham chiếu/backup, nhưng bảng filter
-  không tải chúng — nếu muốn app vẽ đúng file PNG của mình thì phải có backend ghép
-  ảnh (Cloudflare Worker/Fly) rồi trả ảnh đã ghép.
-- Photobooth 4-cut cần server ghép 4 ảnh + khung rồi trả ảnh đã ghép; script
-  Shadowrocket không xử lý ảnh được → nếu chỉ ra 1 tấm là giới hạn hiện tại,
-  cần backend (ví dụ Cloudflare Worker).
+- Muốn thêm hiệu ứng: chỉ thêm id mà Locket đã biết, vào `groups[].filterIds` và
+  `picker` của `locket-catalog.json` (hai chỗ phải khớp, build sẽ báo lỗi nếu lệch).
+- Ảnh trong `assets/frames/` vẫn được giữ để backup, nhưng bảng filter **không**
+  tải chúng: app App Store không tự ghép overlay PNG tải từ URL ngoài. Muốn dùng
+  đúng bộ khung Hello Kitty/Shin-chan của mình thì phải có backend ghép ảnh
+  (Cloudflare Worker/Fly) rồi trả ảnh đã ghép.
+- Photobooth 4-cut cũng cần server ghép 4 ảnh + khung; script Shadowrocket không
+  xử lý ảnh được.
 
 ## 4b. Tên khung hiện thành caption dưới ảnh
 
 - Triệu chứng: chụp xong, ảnh không có viền nhưng dòng caption của moment là **tên khung**.
-- Nguyên nhân: filter được khai báo bằng **id tự chế** + `remoteFilters` tự chế. Locket
-  không có định nghĩa cho id đó nên xếp vào nhánh filter AI/server: nó gọi
-  `generateFilteredImage` (module trả ảnh gốc) và lấy `name` của filter gắn vào caption.
-- Cách sửa (đã áp dụng từ build này): chỉ dùng id có sẵn trong
-  `src/data/locket-catalog.json`, bỏ `remoteFilters`/`filterGroups`/`sheetFilters`
-  camelCase, bỏ `celebrity_filter_config`, `camera_frame_config`,
-  `camera_frame_event`, `photo_frame_event`.
+- Nguyên nhân: filter khai báo bằng **id tự chế** (kèm `remoteFilters`). Locket không
+  resolve được id → đi nhánh filter AI/server, gọi `generateFilteredImage` (module
+  trả ảnh gốc) và lấy `name` của filter gắn vào caption.
+- Cách sửa (đã áp dụng): chỉ dùng id có sẵn trong `src/data/locket-catalog.json`,
+  bỏ `remoteFilters`/`filterGroups`/`sheetFilters` camelCase, bỏ
+  `celebrity_filter_config`, `camera_frame_config`, `camera_frame_event`,
+  `photo_frame_event`.
 - Nếu vẫn còn: ghi lại `LocketGold.diag` (xem mục "Gỡ lỗi nâng cao") để biết app có gọi
   `generateFilteredImage` với `filterId` nào; id đó chưa có trong catalog Locket.
 
