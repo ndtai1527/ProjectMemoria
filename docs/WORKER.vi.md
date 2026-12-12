@@ -40,11 +40,14 @@ Watchdog phía module là 15s (`LG_WORKER_TIMEOUT_MS`): callback không về th�
 ### Kích thước response (quan trọng)
 
 `outputUrl` là data URL của ảnh JPEG 1024×1024 (~200 KB base64). Response chỉ
-trả **2 bản** (`result.outputUrl` + `data.outputUrl`) ≈ 410 KB; app đọc
-`result.outputUrl`. Bản cũ trả 15 bản sao ≈ 6.8 MB — Shadowrocket không nhận
-nổi body đó nên request treo, app báo lỗi và beacon `filter_worker` không bao
-giờ được gửi. Thêm trường URL mới thì cập nhật test `test/engine.test.mjs`
-("Worker: request khung được chuyển sang Worker") và giữ response dưới ~1 MB.
+trả **3 bản** (`result.outputUrl`, `result.data.outputUrl`,
+`data.outputUrl`) ≈ 615 KB; app đọc `result.outputUrl`. Bản cũ lặp data URL ở
+15 vị trí nên response phình **7.5×**
+(đo được 3.08 MB với ảnh 205 KB; ảnh chụp thật còn lớn hơn) — Shadowrocket
+không nhận nổi body đó nên request treo, app báo lỗi và beacon
+`filter_worker` không bao giờ được gửi. Thêm trường URL mới thì cập nhật test
+`test/engine.test.mjs` ("Worker: request khung được chuyển sang Worker") và giữ
+response dưới ~1 MB.
 
 ## Deploy (một lần)
 

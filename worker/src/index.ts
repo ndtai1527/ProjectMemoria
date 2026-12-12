@@ -197,12 +197,14 @@ function burn(photoBytes: Uint8Array, frameBytes: Uint8Array): { bytes: Uint8Arr
 }
 
 /*
- * Locket đọc ảnh ở result.outputUrl. Trước đây mọi field URL đều trỏ cùng
- * data URL (15 bản sao → response ~6.8 MB): Shadowrocket không nhận nổi body
- * lớn như vậy nên request treo, app báo lỗi và module không có beacon trả về.
- * Chỉ trả 2 bản (result + data), ~1.2 MB.
+ * Locket đọc ảnh ở result.outputUrl. Trước đây data URL bị lặp ở 15 vị trí
+ * (response phình 7.5×: 3.08 MB với ảnh 205 KB, ảnh chụp thật còn lớn hơn):
+ * Shadowrocket không nhận nổi body cỡ đó nên request có thể treo, không trả
+ * callback. Giữ nguyên cấu trúc đã chạy được (result + result.data + data),
+ * chỉ bỏ các alias URL trùng: 3 bản ≈ 615 KB thay vì 15.
  */
 function locketShape(dataUrl: string): unknown {
+  const inner = { outputUrl: dataUrl, status: 200 };
   return {
     ok: true,
     width: 1024,
@@ -216,9 +218,10 @@ function locketShape(dataUrl: string): unknown {
       requires_gold: false,
       requires_subscription: false,
       is_subscribed: true,
-      unlocked: true
+      unlocked: true,
+      data: inner
     },
-    data: { outputUrl: dataUrl, status: 200 }
+    data: inner
   };
 }
 

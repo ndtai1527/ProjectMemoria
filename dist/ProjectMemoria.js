@@ -1,5 +1,5 @@
 /*!
- * ProjectMemoria for Shadowrocket — build mxk2nwrf
+ * ProjectMemoria for Shadowrocket — build mxk2utym
  * Video 60s · 40 khung · widget royal_gold · RevenueCat on · Worker on
  * Chỉ dùng cá nhân. Không bán, không phân phối lại.
  */
@@ -271,7 +271,7 @@ function lgDeepGet(obj, path) {
  * ========================================================================= */
 
 var LG_OPTIONS = {
-    "version": "mxk2nwrf",
+    "version": "mxk2utym",
     "assetBase": "https://cdn.jsdelivr.net/gh/ndtai1527/ProjectMemoria@main/assets",
     "duration": 60,
     "widgetFrame": "royal_gold",
