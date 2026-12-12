@@ -196,31 +196,29 @@ function burn(photoBytes: Uint8Array, frameBytes: Uint8Array): { bytes: Uint8Arr
   }
 }
 
+/*
+ * Locket đọc ảnh ở result.outputUrl. Trước đây mọi field URL đều trỏ cùng
+ * data URL (15 bản sao → response ~6.8 MB): Shadowrocket không nhận nổi body
+ * lớn như vậy nên request treo, app báo lỗi và module không có beacon trả về.
+ * Chỉ trả 2 bản (result + data), ~1.2 MB.
+ */
 function locketShape(dataUrl: string): unknown {
-  const inner = {
-    outputUrl: dataUrl,
-    output_url: dataUrl,
-    url: dataUrl,
-    imageUrl: dataUrl,
-    image_url: dataUrl,
-    status: 200
-  };
   return {
     ok: true,
     width: 1024,
     height: 1024,
     result: {
-      ...inner,
+      outputUrl: dataUrl,
+      status: 200,
       is_locked: false,
       is_gold: true,
       is_premium: true,
       requires_gold: false,
       requires_subscription: false,
       is_subscribed: true,
-      unlocked: true,
-      data: inner
+      unlocked: true
     },
-    data: inner
+    data: { outputUrl: dataUrl, status: 200 }
   };
 }
 
@@ -259,9 +257,14 @@ async function diagList(req: Request, env: Env): Promise<Response> {
   if (!env.PM_DIAG) return json({ error: "diag_disabled" }, 503);
   if (!diagAuthorized(req, env)) return json({ error: "unauthorized" }, 401);
 
-  const listed = await env.PM_DIAG.list({ prefix: "e:", limit: 200, reverse: true });
+  /*
+   * Khoá có dạng "e:<ts 13 chữ số>:<uuid>" nên thứ tự lexicographic = thứ tự
+   * thời gian. KV không có `reverse`, nên lấy lô lớn nhất rồi cắt lấy đuôi
+   * (mới nhất) — nếu không, khi KV đã đầy thì chỉ thấy beacon cũ.
+   */
+  const listed = await env.PM_DIAG.list({ prefix: "e:", limit: 1000 });
   const items = await Promise.all(
-    listed.keys.map(async (k) => {
+    listed.keys.slice(-100).map(async (k) => {
       const raw = await env.PM_DIAG!.get(k.name);
       try {
         return JSON.parse(raw || "{}");
@@ -271,7 +274,7 @@ async function diagList(req: Request, env: Env): Promise<Response> {
     })
   );
   items.sort((a, b) => String(b.t).localeCompare(String(a.t)));
-  return json({ ok: true, count: items.length, items: items.slice(0, 100) });
+  return json({ ok: true, count: items.length, items });
 }
 
 async function diagClear(req: Request, env: Env): Promise<Response> {

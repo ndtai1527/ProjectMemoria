@@ -75,167 +75,89 @@ test('Remote Config: patch Gold, giữ entry lạ, không phá key URL', () => {
   assert.equal(payload.headers['content-length'], undefined);
 });
 
-test('camera_filter_config: snapshot Gold, 6 nhóm chuẩn + 3 nhóm khung, 40 remoteFilters', () => {
+test('camera_filter_config: 6 nhóm chuẩn Locket + 40 khung riêng (remote_filters)', () => {
   const payload = run({ url: RC_URL, response: { body: JSON.stringify({ state: 'NO_TEMPLATE', entries: {} }) } });
   const out = json(payload);
 
-  assert.equal(out.vip, true);
-  assert.equal(out.is_gold, true);
-  assert.equal(out.enable_gold, true);
   assert.equal(out.entries.unlocked_filters, 'true');
   assert.equal(out.entries.camera_filter_sheet_selection_enabled, 'true');
-  assert.equal(out.entries.camera_filter_sheet_enabled, 'true');
-  assert.equal(out.entries.camera_filter_picker_enabled, 'true');
   assert.equal(out.entries.showFilterButton, 'true');
-  assert.equal(out.entries.createLookButtonEnabled, 'true');
   assert.equal(out.entries.allowsCustomFilters, 'true');
   assert.equal(out.entries.cache_ttl_seconds, '0');
-  assert.equal(out.entries.ai_filters, 'enabled');
-  assert.equal(out.entries.enable_photobooth, 'true');
 
   const camera = JSON.parse(out.entries.camera_filter_config);
   const FILTERS = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/filters.json'), 'utf8'));
 
-  /* camera_filters (số nhiều) phải là CÙNG JSON, không phải "enabled". */
-  assert.equal(out.entries.camera_filters, out.entries.camera_filter_config);
-  assert.deepEqual(JSON.parse(out.entries.camera_filters), camera);
-
-  /* App hiện tại đọc camelCase — đây là bộ key quyết định nút filter bên trái. */
-  for (const k of [
-    'showFilterButton',
-    'createLookButtonEnabled',
-    'allowsCustomFilters',
-    'referenceImageAttachmentEnabled',
-    'sheetEnabled',
-    'openSheetImmediately',
-    'pickerFilters',
-    'filterGroups',
-    'sheetFilters',
-    'remoteFilters',
-    'filters'
-  ]) {
-    assert.ok(k in camera, 'thiếu key camelCase: ' + k);
-  }
-  assert.equal(camera.showFilterButton, true);
-  assert.equal(camera.createLookButtonEnabled, true);
-  assert.equal(camera.allowsCustomFilters, true);
-  assert.equal(camera.referenceImageAttachmentEnabled, true);
-  assert.equal(camera.sheetEnabled, true);
-  assert.deepEqual(camera.free_filters, ['all']);
-  assert.equal(camera.requires_gold, false);
-  assert.equal(camera.is_gold, false);
-  assert.equal(camera.isUnlocked, true);
-
-  /* Vẫn có alias snake_case cho app cũ. */
-  for (const k of [
-    'show_filter_button',
-    'create_look_button_enabled',
+  assert.deepEqual(Object.keys(camera).sort(), [
+    'all_filters_free',
+    'allow_saving_all',
     'allows_custom_filters',
-    'reference_image_attachment_enabled',
-    'sheet_enabled',
+    'can_use_all_filters',
+    'free_filters',
+    'holiday_filters_enabled',
+    'holiday_filters_free',
+    'is_subscriber',
     'open_sheet_immediately',
     'picker_filters',
-    'filter_groups',
+    'remote_filters',
+    'sheet_enabled',
     'sheet_filters',
-    'remote_filters'
-  ]) {
-    assert.ok(k in camera, 'thiếu alias snake_case: ' + k);
-  }
+    'show_filter_button',
+    'unlocked'
+  ]);
+  assert.equal(camera.is_subscriber, true);
+  assert.equal(camera.all_filters_free, true);
   assert.equal(camera.show_filter_button, true);
-  assert.equal(camera.sheet_enabled, true);
-  assert.deepEqual(camera.picker_filters, camera.pickerFilters);
-  assert.deepEqual(camera.filter_groups, camera.filterGroups);
-  assert.deepEqual(camera.sheet_filters, camera.sheetFilters);
-  assert.deepEqual(camera.remote_filters, camera.remoteFilters);
-  assert.deepEqual(camera.filters, camera.remoteFilters);
+  assert.deepEqual(camera.free_filters, ['all']);
 
-  /* 3 nhóm khung của mình + 6 nhóm filter chuẩn của Locket. */
-  assert.equal(camera.sheetFilters.length, FILTERS.groups.length + FILTERS.locketPicker.groups.length);
-  assert.deepEqual(camera.sheetFilters, camera.filterGroups);
-  assert.deepEqual(
-    camera.sheetFilters.slice(0, FILTERS.groups.length).map((g) => g.id),
-    FILTERS.groups.map((g) => g.id)
-  );
+  /* Đủ nhóm chuẩn của Locket + nhóm khung của mình. */
+  assert.equal(camera.sheet_filters.length, FILTERS.groups.length + FILTERS.locketPicker.groups.length);
   for (const g of FILTERS.locketPicker.groups) {
     assert.ok(
-      camera.sheetFilters.some((x) => x.title.en === g.title.en),
+      camera.sheet_filters.some((x) => x.title.en === g.title.en),
       'thiếu nhóm chuẩn: ' + g.title.en
     );
   }
-  for (const g of camera.sheetFilters) {
-    assert.ok(g.id, 'nhóm thiếu id');
-    assert.ok(g.title && g.title.en, 'nhóm thiếu title.en');
-    assert.deepEqual(g.filterIds, g.filter_ids);
-    assert.equal(g.requiresGold, false);
-    assert.equal(g.is_gold, false);
-    assert.equal(g.unlocked, true);
-    assert.equal(g.isUnlocked, true);
-    assert.equal(g.free, true);
+  for (const g of FILTERS.groups) {
+    assert.ok(
+      camera.sheet_filters.some((x) => x.title.en === g.title.en),
+      'thiếu nhóm khung: ' + g.title.en
+    );
   }
 
-  /* picker: union mọi nhóm (40 khung của mình + 35 id chuẩn). */
-  const union = [...new Set(camera.sheetFilters.flatMap((g) => g.filterIds))];
-  assert.deepEqual(camera.pickerFilters.slice().sort(), union.slice().sort());
-  assert.equal(camera.pickerFilters.length, FILTERS.filters.length + FILTERS.locketPicker.picker.length);
-  assert.equal(camera.picker_filters.length, camera.pickerFilters.length);
+  /* Mọi id trong nhóm đều có trong picker, và ngược lại. */
+  const union = [...new Set(camera.sheet_filters.flatMap((g) => g.filter_ids))];
+  assert.deepEqual(camera.picker_filters.slice().sort(), union.slice().sort());
+  assert.equal(camera.picker_filters.length, FILTERS.filters.length + FILTERS.locketPicker.picker.length);
 
-  /* remoteFilters: định nghĩa đầy đủ cho ĐÚNG 40 khung của mình. */
-  const remoteIds = camera.remoteFilters.map((f) => f.id);
+  /* remote_filters: định nghĩa đầy đủ cho ĐÚNG 40 khung của mình. */
+  const remoteIds = camera.remote_filters.map((f) => f.id);
   assert.equal(remoteIds.length, FILTERS.filters.length);
   assert.deepEqual(remoteIds.slice().sort(), FILTERS.filters.map((f) => f.id).sort());
   assert.equal(new Set(remoteIds).size, remoteIds.length);
-  for (const f of camera.remoteFilters) {
+  for (const f of camera.remote_filters) {
     assert.equal(f.uid, f.id, 'uid phải bằng id: ' + f.id);
     assert.ok(f.name, 'thiếu name: ' + f.id);
-    assert.equal(typeof f.title, 'string', 'title trong remoteFilters phải là String: ' + f.id);
-    assert.equal(f.category, 'Photobooth');
-    assert.equal(f.prompt, f.id);
     assert.ok(f.imageUrl.startsWith(MANIFEST.assetBase + '/'), 'imageUrl sai: ' + f.id);
     assert.equal(f.overlayImageUrl, f.imageUrl);
-    assert.equal(f.overlayImageURL, f.imageUrl);
     assert.ok(f.icon && f.icon.url.endsWith('/icons/' + f.id + '.png'), 'icon.url sai: ' + f.id);
     assert.equal(f.iconUrl, f.icon.url);
     assert.equal(f.overlay, true);
-    assert.equal(f.enabled, true);
-    assert.equal(f.is_overlay, true);
-    assert.equal(f.style, 'legacy');
-    assert.equal(f.type, 'overlay');
-    assert.equal(f.filterType, 'overlay');
-    assert.equal(f.filter_type, 'overlay');
-    assert.equal(f.filter_style, 'legacy');
-    assert.equal(f.productUrl, '');
-    assert.equal(f.is_photobooth, false);
-    assert.equal(f.photobooth_template_id, null);
-    assert.equal(f.requires_gold, false);
-    assert.equal(f.requiresGold, false);
-    assert.equal(f.is_gold, false);
-    assert.equal(f.isGold, false);
-    assert.equal(f.unlocked, true);
-    assert.equal(f.isUnlocked, true);
-    assert.equal(f.free, true);
-    assert.equal(f.tryButtonEnabled, true);
+    assert.equal(f.style, 'cutout');
   }
   for (const g of FILTERS.groups) {
     for (const id of g.filterIds) {
-      assert.ok(remoteIds.includes(id), 'khung thiếu remoteFilters: ' + id);
+      assert.ok(remoteIds.includes(id), 'khung thiếu remote_filters: ' + id);
     }
   }
 
-  /* Không bọc config vào celebrity_filter_config (bản trước làm hỏng bảng chọn). */
-  assert.equal(out.entries.celebrity_filter_config, undefined);
+  /* celebrity_filter_config: bọc CÙNG config. */
+  const celebrity = JSON.parse(out.entries.celebrity_filter_config);
+  assert.equal(celebrity.celebrityUid, 'locket_admin_custom');
+  assert.deepEqual(celebrity.cameraFilterConfig, camera);
 
-  /* feature_gates bật hết, upsell tắt hết, paywall không che nút. */
-  const gates = JSON.parse(out.entries.feature_gates);
-  assert.ok(Object.keys(gates).length > 10);
-  assert.ok(Object.values(gates).every((v) => v === 'enabled'));
-  const upsell = JSON.parse(out.entries.upsell_features);
-  assert.ok(Object.keys(upsell).length > 10);
-  assert.ok(Object.values(upsell).every((v) => v === false));
-  const paywall = JSON.parse(out.entries.paywall_presentation_config);
-  assert.equal(paywall.onboarding, false);
-  assert.equal(paywall.profile_banner, false);
-
-  /* Không ghi camera_frame_* (tránh app tự chèn khung ngoài ý muốn). */
+  /* Chỉ dùng snake_case; không ghi camera_frame_*. */
+  assert.ok(!/remoteFilters/.test(out.entries.camera_filter_config));
   for (const k of ['camera_frame_config', 'camera_frame_event', 'photo_frame_event']) {
     assert.equal(out.entries[k], undefined, k + ' không được xuất hiện');
   }
@@ -397,6 +319,39 @@ test('Worker: lỗi/timeout thì trả ảnh gốc, không làm hỏng app', () 
     }
   });
 
+  assert.equal(payload.status, 200);
+  assert.equal(json(payload).result.outputUrl, photo);
+});
+
+test('Worker không trả lời (response quá lớn/rớt mạng): trả ảnh gốc, không treo', async () => {
+  const photo = 'https://firebasestorage.googleapis.com/v0/b/locket.appspot.com/o/c.jpg';
+  /* Hạ watchdog 15s xuống 20ms để test chạy nhanh. */
+  const code = CODE.replace(/("workerUrl":\s*)"[^"]*"/, '$1"https://frame.test"').replace(
+    'var LG_WORKER_TIMEOUT_MS = 15000;',
+    'var LG_WORKER_TIMEOUT_MS = 20;'
+  );
+  assert.notEqual(code, CODE.replace(/("workerUrl":\s*)"[^"]*"/, '$1"https://frame.test"'));
+
+  let payload;
+  const sandbox = {
+    $done: (p) => { payload = p; },
+    $persistentStore: { read: () => null, write: () => {} },
+    $request: {
+      url: 'https://us-central1-locket-4252a.cloudfunctions.net/generateFilteredImage',
+      method: 'POST',
+      headers: { 'User-Agent': 'Locket/1.0' },
+      body: JSON.stringify({ data: { imageUrl: photo, filterId: 'pb_holo_4cut' } })
+    },
+    $httpClient: { post() {} },
+    setTimeout,
+    clearTimeout,
+    console: { log() {}, error() {} }
+  };
+  vm.createContext(sandbox);
+  vm.runInContext(code, sandbox, { timeout: 5000 });
+  assert.equal(payload, undefined, 'callback không về thì chưa được $done');
+
+  await new Promise((r) => setTimeout(r, 80));
   assert.equal(payload.status, 200);
   assert.equal(json(payload).result.outputUrl, photo);
 });

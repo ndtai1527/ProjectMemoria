@@ -34,6 +34,17 @@ JSON { result.outputUrl: "data:image/jpeg;base64,..." } ──► app lưu ảnh
 ```
 
 Nếu Worker lỗi/timeout, module tự trả ảnh gốc để app **không báo lỗi bộ lọc**.
+Watchdog phía module là 15s (`LG_WORKER_TIMEOUT_MS`): callback không về thì trả
+ảnh gốc thay vì treo request.
+
+### Kích thước response (quan trọng)
+
+`outputUrl` là data URL của ảnh JPEG 1024×1024 (~200 KB base64). Response chỉ
+trả **2 bản** (`result.outputUrl` + `data.outputUrl`) ≈ 410 KB; app đọc
+`result.outputUrl`. Bản cũ trả 15 bản sao ≈ 6.8 MB — Shadowrocket không nhận
+nổi body đó nên request treo, app báo lỗi và beacon `filter_worker` không bao
+giờ được gửi. Thêm trường URL mới thì cập nhật test `test/engine.test.mjs`
+("Worker: request khung được chuyển sang Worker") và giữ response dưới ~1 MB.
 
 ## Deploy (một lần)
 

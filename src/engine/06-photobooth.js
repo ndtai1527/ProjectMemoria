@@ -8,6 +8,13 @@
  * backend ghép ảnh.
  * ========================================================================= */
 
+/*
+ * Worker ghép khung trả lời trong ~2s. Callback của Shadowrocket không phải lúc
+ * nào cũng về (response lớn / mạng rớt); quá hạn này thì trả ảnh gốc, KHÔNG để
+ * request treo (treo = app không chụp được).
+ */
+var LG_WORKER_TIMEOUT_MS = 15000;
+
 var LG_PHOTO_KEYS = ['imageUrl', 'image_url', 'inputUrl', 'input_url', 'url', 'downloadUrl', 'download_url', 'photoUrl', 'photo_url'];
 var LG_FILTER_KEYS = ['filterId', 'filter_id', 'filterUid', 'filter_uid', 'filter'];
 

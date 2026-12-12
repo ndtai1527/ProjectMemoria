@@ -307,7 +307,28 @@ function lgHandleGenerateFilterRequest() {
     if (photoUrl && (mockable || !filterId)) {
         /* Có Worker -> nhờ Worker vẽ khung thật; lỗi thì trả ảnh gốc như cũ. */
         if (mockable && LG_OPTIONS.workerUrl) {
+            /* Beacon trước khi gửi: thiếu 'filter_worker' mà có 'filter_worker_send'
+             * nghĩa là Worker trả về quá lớn / quá chậm, không phải module không gửi. */
+            lgDiagBeacon('filter_worker_send', { f: filterId || 'unknown' });
+            var timer = null;
+            /* Xoá watchdog: callback đã về (thành công hay lỗi đều xử lý ngay). */
+            var clearTimer = function () {
+                if (timer === null) return;
+                try { clearTimeout(timer); } catch (e) {}
+                timer = null;
+            };
+            try {
+                if (typeof setTimeout === 'function') {
+                    timer = setTimeout(function () {
+                        timer = null;
+                        lgWriteDiag({ phase: 'filter', reason: 'worker_timeout', filter: filterId || 'unknown' });
+                        lgDiagBeacon('filter_worker', { ok: 0, f: filterId || 'unknown', to: 1 });
+                        lgDone(lgMockFilterResponse(photoUrl));
+                    }, LG_WORKER_TIMEOUT_MS);
+                }
+            } catch (e) {}
             var forwarded = lgForwardToWorker(lgBodyText(rawBody), function (ok, workerBody) {
+                clearTimer();
                 if (ok && workerBody) {
                     lgWriteDiag({ phase: 'filter', reason: 'worker', filter: filterId || 'unknown' });
                     lgDiagBeacon('filter_worker', { ok: 1, f: filterId || 'unknown' });
@@ -326,6 +347,7 @@ function lgHandleGenerateFilterRequest() {
                 lgDone(lgMockFilterResponse(photoUrl));
             });
             if (forwarded) return;
+            clearTimer();
         }
 
         lgWriteDiag({ phase: 'filter', reason: 'mock', filter: filterId || 'unknown' });

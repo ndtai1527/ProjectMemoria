@@ -1,6 +1,6 @@
 # CHECKPOINT — ProjectMemoria (Shadowrocket)
 
-> Cập nhật: 2026-12-11 · Trạng thái: **Đã tìm ra 2 lỗi làm mất nút filter: (1) `entries.camera_filters` bị flags.json ghi đè thành `"enabled"` thay vì JSON catalog; (2) `title` trong `remoteFilters` là object nên app decode lỗi cả bảng chọn. Bản mới dùng snapshot Gold đầy đủ camelCase + snake_case (`camera_filter_config` **và** `camera_filters` cùng JSON), thêm `createLookButtonEnabled`, 6 nhóm chuẩn + 3 nhóm khung, 75 picker, 40 `remoteFilters` kiểu `overlay`/`legacy`. Build `mxitiqi9` (hash `899fce90b5`). Chờ xác nhận trên máy thật.**
+> Cập nhật: 2026-12-12 · Trạng thái: **Đã sửa nguyên nhân "chụp không ra khung, không thấy gì gửi Worker": response `/burn` trả 15 bản sao data URL (~6.8 MB) nên Shadowrocket không nhận nổi body → request treo im lặng. Worker giờ chỉ trả 2 bản (`result.outputUrl` + `data.outputUrl`, ~410 KB, đo live). Thêm watchdog 15s phía module (callback không về → trả ảnh gốc thay vì treo) + beacon `filter_worker_send` để phân biệt "module không gửi" với "Worker trả quá lớn/chậm". Sửa luôn `/diag/list`: `reverse` không phải option KV nên danh sách chỉ hiện beacon cũ nhất. Config RC giữ nguyên bản đã chứng minh trên máy (`ee53f37`). Build `mxk2nwrf` (hash `b58314caaf`), worker version `99b78405`. 21/21 test pass.**
 > Host: **GitHub raw** — `https://raw.githubusercontent.com/ndtai1527/ProjectMemoria/main` (repo: https://github.com/ndtai1527/ProjectMemoria).
 
 ---
@@ -19,7 +19,7 @@ src/data/          filters.json (40 khung + 3 nhóm + picker), flags.json (296 k
 worker/            Cloudflare Worker ghép khung (Photon WASM), src/frames.ts tự sinh
 tools/             build.mjs, gen-catalog.mjs, gen-quotes.mjs,
                    gen-worker-frames.mjs, check.mjs
-test/              engine.test.mjs (20 test, pass 100%)
+test/              engine.test.mjs (21 test, pass 100%)
 dist/              ProjectMemoria.js (~180KB), ProjectMemoria.conf,
                    ProjectMemoria.sgmodule, manifest.json
 assets/icons/      40 icon 160×160 cho bảng chọn (sinh từ assets/frames)
