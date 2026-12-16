@@ -18,3 +18,8 @@ Thumbs.db
 worker/.wrangler/
 worker/.dev.vars
 
+# DNS + MITM: CA private key, cert, profile, .env — KHÔNG commit bí mật
+dns-mitm/data/
+dns-mitm/.env
+dns-mitm/*.srl
+

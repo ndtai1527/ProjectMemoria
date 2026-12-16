@@ -1,0 +1,18 @@
+[Unit]
+Description=ProjectMemoria DNS + MITM (Locket Gold)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/opt/projectmemoria/dns-mitm
+EnvironmentFile=/opt/projectmemoria/dns-mitm/.env
+ExecStart=/usr/bin/node /opt/projectmemoria/dns-mitm/server.mjs
+Restart=always
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
