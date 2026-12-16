@@ -36,7 +36,7 @@ export function pemToDerBase64(pem) {
   return m[1].replace(/\s+/g, '');
 }
 
-export function buildProfile({ domain, caCertPem }) {
+export function buildProfile({ domain, caCertPem, includeDoh = true }) {
   const d = String(domain || '').trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
   if (!d || /[\s<>"']/.test(d)) throw new Error('DOMAIN không hợp lệ: ' + domain);
   const caBase64 = pemToDerBase64(caCertPem);
@@ -46,13 +46,7 @@ export function buildProfile({ domain, caCertPem }) {
   const dohUuid = uuidFor('doh:' + d);
   const profileUuid = uuidFor('profile:' + d);
 
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>PayloadContent</key>
-  <array>
-    <dict>
+  const caPayload = `    <dict>
       <key>PayloadCertificateFileName</key>
       <string>ProjectMemoria_RootCA.cer</string>
       <key>PayloadContent</key>
@@ -69,7 +63,9 @@ export function buildProfile({ domain, caCertPem }) {
       <string>${caUuid}</string>
       <key>PayloadVersion</key>
       <integer>1</integer>
-    </dict>
+    </dict>`;
+
+  const dohPayload = includeDoh ? `
     <dict>
       <key>PayloadDescription</key>
       <string>DNS over HTTPS tới server ProjectMemoria.</string>
@@ -92,10 +88,22 @@ export function buildProfile({ domain, caCertPem }) {
       </dict>
       <key>ProhibitDisablement</key>
       <false/>
-    </dict>
+    </dict>` : '';
+
+  const description = includeDoh
+    ? 'Cài Root CA + DNS over HTTPS của ProjectMemoria để mở khoá Locket Gold, Photobooth, khung viền.'
+    : 'Cài Root CA của ProjectMemoria để server trên Android box giải mã HTTPS của Locket (chỉ dùng cá nhân).';
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PayloadContent</key>
+  <array>
+${caPayload}${dohPayload}
   </array>
   <key>PayloadDescription</key>
-  <string>Cài Root CA + DNS over HTTPS của ProjectMemoria để mở khoá Locket Gold, Photobooth, khung viền.</string>
+  <string>${description}</string>
   <key>PayloadDisplayName</key>
   <string>ProjectMemoria (Locket Gold)</string>
   <key>PayloadIdentifier</key>

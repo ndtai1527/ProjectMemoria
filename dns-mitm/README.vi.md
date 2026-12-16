@@ -1,6 +1,8 @@
 # ProjectMemoria DNS + MITM (DoH + Root CA) — hướng dẫn tự dựng
 
-Cách hoạt động (không cần Shadowrocket):
+> **Không có VPS / không đăng ký được Oracle?** Có hướng miễn phí dùng **Android box + ZeroTier** tại nhà: xem [`README-ANDROID.vi.md`](README-ANDROID.vi.md).
+
+Cách hoạt động (không cần Shadowrocket, dùng VPS có IPv4 công cộng):
 
 ```
 iPhone (cài profile: Root CA + DoH)

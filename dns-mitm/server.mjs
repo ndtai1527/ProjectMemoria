@@ -24,6 +24,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import tls from 'node:tls';
 import https from 'node:https';
+import http from 'node:http';
+import dgram from 'node:dgram';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 
@@ -78,7 +80,7 @@ function normalizeDomain(v) {
 
 const domain = normalizeDomain(process.env.DOMAIN);
 const publicIp = String(process.env.PUBLIC_IP || '').trim();
-if (!publicIp) fail('Thiếu PUBLIC_IP (IPv4 công cộng của server) trong .env');
+if (!publicIp) fail('Thiếu PUBLIC_IP (IPv4 công cộng của VPS, hoặc IP ZeroTier của box) trong .env');
 const port = Number(process.env.PORT || 443);
 const dataDir = path.resolve(process.env.DATA_DIR || path.join(__dirname, 'data'));
 const caCertPath = process.env.CA_CERT || path.join(dataDir, 'ca.crt');
@@ -91,17 +93,24 @@ const upstreams = String(process.env.UPSTREAM_DOH || '')
   .split(',')
   .map((s) => s.trim())
   .filter(Boolean);
+/* Chế độ Android box + ZeroTier:
+ * - PROFILE_CA_ONLY=1: profile chỉ chứa Root CA (DNS do ZeroTier trỏ về box)
+ * - DNS_UDP_PORT=5353: bật DNS server UDP (root iptables redirect 53 -> 5353)
+ * - PROFILE_HTTP_PORT=8080: phục vụ profile qua HTTP để cài trước khi tin cậy CA */
+const profileCaOnly = /^(1|true|yes|on)$/i.test(String(process.env.PROFILE_CA_ONLY || ''));
+const dnsUdpPort = Number(process.env.DNS_UDP_PORT || 0);
+const profileHttpPort = Number(process.env.PROFILE_HTTP_PORT || 0);
 
 for (const [label, p] of [
   ['CA cert', caCertPath],
   ['Leaf cert', leafCertPath],
   ['Leaf key', leafKeyPath],
-  ['DoH cert (Let\'s Encrypt)', dohCertPath],
+  ['DoH cert', dohCertPath],
   ['DoH key', dohKeyPath],
   ['Engine', enginePath]
 ]) {
   if (!fs.existsSync(p)) {
-    fail(`Thiếu ${label}: ${p}\n  Chạy setup: node setup.mjs --domain ${domain}\n  Và cấp cert DoH: sudo certbot certonly --standalone -d ${domain}`);
+    fail(`Thiếu ${label}: ${p}\n  Chạy setup: node setup.mjs --domain ${domain}\n  Và cấp cert HTTPS (certbot) hoặc trỏ DOH_CERT/DOH_KEY vào data/mitm.crt + data/mitm.key (Android box)`);
   }
 }
 
@@ -418,7 +427,7 @@ async function handleMitm(req, res, host) {
 
 function serveProfile(res) {
   const caPem = fs.readFileSync(caCertPath, 'utf8');
-  const xml = buildProfile({ domain, caCertPem: caPem });
+  const xml = buildProfile({ domain, caCertPem: caPem, includeDoh: !profileCaOnly });
   const buf = Buffer.from(xml, 'utf8');
   res.writeHead(200, {
     'Content-Type': 'application/x-apple-aspen-config',
@@ -430,6 +439,9 @@ function serveProfile(res) {
 }
 
 function serveHome(res) {
+  const dnsLine = profileCaOnly
+    ? `<p>DNS: ZeroTier Custom DNS → <code>${publicIp}</code> (UDP 53)</p>`
+    : `<p>DoH: <code>https://${domain}/dns-query</code></p>`;
   const html = `<!doctype html>
 <html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ProjectMemoria DNS</title>
@@ -438,7 +450,7 @@ a.btn{display:inline-block;padding:12px 18px;border-radius:10px;background:#111;
 code{background:#f2f2f2;padding:2px 5px;border-radius:4px}</style></head>
 <body>
 <h1>ProjectMemoria DNS đang chạy ✅</h1>
-<p>DoH: <code>https://${domain}/dns-query</code></p>
+${dnsLine}
 <p><a class="btn" href="/projectmemoria.mobileconfig">Tải profile iOS (.mobileconfig)</a></p>
 <ol>
 <li>Mở link trên bằng Safari trên iPhone → Cho phép → Cài đặt → Cài đặt chung → VPN &amp; Quản lý thiết bị → cài profile.</li>
@@ -519,11 +531,53 @@ server.on('clientError', (err, socket) => {
   try { socket.destroy(); } catch (e) {}
 });
 
+/* DNS server UDP (chế độ Android box + ZeroTier: iPhone dùng Custom DNS).
+ * Bật bằng DNS_UDP_PORT (vd 5353 + root iptables redirect 53 -> 5353). */
+function startUdpDns() {
+  if (!Number.isFinite(dnsUdpPort) || dnsUdpPort <= 0) return;
+  const sock = dgram.createSocket('udp4');
+  sock.on('message', async (msg, rinfo) => {
+    try {
+      const answer = await resolver.resolve(msg);
+      sock.send(answer, rinfo.port, rinfo.address, () => {});
+    } catch (e) {
+      vlog('DNS UDP lỗi:', String((e && e.message) || e));
+    }
+  });
+  sock.on('error', (err) => log('Lỗi DNS UDP:', String((err && err.message) || err)));
+  sock.bind(dnsUdpPort, '0.0.0.0', () => {
+    log(`DNS UDP     : 0.0.0.0:${dnsUdpPort}`);
+  });
+}
+
+/* HTTP profile server (cài Root CA trước khi iPhone tin cậy CA của mình). */
+function startProfileHttp() {
+  if (!Number.isFinite(profileHttpPort) || profileHttpPort <= 0) return;
+  const httpServer = http.createServer((req, res) => {
+    const pathname = String(req.url || '/').split('?')[0];
+    if (req.method === 'GET' && (pathname === '/projectmemoria.mobileconfig' ||
+        pathname === '/profile.mobileconfig' || pathname === '/profile')) {
+      serveProfile(res);
+      return;
+    }
+    if (req.method === 'GET' && (pathname === '/' || pathname === '/health')) {
+      serveHome(res);
+      return;
+    }
+    res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('not found');
+  });
+  httpServer.on('error', (err) => log('Lỗi HTTP profile:', String((err && err.message) || err)));
+  httpServer.listen(profileHttpPort, '0.0.0.0', () => {
+    log(`Profile HTTP: http://${publicIp}:${profileHttpPort}/projectmemoria.mobileconfig`);
+  });
+}
+
 /* Giữ VM khỏi bị Oracle Always Free coi là idle (CPU < 20% trong 7 ngày).
- * Tắt bằng KEEPALIVE_INTERVAL_MS=0 nếu chạy nơi khác. */
+ * Mặc định TẮT; bật bằng KEEPALIVE_INTERVAL_MS=200 (xem .env.example cho Oracle). */
 function startKeepAlive() {
-  const interval = Number(process.env.KEEPALIVE_INTERVAL_MS ?? 200);
-  const busy = Number(process.env.KEEPALIVE_BUSY_MS ?? 10);
+  const interval = Number(process.env.KEEPALIVE_INTERVAL_MS ?? 0);
+  const busy = Number(process.env.KEEPALIVE_BUSY_MS ?? 0);
   if (!Number.isFinite(interval) || !Number.isFinite(busy) || interval <= 0 || busy <= 0) return;
   log(`Keepalive Oracle idle: bận ${busy}ms mỗi ${interval}ms`);
   setInterval(() => {
@@ -536,10 +590,13 @@ function startKeepAlive() {
 
 server.listen(port, '0.0.0.0', () => {
   log(`ProjectMemoria DNS+MITM đang chạy cổng ${port}`);
-  log(`DoH domain  : https://${domain}/dns-query`);
+  if (profileCaOnly) log('Chế độ    : Root CA only (Android box + ZeroTier)');
+  else log(`DoH domain  : https://${domain}/dns-query`);
   log(`Hijack IP   : ${publicIp}`);
   log(`Host MITM   : ${HIJACK_HOSTS.join(', ')}`);
-  log(`Profile     : https://${domain}/projectmemoria.mobileconfig`);
+  if (!profileCaOnly && port === 443) log(`Profile     : https://${domain}/projectmemoria.mobileconfig`);
+  startUdpDns();
+  startProfileHttp();
   startKeepAlive();
 });
 

@@ -85,6 +85,18 @@ test('Profile iOS: có Root CA + DoH URL + trust settings keys', () => {
   assert.match(xml, /<string>Configuration<\/string>/);
 });
 
+test('Profile iOS: chế độ Android box chỉ có Root CA, không có DoH', () => {
+  const xml = buildProfile({
+    domain: 'box.local',
+    caCertPem: '-----BEGIN CERTIFICATE-----\nAQIDBA==\n-----END CERTIFICATE-----\n',
+    includeDoh: false
+  });
+  assert.match(xml, /com\.apple\.security\.root/);
+  assert.doesNotMatch(xml, /com\.apple\.dnsSettings\.managed/);
+  assert.doesNotMatch(xml, /dns-query/);
+  assert.match(xml, /<data>AQIDBA==<\/data>/);
+});
+
 test('Engine wrapper: request phase bỏ header cache/encoding', async () => {
   const engine = createEngine(ENGINE_PATH);
   const payload = await engine.run({

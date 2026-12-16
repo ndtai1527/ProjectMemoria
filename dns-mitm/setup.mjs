@@ -30,6 +30,7 @@ function parseArgs(argv) {
     else if (a === '--openssl') out.openssl = argv[++i];
     else if (a === '--force') out.force = true;
     else if (a === '--leaf') out.leaf = true;
+    else if (a === '--ca-only') out.caOnly = true;
     else if (a === '--help' || a === '-h') out.help = true;
     else throw new Error('Tham số lạ: ' + a);
   }
@@ -38,9 +39,12 @@ function parseArgs(argv) {
 
 const args = parseArgs(process.argv.slice(2));
 if (args.help) {
-  console.log(`Cách dùng: node setup.mjs --domain dns.example.com [--data-dir DIR] [--force] [--leaf]`);
+  console.log(`Cách dùng:
+  VPS (DoH + MITM):   node setup.mjs --domain dns.example.com [--data-dir DIR] [--force] [--leaf]
+  Android box (ZeroTier, chỉ Root CA): node setup.mjs --ca-only`);
   process.exit(0);
 }
+if (args.caOnly && !args.domain) args.domain = 'box.local';
 
 const fail = (msg) => { console.error('✖ ' + msg); process.exit(1); };
 
@@ -116,11 +120,13 @@ if (args.force || args.leaf || !hasLeaf) {
     'req', '-new', '-key', leafKey, '-out', csr,
     '-subj', '/CN=ProjectMemoria MITM'
   ]);
+  const san = HIJACK_HOSTS.map((h) => 'DNS:' + h);
+  if (args.domain && !args.caOnly) san.push('DNS:' + args.domain);
   const extText = [
     'basicConstraints=critical,CA:FALSE',
     'keyUsage=critical,digitalSignature,keyEncipherment',
     'extendedKeyUsage=serverAuth',
-    'subjectAltName=' + HIJACK_HOSTS.map((h) => 'DNS:' + h).join(','),
+    'subjectAltName=' + san.join(','),
     'subjectKeyIdentifier=hash',
     'authorityKeyIdentifier=keyid,issuer'
   ].join('\n') + '\n';
@@ -145,16 +151,21 @@ if (args.force || args.leaf || !hasLeaf) {
 /* ------------------------------ Profile iOS ---------------------------- */
 if (args.domain) {
   const caPem = fs.readFileSync(caCert, 'utf8');
-  const xml = buildProfile({ domain: args.domain, caCertPem: caPem });
+  const xml = buildProfile({ domain: args.domain, caCertPem: caPem, includeDoh: !args.caOnly });
   fs.writeFileSync(profilePath, xml, 'utf8');
   console.log('✔ Profile iOS: ' + profilePath);
   console.log('');
-  console.log('Bước tiếp theo:');
-  console.log('  1. Cài cert HTTPS cho domain ' + args.domain + ' (certbot)');
-  console.log('  2. Tạo .env từ .env.example (DOMAIN=' + args.domain + ', PUBLIC_IP=<IP VPS>)');
-  console.log('  3. Chạy systemd service projectmemoria-dns');
-  console.log('  4. Trên iPhone mở https://' + args.domain + '/projectmemoria.mobileconfig để tải profile');
-  console.log('  5. Bật tin cậy Root CA trong Cài đặt > Cài đặt chung > Giới thiệu > Cài đặt tin cậy chứng chỉ');
+  if (args.caOnly) {
+    console.log('Chế độ Android box (ZeroTier): profile chỉ chứa Root CA (DNS do ZeroTier trỏ về box).');
+    console.log('Bước tiếp theo: xem dns-mitm/README-ANDROID.vi.md');
+  } else {
+    console.log('Bước tiếp theo:');
+    console.log('  1. Cài cert HTTPS cho domain ' + args.domain + ' (certbot)');
+    console.log('  2. Tạo .env từ .env.example (DOMAIN=' + args.domain + ', PUBLIC_IP=<IP VPS>)');
+    console.log('  3. Chạy systemd service projectmemoria-dns');
+    console.log('  4. Trên iPhone mở https://' + args.domain + '/projectmemoria.mobileconfig để tải profile');
+    console.log('  5. Bật tin cậy Root CA trong Cài đặt > Cài đặt chung > Giới thiệu > Cài đặt tin cậy chứng chỉ');
+  }
 } else {
   console.log('ℹ Chưa truyền --domain nên bỏ qua tạo profile iOS.');
   console.log('  Chạy lại: node setup.mjs --domain dns.example.com');

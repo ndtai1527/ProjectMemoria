@@ -2,7 +2,7 @@
 
 Module mở khoá **Locket Gold** trên iOS qua Shadowrocket: video dài, Photobooth, khung viền, caption tiếng Việt, widget, huy hiệu Gold, chặn quảng cáo/telemetry.
 
-> **Không dùng được Shadowrocket?** Có hướng thay thế bằng **DNS mobileconfig (DoH + Root CA + server MITM Node.js)** dùng chung engine này — xem [`dns-mitm/README.vi.md`](dns-mitm/README.vi.md).
+> **Không dùng được Shadowrocket?** Có hướng thay thế bằng **DNS mobileconfig (DoH + Root CA + server MITM Node.js)** dùng chung engine này — xem [`dns-mitm/README.vi.md`](dns-mitm/README.vi.md) (VPS) hoặc [`dns-mitm/README-ANDROID.vi.md`](dns-mitm/README-ANDROID.vi.md) (Android box + ZeroTier, miễn phí tại nhà).
 
 > **Chỉ dùng cá nhân.** Không bán, không chia sẻ công khai, không dùng thương mại.
 > Dự án cá nhân, không liên kết với Locket hay bất kỳ chủ sở hữu thương hiệu nào.
