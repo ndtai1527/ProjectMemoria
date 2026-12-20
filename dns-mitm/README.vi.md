@@ -30,6 +30,13 @@ Server là **1 tiến trình Node.js** chạy trên VPS có IPv4 public (khuyế
 
 ## 1. Chuẩn bị VPS miễn phí — Oracle Cloud Always Free
 
+> **Đã có VPS riêng (Ubuntu/Debian)?** Bỏ qua mục này, chỉ cần:
+> - Ubuntu 22.04/24.04 hoặc Debian 12, RAM ≥ 512 MB, có **IPv4 công cộng**.
+> - Mở inbound TCP **22, 80, 443** trên firewall/security group của nhà cung cấp (và `ufw allow 80,443/tcp` nếu dùng ufw).
+> - Trỏ bản ghi **A** `dns.<domain>` về IP VPS; nếu domain ở Cloudflare thì tắt proxy (mây xám, **DNS only**).
+>
+> Rồi làm tiếp **mục 2**. Nếu VPS dùng CentOS/Alma/Rocky, thay `apt` bằng `dnf` và mở port bằng `firewall-cmd --add-service={http,https} --permanent && firewall-cmd --reload`.
+
 1. Đăng ký tại <https://www.oracle.com/cloud/free/>.
    - Cần thẻ **Visa/Mastercard** (debit quốc tế hoặc credit) để xác minh (thường giữ ~$1 rồi hoàn).
    - Bị từ chối thì thử lại/đổi email; thông tin phải trùng thẻ.
@@ -163,6 +170,7 @@ Có `[patched]` ở Remote Config là app đã nhận `camera_filter_config` (Go
 | Không mở được Locket / báo lỗi mạng | `systemctl status projectmemoria-dns`, `journalctl -u projectmemoria-dns -n 100`; kiểm tra port 443 ở Security List + `iptables`; `curl https://dns.example.com/health` |
 | Safari báo "Không thể xác minh máy chủ" | Chưa bật tin cậy Root CA (bước 3.4) hoặc chưa cài profile |
 | Điện thoại mất mạng sau khi cài profile | DoH server không chạy / port 443 bị chặn / domain chưa trỏ đúng IP. Tắt profile trong Cài đặt → VPN & Quản lý thiết bị để dùng mạng bình thường |
+| iPhone không phân giải được DNS dù PC vẫn mở được `https://dns.example.com/health` | Chạy `node check.mjs --domain ... --ip ...`: nếu báo **không hỗ trợ HTTP/2** thì server đang chạy bản cũ — `cd /opt/projectmemoria && git pull && sudo systemctl restart projectmemoria-dns`. iOS cần ALPN `h2` |
 | Mở Locket không có Gold/khung | Xem log có `[patched]` không. Nếu không có request nào tới server: profile chưa bật DoH hoặc còn VPN khác. Nếu có `[patched]` nhưng app vẫn cũ: đóng hẳn app rồi mở lại |
 | `request body quá lớn` | Ảnh/video quá lớn gửi qua `api.locketcamera.com`; xem log. Có thể tăng `MAX_REQUEST_BODY` trong `server.mjs` (mặc định 128 MB) |
 | Lỗi upstream 502 | VPS không ra Internet được hoặc upstream chặn; kiểm tra `curl https://api.revenuecat.com` trên VPS |
@@ -191,7 +199,7 @@ sudo systemctl restart projectmemoria-dns
 - **4 host được hijack**: `api.revenuecat.com`, `firebaseremoteconfig.googleapis.com`, `api.locketcamera.com`, `us-central1-locket-4252a.cloudfunctions.net`.
 - **Chặn**: `firebaseremoteconfigrealtime.googleapis.com` (buộc app dùng fetch thường để vá), `sentry.io` (+ subdomain).
 - Các domain khác: DoH forward lên Cloudflare/Google; không đi qua VPS, không bị đọc/sửa.
-- Server chỉ nói **HTTP/1.1** (không bật HTTP/2) — app chậm hơn một chút nhưng đơn giản và ổn định hơn.
+- Server nói **HTTP/2 + HTTP/1.1** trên cùng cổng 443: iOS DoH cần HTTP/2 (ALPN `h2`), còn Locket/client cũ vẫn dùng HTTP/1.1 nhờ `allowHTTP1`.
 - Engine dùng lại đúng `dist/ProjectMemoria.js` của module Shadowrocket (chạy trong `node:vm` với `$request/$response/$done` giả lập) nên mọi bản vá Gold/khung/caption/widget đều áp dụng chung.
 - Ảnh ghép khung (Photobooth/khung tự chế) vẫn gọi Cloudflare Worker có sẵn trong engine.
 - TLS upstream được xác thực bình thường (không bỏ qua cert thật của RevenueCat/Google/Locket).

@@ -25,6 +25,7 @@ import path from 'node:path';
 import tls from 'node:tls';
 import https from 'node:https';
 import http from 'node:http';
+import http2 from 'node:http2';
 import dgram from 'node:dgram';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
@@ -188,7 +189,7 @@ const HOP_REQUEST = new Set([
   'upgrade', 'te', 'trailer'
 ]);
 const HOP_RESPONSE = new Set([
-  'connection', 'keep-alive', 'transfer-encoding', 'upgrade'
+  'connection', 'proxy-connection', 'keep-alive', 'transfer-encoding', 'upgrade'
 ]);
 
 async function readAll(req, limit) {
@@ -274,6 +275,8 @@ function forwardUpstream({ host, req, reqHeaders, bodyBuf }) {
     const headers = {};
     for (const [k, v] of Object.entries(reqHeaders || {})) {
       const lk = String(k).toLowerCase();
+      /* Bỏ pseudo-header HTTP/2 (:path, :authority...) — không gửi được qua HTTP/1.1. */
+      if (lk.startsWith(':')) continue;
       if (HOP_REQUEST.has(lk)) continue;
       if (lk === 'host' || lk === 'accept-encoding' || lk === 'expect') continue;
       if (v === undefined) continue;
@@ -320,7 +323,14 @@ async function handleMitm(req, res, host) {
 
   try {
     const bodyBuf = await readAll(req, MAX_REQUEST_BODY);
-    const reqHeaders = { ...req.headers };
+    /* Chuẩn hoá header: HTTP/2 dùng :authority/:path, HTTP/1.1 dùng host.
+     * Engine chỉ cần dạng HTTP/1.1 nên bỏ pseudo-header và thêm host. */
+    const reqHeaders = {};
+    for (const [k, v] of Object.entries(req.headers || {})) {
+      if (String(k).startsWith(':')) continue;
+      reqHeaders[k] = v;
+    }
+    if (!reqHeaders.host) reqHeaders.host = host;
 
     /* Engine pha request: bỏ header cache/encoding + mock generateFilteredImage,
      * changeProfileInfo (không cần truyền body lớn vào engine). */
@@ -466,7 +476,8 @@ ${dnsLine}
 }
 
 async function handleRequest(req, res) {
-  const host = normalizeHost(req.headers.host);
+  /* HTTP/1.1 gửi Host, HTTP/2 gửi :authority. */
+  const host = normalizeHost((req.headers && (req.headers.host || req.headers[':authority'])) || '');
   if (!host) {
     res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('missing host');
@@ -504,10 +515,13 @@ async function handleRequest(req, res) {
 
 /* ------------------------------ server ------------------------------ */
 
-const server = https.createServer({
+/* HTTP/2 + HTTP/1.1 trên cùng cổng 443:
+ * - DoH của iOS dùng HTTP/2 (RFC 8484 khuyến nghị), nên phải bật h2.
+ * - allowHTTP1: true để Locket/engine và các client HTTP/1.1 cũ vẫn chạy. */
+const server = http2.createSecureServer({
   key: initialDoh.key,
   cert: initialDoh.cert,
-  ALPNProtocols: ['http/1.1'],
+  allowHTTP1: true,
   SNICallback: onSni
 }, (req, res) => {
   handleRequest(req, res).catch((e) => {
@@ -526,6 +540,8 @@ server.on('error', (err) => {
   process.exit(1);
 });
 server.on('tlsClientError', (err) => vlog('TLS client error:', String((err && err.message) || err)));
+server.on('sessionError', (err) => vlog('HTTP/2 session error:', String((err && err.message) || err)));
+server.on('streamError', (err) => vlog('HTTP/2 stream error:', String((err && err.message) || err)));
 server.on('clientError', (err, socket) => {
   vlog('HTTP client error:', String((err && err.message) || err));
   try { socket.destroy(); } catch (e) {}
@@ -589,7 +605,7 @@ function startKeepAlive() {
 }
 
 server.listen(port, '0.0.0.0', () => {
-  log(`ProjectMemoria DNS+MITM đang chạy cổng ${port}`);
+  log(`ProjectMemoria DNS+MITM đang chạy cổng ${port} (HTTP/2 + HTTP/1.1)`);
   if (profileCaOnly) log('Chế độ    : Root CA only (Android box + ZeroTier)');
   else log(`DoH domain  : https://${domain}/dns-query`);
   log(`Hijack IP   : ${publicIp}`);
